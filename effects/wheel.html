@@ -129,7 +129,7 @@
     if(FX.paused){ pausedAt = now; raf = requestAnimationFrame(frame); return; }
     if(pausedAt){ startT += now-pausedAt; pausedAt = 0; }
     var t = Math.min(1,(now-startT)/dur);
-    angle = fromA + delta*ease(t);
+    angle = fromA + delta*easeOut(t);
     draw();
     if(t<1) raf = requestAnimationFrame(frame);
     else finishSpin();
