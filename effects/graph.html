@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识图谱 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html,body{height:100%}
+  #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+  #cv.grabbing{cursor:grabbing}
+  #cv.connect{cursor:crosshair}
+  .gbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;
+    display:flex;gap:10px;background:rgba(10,17,48,.78);border:1px solid var(--border-strong);
+    padding:10px 14px;border-radius:999px;backdrop-filter:blur(14px);flex-wrap:wrap;justify-content:center;max-width:94vw}
+  .gbar .btn{padding:10px 18px;font-size:14px;border-radius:999px}
+  .gbar .btn.on{background:var(--accent);color:var(--accent-ink)}
+  .gtip{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:20;
+    color:var(--text-2);font-size:15px;background:rgba(10,17,48,.7);border:1px solid var(--border);
+    padding:9px 20px;border-radius:999px;pointer-events:none;text-align:center}
+  .gtip b{color:var(--accent)}
+  .ghead{position:fixed;top:80px;left:24px;z-index:20;pointer-events:none}
+  .ghead h2{font-size:22px;font-weight:800}
+  .ghead p{font-size:13px;color:var(--text-3);margin-top:4px}
+</style>
+</head>
+<body data-fx-title="🕸️ 知识图谱" data-fx-sub="学习工具类 · 节点拖着走 · 双击空白加点">
+
+<canvas id="cv"></canvas>
+<div class="ghead">
+  <h2>跨境电商 · 知识图谱</h2>
+  <p>力导向自动布局，节点间连线表示关联</p>
+</div>
+<div class="gtip" id="tip">拖动节点可以重新排布 · <b>双击空白</b>添加节点</div>
+<div class="gbar">
+  <button class="btn on" id="modeDrag" type="button">✋ 拖动模式</button>
+  <button class="btn" id="modeLink" type="button">🔗 连线模式</button>
+  <button class="btn" id="addBtn" type="button">➕ 加节点</button>
+  <button class="btn" id="delBtn" type="button">🗑️ 删选中</button>
+  <button class="btn on" id="physBtn" type="button">🧲 物理：开</button>
+  <button class="btn" id="resetBtn" type="button">↺ 重置示例</button>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var DPR = Math.min(devicePixelRatio||1, 2), W=0, H=0;
+  var PAL = ['#5ef2c6','#7aa2ff','#c984ff','#ffd27a','#ff8ab0'];
+
+  /* ---- 示例数据：跨境电商知识图谱 ---- */
+  function seed(){
+    var labels = ['跨境电商','选品','供应链','Listing优化','主图','关键词','自然流量','付费广告','转化率',
+      '详情页','定价','客服','物流履约','售后','复盘','竞品分析'];
+    var cx = innerWidth/2, cy = innerHeight/2;
+    nodes = labels.map(function(l,i){
+      var ang = i/labels.length*Math.PI*2;
+      var r = i===0?0:240+Math.random()*160;
+      return {id:i, label:l, x:cx+Math.cos(ang)*r+(i===0?0:FX.rand(-40,40)),
+        y:cy+Math.sin(ang)*r+(i===0?0:FX.rand(-40,40)), vx:0, vy:0,
+        r: i===0?34:(l.length<=3?24:27), color: i===0?'#5ef2c6':PAL[(i)%PAL.length]};
+    });
+    links = [[0,1],[0,2],[0,3],[0,6],[0,8],[0,12],[0,14],[1,15],[1,10],[1,2],[2,12],
+      [3,4],[3,5],[3,9],[6,5],[6,7],[8,9],[8,10],[12,13],[13,11],[14,8],[14,6],[15,3]]
+      .map(function(a){return {s:a[0],t:a[1]};});
+  }
+  var nodes=[], links=[], nextId=0, drag=null, selected=null, hover=null, mode='drag', physics=true;
+
+  function resize(){
+    W=innerWidth; H=innerHeight;
+    cv.width=W*DPR; cv.height=H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    if(nodes.length) draw();   // 设置 width 会清空画布，立即补一帧
+  }
+  window.addEventListener('resize', resize); resize(); seed(); nextId=nodes.length;
+
+  function nodeAt(x,y){
+    for(var i=nodes.length-1;i>=0;i--){
+      var n=nodes[i], dx=x-n.x, dy=y-n.y;
+      if(dx*dx+dy*dy <= (n.r+6)*(n.r+6)) return n;
+    }
+    return null;
+  }
+  function pos(e){ return {x:e.clientX, y:e.clientY}; }
+
+  cv.addEventListener('pointerdown', function(e){
+    var p=pos(e), n=nodeAt(p.x,p.y);
+    if(mode==='link'){
+      if(n){
+        if(linkFirst==null){ linkFirst=n; selected=n; flash('再点一个节点，连成一条线'); }
+        else if(linkFirst!==n){
+          var exists = links.some(function(l){return (l.s===linkFirst.id&&l.t===n.id)||(l.s===n.id&&l.t===linkFirst.id);});
+          if(!exists) links.push({s:linkFirst.id,t:n.id});
+          linkFirst=null; selected=null;
+        }
+      }
+      return;
+    }
+    if(n){ drag=n; selected=n; cv.classList.add('grabbing'); cv.setPointerCapture(e.pointerId); }
+    else selected=null;
+  });
+  var linkFirst=null;
+  cv.addEventListener('pointermove', function(e){
+    var p=pos(e);
+    hover = nodeAt(p.x,p.y);
+    cv.style.cursor = mode==='connect' ? 'crosshair' : (hover?'grab':'grab');
+    if(drag){ drag.x=p.x; drag.y=p.y; drag.vx=0; drag.vy=0; }
+  });
+  cv.addEventListener('pointerup', function(){ drag=null; cv.classList.remove('grabbing'); });
+  cv.addEventListener('dblclick', function(e){
+    if(mode!=='drag') return;
+    var p=pos(e); if(nodeAt(p.x,p.y)) return;
+    var name = window.prompt('新节点叫什么？','新概念');
+    if(name && name.trim()){
+      nodes.push({id:nextId,label:name.trim().slice(0,8),x:p.x,y:p.y,vx:0,vy:0,r:26,color:FX.pick(PAL)});
+      if(selected) links.push({s:selected.id,t:nextId});
+      nextId++;
+    }
+  });
+
+  function flash(t){ document.getElementById('tip').innerHTML=t; }
+
+  /* 物理 */
+  function step(){
+    if(physics){
+      var cx=W/2, cy=H/2;
+      for(var i=0;i<nodes.length;i++){ var a=nodes[i];
+        for(var j=i+1;j<nodes.length;j++){ var b=nodes[j];
+          var dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy+0.01, d=Math.sqrt(d2);
+          var f=9000/d2, fx=dx/d*f, fy=dy/d*f;
+          a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy;
+        }
+        a.vx+=(cx-a.x)*0.0016; a.vy+=(cy-a.y)*0.0016;
+      }
+      links.forEach(function(l){
+        var a=nodes.find(function(n){return n.id===l.s;}), b=nodes.find(function(n){return n.id===l.t;});
+        if(!a||!b) return;
+        var dx=b.x-a.x, dy=b.y-a.y, d=Math.sqrt(dx*dx+dy*dy)+.01, want=150, f=(d-want)*0.012;
+        var fx=dx/d*f, fy=dy/d*f;
+        a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy;
+      });
+      nodes.forEach(function(n){
+        if(n===drag) return;
+        n.vx*=.88; n.vy*=.88;
+        n.x+=n.vx; n.y+=n.vy;
+        n.x=Math.max(40,Math.min(W-40,n.x)); n.y=Math.max(120,Math.min(H-90,n.y));
+      });
+    }
+  }
+  var byId={};
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    byId={}; nodes.forEach(function(n){byId[n.id]=n;});
+    // 连线
+    ctx.lineWidth=1.6;
+    links.forEach(function(l){
+      var a=byId[l.s], b=byId[l.t]; if(!a||!b) return;
+      var hot = selected && (l.s===selected.id||l.t===selected.id);
+      var grad = ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+      grad.addColorStop(0, hot?'rgba(94,242,198,.95)':'rgba(122,162,255,.35)');
+      grad.addColorStop(1, hot?'rgba(201,132,255,.95)':'rgba(201,132,255,.35)');
+      ctx.strokeStyle=grad; ctx.lineWidth=hot?3.2:1.6;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    });
+    // 节点
+    nodes.forEach(function(n){
+      var isSel = selected&&selected.id===n.id, isHover = hover&&hover.id===n.id;
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,7);
+      ctx.shadowColor=n.color; ctx.shadowBlur=isSel?34:(isHover?22:12);
+      ctx.fillStyle=n.color; ctx.globalAlpha=.92; ctx.fill();
+      ctx.shadowBlur=0; ctx.globalAlpha=1;
+      ctx.lineWidth=isSel?4:2; ctx.strokeStyle=isSel?'#fff':'rgba(6,10,28,.6)';
+      ctx.stroke();
+      ctx.fillStyle='#0b1024'; ctx.font='800 14px "Noto Sans SC",sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      var t = n.label.length>5?n.label.slice(0,5)+'…':n.label;
+      ctx.fillText(t,n.x,n.y);
+    });
+  }
+  var raf=0;
+  function loop(){
+    if(!FX.paused){ step(); draw(); }
+    raf=requestAnimationFrame(loop);
+  }
+  /* 先静默写一帧，保证页面刚出现时图谱就可见（不等 rAF） */
+  for(var k=0;k<60;k++) step();
+  draw();
+  loop();
+
+  /* 工具栏 */
+  function setMode(m){
+    mode=m; linkFirst=null;
+    document.getElementById('modeDrag').classList.toggle('on',m==='drag');
+    document.getElementById('modeLink').classList.toggle('on',m==='link');
+    cv.classList.toggle('connect',m==='link');
+    flash(m==='link' ? '依次点两个节点即可<b>连线</b>，再点一下“连线模式”退出' : '拖动节点重新排布 · <b>双击空白</b>添加节点');
+  }
+  document.getElementById('modeDrag').addEventListener('click',function(){setMode('drag');});
+  document.getElementById('modeLink').addEventListener('click',function(){setMode(mode==='link'?'drag':'link');});
+  document.getElementById('addBtn').addEventListener('click',function(){
+    var name=window.prompt('新节点叫什么？','新概念');
+    if(name&&name.trim()){
+      nodes.push({id:nextId,label:name.trim().slice(0,8),x:W/2+FX.rand(-80,80),y:H/2+FX.rand(-80,80),vx:0,vy:0,r:26,color:FX.pick(PAL)});
+      nextId++;
+    }
+  });
+  document.getElementById('delBtn').addEventListener('click',function(){
+    if(!selected){ FX.toast('先点一个节点选中它'); return; }
+    var id=selected.id;
+    nodes=nodes.filter(function(n){return n.id!==id;});
+    links=links.filter(function(l){return l.s!==id&&l.t!==id;});
+    selected=null; FX.toast('已删除');
+  });
+  document.getElementById('physBtn').addEventListener('click',function(){
+    physics=!physics;
+    this.textContent=physics?'🧲 物理：开':'🧲 物理：关';
+    this.classList.toggle('on',physics);
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    seed(); nextId=nodes.length; selected=null; linkFirst=null; FX.toast('已重置为示例图谱');
+  });
+})();
+</script>
+</body>
+</html>

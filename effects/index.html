@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe Coding 特效台 · 项目集</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  body{overflow:auto;height:auto}
+  .home{max-width:1280px;margin:0 auto;padding:56px 40px 70px}
+  .home-top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .home-top .fx-back{position:static}
+  .hero{margin:18px 0 40px}
+  .hero .kick{font:700 13px var(--font-mono);letter-spacing:.24em;color:var(--accent);margin-bottom:14px}
+  .hero h1{font-size:clamp(38px,5.4vw,68px);font-weight:900;letter-spacing:-.02em;line-height:1.08}
+  .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin-top:16px;font-size:19px;color:var(--text-2);max-width:60ch;line-height:1.65}
+  .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .demo{
+    position:relative;display:block;text-decoration:none;color:var(--text-1);
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:22px;padding:26px 26px 24px;overflow:hidden;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+    min-height:188px;display:flex;flex-direction:column;
+  }
+  .demo::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;
+    background:var(--grad);opacity:0;transition:opacity .18s ease}
+  .demo:hover{transform:translateY(-5px);border-color:var(--border-strong);
+    box-shadow:0 22px 50px rgba(0,0,0,.45)}
+  .demo:hover::before{opacity:1}
+  .demo .ico{font-size:42px;line-height:1;margin-bottom:14px}
+  .demo h3{font-size:23px;font-weight:800;margin-bottom:7px}
+  .demo p{font-size:15px;color:var(--text-2);line-height:1.55;flex:1}
+  .demo .meta{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+  .demo .go{font:700 13px var(--font-mono);color:var(--accent);opacity:0;transform:translateX(-6px);transition:.18s ease}
+  .demo:hover .go{opacity:1;transform:none}
+  .home-foot{margin-top:44px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--text-3);font-size:14px}
+  .home-foot .dot{width:4px;height:4px;border-radius:50%;background:var(--text-3)}
+  @media (max-width:960px){ .grid9{grid-template-columns:repeat(2,1fr)} .home{padding:40px 20px 50px} }
+  @media (max-width:600px){ .grid9{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="home">
+  <div class="home-top">
+    <a class="fx-back" href="../index.html">← 返回 PPT</a>
+    <span class="fx-badge">9 个作品 · 零依赖 · 双击即跑</span>
+  </div>
+  <div class="hero">
+    <p class="kick">// VIBE CODING · 特效项目集</p>
+    <h1>说人话，造<span>好玩意儿</span></h1>
+    <p>每个特效都是一个独立 HTML 文件，不装库、不联网、不用打包——双击就能跑，上课直接全屏。这就是"用嘴编程"的成品柜台。</p>
+  </div>
+
+  <div class="grid9">
+    <a class="demo" href="wheel.html">
+      <div class="ico">🎡</div>
+      <h3>幸运大转盘</h3>
+      <p>奖品名单现场改，转盘 5 秒定输赢，中奖自动撒花。</p>
+      <div class="meta"><span class="tag green">抽奖幸运</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="egg.html">
+      <div class="ico">🥚</div>
+      <h3>砸金蛋</h3>
+      <p>锤子跟随鼠标，一锤下去蛋壳炸裂、金花四溅。</p>
+      <div class="meta"><span class="tag green">抽奖幸运</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="buzzer.html">
+      <div class="ico">🎯</div>
+      <h3>抢答 PK</h3>
+      <p>四队彩色大按钮，先拍先锁，记分榜＋倒计时。</p>
+      <div class="meta"><span class="tag blue">课堂互动</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="vote.html">
+      <div class="ico">📊</div>
+      <h3>实时投票器</h3>
+      <p>问题选项自己定，投完柱状图实时增长显百分比。</p>
+      <div class="meta"><span class="tag blue">课堂互动</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="mistakes.html">
+      <div class="ico">📕</div>
+      <h3>错题整理 App</h3>
+      <p>录错题、自动贴标签、翻面复习卡，数据本机保存。</p>
+      <div class="meta"><span class="tag purple">学习工具</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="graph.html">
+      <div class="ico">🕸️</div>
+      <h3>知识图谱</h3>
+      <p>力导向网络图，节点拖着走，双击空白还能加节点。</p>
+      <div class="meta"><span class="tag purple">学习工具</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="classroom3d.html">
+      <div class="ico">🏫</div>
+      <h3>3D 小教室</h3>
+      <p>课桌椅、黑板、讲台全景建模，拖动鼠标 360° 参观。</p>
+      <div class="meta"><span class="tag warn">现场造景</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="fireworks.html">
+      <div class="ico">🎆</div>
+      <h3>烟花粒子秀</h3>
+      <p>点哪儿炸哪儿，三种粒子模式，压轴气氛组担当。</p>
+      <div class="meta"><span class="tag warn">视觉特效</span><span class="go">打开 →</span></div>
+    </a>
+    <a class="demo" href="photo.html">
+      <div class="ico">📸</div>
+      <h3>拍照特效棚</h3>
+      <p>调用摄像头，漫画 / 赛博 / 复古六种滤镜，一键拍照下载。</p>
+      <div class="meta"><span class="tag bad">需摄像头</span><span class="go">打开 →</span></div>
+    </a>
+  </div>
+
+  <div class="home-foot">
+    <span>纯 HTML + CSS + JavaScript</span><span class="dot"></span>
+    <span>每个文件可单独拷走</span><span class="dot"></span>
+    <span>课堂演示建议 Chrome / Edge 全屏</span>
+  </div>
+</div>
+<script src="_shared.js"></script>
+</body>
+</html>

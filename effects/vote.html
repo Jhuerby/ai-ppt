@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实时投票器 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .vt{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 5vw 6px;gap:16px}
+  .vt-q{text-align:center}
+  .vt-q .kick{font:700 12px var(--font-mono);letter-spacing:.22em;color:var(--accent)}
+  .vt-q h1{font-size:clamp(26px,3vw,42px);font-weight:900;margin-top:8px}
+  .vt-rows{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:1100px;width:100%;margin:0 auto}
+  .vrow{position:relative;display:flex;align-items:center;gap:18px;min-height:84px;
+    border:1px solid var(--border);border-radius:18px;background:var(--surface);
+    padding:14px 24px;cursor:pointer;overflow:hidden;transition:transform .15s,border-color .15s}
+  .vrow:hover{transform:translateX(6px);border-color:var(--c)}
+  .vrow .letter{width:52px;height:52px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font:900 26px var(--font-display);background:var(--c);color:var(--accent-ink)}
+  .vrow .lab{flex:none;font-size:clamp(17px,1.8vw,24px);font-weight:700;min-width:200px}
+  .vrow .track{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .vrow .fill{height:100%;width:0;border-radius:99px;background:var(--c);
+    transition:width .7s cubic-bezier(.2,.9,.2,1);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+  .vrow .pct{flex:none;width:110px;text-align:right;font:800 clamp(18px,2vw,26px) var(--font-mono)}
+  .vrow .pct small{display:block;font-size:12px;color:var(--text-3);font-weight:500}
+  .vrow.dim{opacity:.45}
+  .vrow.justvoted{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+  .vt-bar2{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .total{color:var(--text-3);font-size:15px}
+  /* 设置弹窗 */
+  .setup .optline{display:flex;gap:10px;margin-bottom:10px}
+  .setup .fx-modal{min-width:520px;text-align:left}
+  .setup h2{text-align:center}
+  .setup .modal-actions{display:flex;gap:12px;justify-content:center;margin-top:18px}
+</style>
+</head>
+<body data-fx-title="📊 实时投票器" data-fx-sub="课堂互动类 · 点一下就是一票">
+
+<div class="fx-stage">
+  <div class="fx-body flush">
+    <div class="vt">
+      <div class="vt-q">
+        <p class="kick">// 全班投一票</p>
+        <h1 id="qText">周末作业要不要减半？</h1>
+      </div>
+      <div class="vt-rows" id="rows"></div>
+      <div class="vt-bar2">
+        <button class="btn" id="setupBtn" type="button">✏️ 编辑问题</button>
+        <button class="btn ghost" id="blindBtn" type="button">🙈 盲投模式：关</button>
+        <button class="btn ghost" id="resetBtn" type="button">🔄 重新计票</button>
+        <span class="total" id="totalTxt">共 0 票</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fx-modal-mask setup" id="setupMask">
+  <div class="fx-modal">
+    <h2>发起一轮投票</h2>
+    <label class="fld">问题</label>
+    <input type="text" id="qInput" maxlength="40">
+    <label class="fld" style="margin-top:16px">选项（2–6 个）</label>
+    <div id="optInputs"></div>
+    <div class="modal-actions">
+      <button class="btn" id="addOpt" type="button">＋ 加选项</button>
+      <button class="btn primary" id="launchBtn" type="button">发起投票</button>
+    </div>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var COLORS = ['#5ef2c6','#7aa2ff','#c984ff','#ffd27a','#ff8ab0','#8affd2'];
+  var LS = 'vote-current';
+  var poll = FX.store.get(LS, {q:'周末作业要不要减半？', opts:['必须减半！','可以减一点','保持原样','再加一点'], votes:[0,0,0,0], blind:false});
+  var rowsEl = document.getElementById('rows');
+
+  function paint(){
+    document.getElementById('qText').textContent = poll.q;
+    var total = poll.votes.reduce(function(a,b){return a+b;},0);
+    document.getElementById('totalTxt').textContent = '共 '+total+' 票';
+    rowsEl.innerHTML='';
+    var max = Math.max.apply(null, poll.votes.concat(1));
+    poll.opts.forEach(function(o,i){
+      var row = document.createElement('div');
+      row.className='vrow'; row.style.setProperty('--c', COLORS[i%COLORS.length]);
+      var pct = total ? Math.round(poll.votes[i]/total*100) : 0;
+      row.innerHTML =
+        '<div class="letter">'+String.fromCharCode(65+i)+'</div>' +
+        '<div class="lab"></div>' +
+        '<div class="track"><div class="fill"></div></div>' +
+        '<div class="pct"><span class="pv"></span><small></small></div>';
+      row.querySelector('.lab').textContent = o;
+      row.querySelector('.pv').textContent = (poll.blind ? '—' : pct+'%');
+      row.querySelector('small').textContent = poll.blind ? '盲投中' : poll.votes[i]+' 票';
+      row.addEventListener('click', function(){ vote(i,row); });
+      rowsEl.appendChild(row);
+      requestAnimationFrame(function(){
+        row.querySelector('.fill').style.width = (poll.blind ? 0 : poll.votes[i]/max*100)+'%';
+      });
+    });
+  }
+  function vote(i,row){
+    poll.votes[i]++;
+    FX.store.set(LS, poll);
+    paint();
+    var r = rowsEl.children[i];
+    if(r){ r.classList.add('justvoted'); setTimeout(function(){r.classList.remove('justvoted');},500); }
+    FX.toast('已投给「'+poll.opts[i]+'」');
+  }
+
+  /* 设置弹窗 */
+  var mask = document.getElementById('setupMask');
+  var optInputs = document.getElementById('optInputs');
+  function buildForm(){
+    document.getElementById('qInput').value = poll.q;
+    optInputs.innerHTML='';
+    for(var i=0;i<Math.max(poll.opts.length,2);i++) addOptInput(poll.opts[i]||'');
+  }
+  function addOptInput(val){
+    var n = optInputs.children.length;
+    if(n>=6){ FX.toast('最多 6 个选项'); return; }
+    var line = document.createElement('div');
+    line.className='optline';
+    line.innerHTML = '<span class="letter-mini" style="width:42px;flex:none;display:flex;align-items:center;font:800 15px var(--font-mono);color:var(--accent)">'+String.fromCharCode(65+n)+'</span><input type="text" maxlength="24">';
+    line.querySelector('input').value = val||'';
+    optInputs.appendChild(line);
+  }
+  document.getElementById('addOpt').addEventListener('click', function(){ addOptInput(); });
+  document.getElementById('setupBtn').addEventListener('click', function(){ buildForm(); mask.classList.add('show'); });
+  document.getElementById('launchBtn').addEventListener('click', function(){
+    var q = document.getElementById('qInput').value.trim();
+    var opts = Array.prototype.map.call(optInputs.querySelectorAll('input'), function(i){return i.value.trim();}).filter(Boolean);
+    if(!q){ FX.toast('问题不能为空'); return; }
+    if(opts.length<2){ FX.toast('至少要 2 个选项'); return; }
+    poll = {q:q, opts:opts, votes:opts.map(function(){return 0;}), blind:poll.blind};
+    FX.store.set(LS, poll); mask.classList.remove('show'); paint();
+  });
+  document.getElementById('blindBtn').addEventListener('click', function(b){
+    poll.blind = !poll.blind; FX.store.set(LS,poll); paint();
+    this.textContent = poll.blind ? '🙈 盲投模式：开' : '🙈 盲投模式：关';
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    poll.votes = poll.opts.map(function(){return 0;}); FX.store.set(LS,poll); paint(); FX.toast('票数已清零');
+  });
+  document.getElementById('blindBtn').textContent = poll.blind ? '🙈 盲投模式：开' : '🙈 盲投模式：关';
+  paint();
+})();
+</script>
+</body>
+</html>

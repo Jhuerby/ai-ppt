@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幸运大转盘 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .wheel-wrap{flex:1;display:flex;align-items:center;justify-content:center;gap:44px;padding:0 20px;min-height:0}
+  .wheel-box{position:relative;width:min(66vh,620px);height:min(66vh,620px);flex:none}
+  canvas#wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 60px rgba(0,0,0,.5))}
+  .pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:3;
+    width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;
+    border-top:40px solid var(--accent);filter:drop-shadow(0 4px 10px rgba(94,242,198,.6))}
+  .go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+    width:22%;height:22%;border-radius:50%;border:6px solid rgba(6,10,28,.9);
+    background:var(--grad);color:var(--accent-ink);font:900 30px/1 var(--font-sans);cursor:pointer;
+    box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 2px 6px rgba(255,255,255,.5);
+    transition:transform .12s ease}
+  .go:hover{transform:translate(-50%,-50%) scale(1.06)}
+  .go:active{transform:translate(-50%,-50%) scale(.95)}
+  .go:disabled{filter:grayscale(.5);cursor:wait}
+  .side{width:330px;flex:none;display:flex;flex-direction:column;gap:16px;max-height:100%;overflow:auto}
+  .side textarea{height:210px;font-family:var(--font-mono);font-size:14px;line-height:1.7}
+  .history{display:flex;flex-wrap:wrap;gap:8px;min-height:32px}
+  .history .tag{font-size:13px;padding:6px 12px}
+  @media (max-width:960px){
+    .wheel-wrap{flex-direction:column;gap:18px;overflow:auto}
+    .wheel-box{width:min(78vw,420px);height:min(78vw,420px)}
+    .side{width:min(86vw,420px)}
+  }
+</style>
+</head>
+<body data-fx-title="🎡 幸运大转盘" data-fx-sub="抽奖幸运类 · 奖品可改 · 一转定音">
+
+<div class="fx-stage">
+  <div class="fx-body">
+    <div class="wheel-wrap">
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheel"></canvas>
+        <button class="go" id="spinBtn" type="button">开转</button>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h3>🎁 奖品名单（每行一个，4–12 个）</h3>
+          <textarea id="prizeInput" spellcheck="false"></textarea>
+          <div class="fx-toolbar" style="margin-top:12px">
+            <button class="btn sm" id="applyBtn" type="button">应用名单</button>
+            <button class="btn sm ghost" id="resetBtn" type="button">恢复默认</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>🏆 中奖记录</h3>
+          <div class="history" id="history"><span style="color:var(--text-3);font-size:14px">还没抽过，转一把试试</span></div>
+          <button class="btn sm ghost" id="clearHist" type="button" style="margin-top:10px">清空记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fx-modal-mask" id="winMask">
+  <div class="fx-modal">
+    <p style="font-size:16px;letter-spacing:.2em;color:var(--text-3);margin-bottom:8px">🎉 恭喜抽中</p>
+    <h2 id="winName">奖品</h2>
+    <p id="winSub">好运爆棚，下课找老师兑换！</p>
+    <button class="btn primary" id="winClose" type="button">好嘞，收下</button>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var DEFAULT = ['免作业一次','奶茶一杯','课堂点歌一首','再来一次','和同桌换位一天','谢谢参与','加5分平时分','老师表情包一张'];
+  var COLORS = ['#5ef2c6','#7aa2ff','#c984ff','#ffd27a','#ff8ab0','#8affd2','#a8c5ff','#e3b3ff','#ffe4a8','#ffb3cd','#7af0d8','#9bb8ff'];
+  var canvas = document.getElementById('wheel');
+  var ctx = canvas.getContext('2d');
+  var prizes = FX.store.get('wheel-prizes', DEFAULT);
+  var angle = 0;                 // 当前转盘角度（弧度，顺时针为正）
+  var spinning = false;
+  var DPR = Math.min(devicePixelRatio||1, 2);
+
+  var input = document.getElementById('prizeInput');
+  input.value = prizes.join('\n');
+
+  function sizeCanvas(){
+    var s = canvas.clientWidth;
+    canvas.width = s*DPR; canvas.height = s*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function draw(){
+    var s = canvas.clientWidth, cx=s/2, R=s/2-4, n=prizes.length, sec=Math.PI*2/n;
+    ctx.clearRect(0,0,s,s);
+    ctx.save();
+    ctx.translate(cx,cx); ctx.rotate(angle);
+    for(var i=0;i<n;i++){
+      var a0 = i*sec - Math.PI/2;            // 扇区 0 从正上方开始
+      ctx.beginPath(); ctx.moveTo(0,0);
+      ctx.arc(0,0,R,a0,a0+sec); ctx.closePath();
+      ctx.fillStyle = COLORS[i%COLORS.length]; ctx.fill();
+      ctx.strokeStyle = 'rgba(6,10,28,.85)'; ctx.lineWidth = 3; ctx.stroke();
+      // 文字
+      ctx.save();
+      ctx.rotate(a0 + sec/2);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0b1024';
+      var name = prizes[i].length>9 ? prizes[i].slice(0,9)+'…' : prizes[i];
+      var fs = Math.max(15, Math.min(22, 300/Math.max(4,n)));
+      ctx.font = '800 '+fs+'px "Noto Sans SC",sans-serif';
+      ctx.fillText(name, R-26, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+    // 外圈描边
+    ctx.beginPath(); ctx.arc(cx,cx,R,0,7);
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.stroke();
+  }
+  function render(){ sizeCanvas(); draw(); }
+  window.addEventListener('resize', render);
+
+  /* 旋转动画（支持 fx-pause 挂起） */
+  var raf=0, startT=0, dur=5200, fromA=0, delta=0, pausedAt=0;
+  function easeOut(t){ return 1-Math.pow(1-t,4); }
+  function frame(now){
+    if(FX.paused){ pausedAt = now; raf = requestAnimationFrame(frame); return; }
+    if(pausedAt){ startT += now-pausedAt; pausedAt = 0; }
+    var t = Math.min(1,(now-startT)/dur);
+    angle = fromA + delta*ease(t);
+    draw();
+    if(t<1) raf = requestAnimationFrame(frame);
+    else finishSpin();
+  }
+  var winIndex = 0;
+  function spin(){
+    if(spinning) return;
+    var n = prizes.length;
+    winIndex = FX.randInt(0,n-1);
+    var sec = Math.PI*2/n;
+    // 扇区 i 中心在画布上的角度 = angle + i*sec + sec/2 - PI/2；
+    // 让它对齐正上方指针(-PI/2) => angle ≡ -(i*sec + sec/2)，扇区内随机偏移 ±35%
+    var targetMod = -(winIndex*sec + sec/2 + FX.rand(-.35,.35)*sec);
+    var currentMod = ((angle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+    delta = (Math.PI*2)*6 + (targetMod - currentMod);
+    if(delta < Math.PI*2) delta += Math.PI*2;
+    fromA = angle; startT = performance.now(); spinning = true; pausedAt=0;
+    document.getElementById('spinBtn').disabled = true;
+    raf = requestAnimationFrame(frame);
+  }
+  function finishSpin(){
+    spinning = false;
+    document.getElementById('spinBtn').disabled = false;
+    var name = prizes[winIndex];
+    document.getElementById('winName').textContent = name;
+    document.getElementById('winSub').textContent = /谢谢参与|再来一次/.test(name) ? '差一点点，下把必中！' : '好运爆棚，下课找老师兑换！';
+    document.getElementById('winMask').classList.add('show');
+    FX.confetti({count:180, duration:2400});
+    addHistory(name);
+  }
+  function addHistory(name){
+    var box = document.getElementById('history');
+    var empty = box.querySelector('span'); if(empty) box.innerHTML='';
+    var el = document.createElement('span');
+    el.className = 'tag ' + (/谢谢参与/.test(name)?'bad':'green');
+    el.textContent = name;
+    box.prepend(el);
+    var hist = FX.store.get('wheel-history', []);
+    hist.unshift(name); FX.store.set('wheel-history', hist.slice(0,30));
+  }
+  function restoreHistory(){
+    var hist = FX.store.get('wheel-history', []);
+    if(!hist.length) return;
+    var box = document.getElementById('history'); box.innerHTML='';
+    hist.forEach(function(name){
+      var el=document.createElement('span');
+      el.className='tag '+(/谢谢参与/.test(name)?'bad':'green');
+      el.textContent=name; box.appendChild(el);
+    });
+  }
+
+  document.getElementById('spinBtn').addEventListener('click', spin);
+  document.getElementById('winClose').addEventListener('click', function(){
+    document.getElementById('winMask').classList.remove('show');
+  });
+  document.getElementById('applyBtn').addEventListener('click', function(){
+    var list = input.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    if(list.length<4){ FX.toast('至少要 4 个奖品'); return; }
+    if(list.length>12){ FX.toast('最多 12 个，先删掉一些'); return; }
+    prizes = list; FX.store.set('wheel-prizes', prizes); angle=0; render();
+    FX.toast('名单已应用，共 '+prizes.length+' 个奖品');
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    prizes = DEFAULT.slice(); FX.store.set('wheel-prizes', prizes);
+    input.value = prizes.join('\n'); angle=0; render(); FX.toast('已恢复默认奖品');
+  });
+  document.getElementById('clearHist').addEventListener('click', function(){
+    FX.store.del('wheel-history');
+    document.getElementById('history').innerHTML='<span style="color:var(--text-3);font-size:14px">还没抽过，转一把试试</span>';
+  });
+
+  render(); restoreHistory();
+})();
+</script>
+</body>
+</html>

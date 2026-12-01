@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>砸金蛋 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .egg-stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    min-height:0;padding-bottom:6vh;
+    background:radial-gradient(70% 55% at 50% 110%,rgba(255,210,122,.18),transparent 70%);
+    cursor:none}
+  .egg-title{position:absolute;top:14px;left:0;right:0;text-align:center;cursor:default}
+  .egg-title h1{font-size:clamp(28px,3.2vw,44px);font-weight:900}
+  .egg-title p{color:var(--text-2);margin-top:8px;font-size:16px}
+  .egg-row{display:flex;gap:clamp(24px,7vw,110px);align-items:flex-end;z-index:2}
+  .unit{display:flex;flex-direction:column;align-items:center;position:relative}
+  .egg{position:relative;width:clamp(120px,15vw,200px);height:clamp(150px,19vw,250px);
+    cursor:none;-webkit-tap-highlight-color:transparent}
+  .shell{position:absolute;inset:0;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;
+    background:
+      radial-gradient(38% 30% at 32% 24%,rgba(255,255,255,.95),transparent 60%),
+      radial-gradient(120% 90% at 50% 110%,#c9831a 0%,#f5c542 38%,#ffe98a 62%,#d99b25 100%);
+    box-shadow:inset -12px -16px 30px rgba(120,70,0,.45),inset 10px 10px 22px rgba(255,255,255,.35),
+      0 18px 40px rgba(0,0,0,.5);
+    transition:transform .25s ease}
+  .egg:hover .shell{transform:translateY(-10px) scale(1.03)}
+  .egg:active .shell{transform:scale(.96)}
+  .crack{position:absolute;inset:-12%;font-size:clamp(90px,12vw,160px);display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:scale(.3);pointer-events:none;filter:drop-shadow(0 6px 18px rgba(255,180,60,.5))}
+  .egg.smashed .shell{animation:shellbreak .55s ease forwards}
+  .egg.smashed .crack{animation:crackpop .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  .egg.smashed{pointer-events:none}
+  @keyframes shellbreak{
+    0%{transform:scale(1)}
+    35%{transform:scale(1.12) rotate(-4deg)}
+    100%{transform:scale(.9) rotate(0);opacity:.14;filter:grayscale(.6)}
+  }
+  @keyframes crackpop{0%{opacity:0;transform:scale(.2) rotate(-20deg)}60%{opacity:1;transform:scale(1.15) rotate(6deg)}100%{opacity:1;transform:scale(1)}}
+  .pedestal{width:clamp(130px,16vw,220px);height:26px;margin-top:-8px;border-radius:12px 12px 6px 6px;
+    background:linear-gradient(180deg,#2b3a6e,#16204a);
+    box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
+  .num-label{position:absolute;top:-44px;left:50%;transform:translateX(-50%);
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--surface-2);border:1px solid var(--border-strong);
+    font:800 20px var(--font-mono);color:var(--accent)}
+  .egg-actions{display:flex;gap:14px;padding:18px 0 4px;z-index:2}
+  .hammer{position:fixed;z-index:60;font-size:52px;pointer-events:none;left:-90px;top:-90px;
+    transform:rotate(-25deg);transform-origin:70% 80%;transition:transform .08s ease;will-change:left,top}
+  .hammer.hit{transform:rotate(35deg)}
+  .prize-panel{position:absolute;left:18px;top:84px;width:210px;z-index:3}
+  .prize-panel textarea{height:150px;font-size:13px;font-family:var(--font-mono)}
+  .prize-panel h3{font-size:15px}
+  @media (max-width:960px){ .prize-panel{display:none} .egg-stage{cursor:auto} .egg{cursor:pointer} .hammer{display:none} }
+</style>
+</head>
+<body data-fx-title="🥚 砸金蛋" data-fx-sub="抽奖幸运类 · 一锤下去金花四溅">
+
+<div class="fx-stage">
+  <div class="fx-body flush">
+    <div class="egg-stage" id="stage">
+      <div class="egg-title">
+        <h1>选一颗<span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">金蛋</span>，砸开它</h1>
+        <p>移动锤子点击金蛋，或直接按键盘 1 / 2 / 3</p>
+      </div>
+
+      <div class="prize-panel panel">
+        <h3>🎁 奖池（每行一个）</h3>
+        <textarea id="poolInput" spellcheck="false"></textarea>
+        <button class="btn sm" id="applyPool" type="button" style="margin-top:10px;width:100%">应用奖池</button>
+      </div>
+
+      <div class="egg-row" id="row">
+        <div class="unit">
+          <div class="num-label">1</div>
+          <div class="egg" data-i="0"><div class="shell"></div><div class="crack">💥</div></div>
+          <div class="pedestal"></div>
+        </div>
+        <div class="unit">
+          <div class="num-label">2</div>
+          <div class="egg" data-i="1"><div class="shell"></div><div class="crack">💥</div></div>
+          <div class="pedestal"></div>
+        </div>
+        <div class="unit">
+          <div class="num-label">3</div>
+          <div class="egg" data-i="2"><div class="shell"></div><div class="crack">💥</div></div>
+          <div class="pedestal"></div>
+        </div>
+      </div>
+      <div class="egg-actions">
+        <button class="btn" id="resetBtn" type="button">🔄 换一批金蛋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hammer" id="hammer">🔨</div>
+
+<div class="fx-modal-mask" id="winMask">
+  <div class="fx-modal">
+    <p style="font-size:16px;letter-spacing:.2em;color:var(--text-3);margin-bottom:8px">🥚 金蛋里藏着</p>
+    <h2 id="prizeName">奖品</h2>
+    <p>手气不错，凭截图找老师兑换！</p>
+    <button class="btn primary" id="winClose" type="button">继续砸</button>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var DEFAULT = ['免作业一次','奶茶一杯','课堂点歌一首','加5分平时分','和同桌换位一天','谢谢参与','零食大礼包','老师表情包一张'];
+  var pool = FX.store.get('egg-pool', DEFAULT);
+  var input = document.getElementById('poolInput'); input.value = pool.join('\n');
+  var stage = document.getElementById('stage');
+  var hammer = document.getElementById('hammer');
+  var eggs = Array.prototype.slice.call(document.querySelectorAll('.egg'));
+  var smashed = 0, lock = false;
+
+  /* 锤子跟随 */
+  var hx=-90, hy=-90;
+  stage.addEventListener('pointermove', function(e){
+    hammer.style.left = (e.clientX-46)+'px';
+    hammer.style.top = (e.clientY-40)+'px';
+  });
+
+  function smash(eggEl){
+    if(lock || eggEl.classList.contains('smashed')) return;
+    lock = true;
+    eggEl.classList.add('smashed');
+    var r = eggEl.getBoundingClientRect();
+    hammer.classList.add('hit');
+    setTimeout(function(){hammer.classList.remove('hit');}, 130);
+    FX.confetti({
+      x: r.left + r.width/2, y: r.top + r.height/2,
+      count:90, duration:1600,
+      colors:['#ffd27a','#ffe98a','#ffffff','#f5c542','#ff8ab0']
+    });
+    setTimeout(function(){
+      var prize = FX.pick(pool);
+      document.getElementById('prizeName').textContent = prize;
+      document.getElementById('winMask').classList.add('show');
+      lock = false;
+    }, 650);
+  }
+  eggs.forEach(function(el){ el.addEventListener('click', function(){ smash(el); }); });
+  window.addEventListener('keydown', function(e){
+    if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    var i = {'1':0,'2':1,'3':2}[e.key];
+    if(i!==undefined) smash(eggs[i]);
+  });
+
+  function reset(){
+    eggs.forEach(function(el){ el.classList.remove('smashed'); });
+    smashed = 0;
+  }
+  document.getElementById('resetBtn').addEventListener('click', function(){ reset(); FX.toast('上新蛋了，继续'); });
+  document.getElementById('winClose').addEventListener('click', function(){
+    document.getElementById('winMask').classList.remove('show');
+    smashed++;
+    if(smashed>=3) setTimeout(reset, 400);
+  });
+  document.getElementById('applyPool').addEventListener('click', function(){
+    var list = input.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    if(!list.length){ FX.toast('奖池不能为空'); return; }
+    pool = list; FX.store.set('egg-pool', pool); FX.toast('奖池已应用');
+  });
+})();
+</script>
+</body>
+</html>

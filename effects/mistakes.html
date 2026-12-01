@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>错题整理 App · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  body{overflow:hidden}
+  .app{flex:1;display:flex;min-height:0}
+  .side-nav{width:210px;flex:none;padding:16px 14px;display:flex;flex-direction:column;gap:6px;
+    border-right:1px solid var(--border)}
+  .navbtn{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;border:none;
+    background:transparent;color:var(--text-2);font:700 16px var(--font-sans);cursor:pointer;text-align:left}
+  .navbtn:hover{background:var(--surface)}
+  .navbtn.on{background:var(--grad-soft);color:var(--accent);border:1px solid var(--border)}
+  .navbtn small{margin-left:auto;font:600 12px var(--font-mono);color:var(--text-3)}
+  .content{flex:1;overflow:auto;padding:26px 34px}
+  .view{display:none;max-width:860px;margin:0 auto}
+  .view.on{display:block}
+  .view h2{font-size:28px;margin-bottom:4px}
+  .view .sub{color:var(--text-3);font-size:14px;margin-bottom:22px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .chip-row{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{padding:9px 16px;border-radius:99px;border:1px solid var(--border-strong);background:var(--surface-2);
+    color:var(--text-2);font:600 14px var(--font-sans);cursor:pointer;user-select:none}
+  .chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:800}
+  /* 题本 */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+  .filters select{width:auto;padding:8px 12px;font-size:14px}
+  .mcard{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin-bottom:14px}
+  .mcard.mastered{opacity:.55}
+  .mcard .top{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .mcard .q{font-size:18px;font-weight:700;line-height:1.55;white-space:pre-wrap}
+  .mcard .ans{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border-strong);
+    font-size:15px;line-height:1.7;color:var(--text-2);white-space:pre-wrap}
+  .mcard.open .ans{display:block}
+  .mcard .ops{display:flex;gap:10px;margin-top:14px}
+  .empty{text-align:center;padding:70px 20px;color:var(--text-3)}
+  .empty .big{font-size:56px;margin-bottom:12px}
+  /* 复习卡 */
+  .review-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .flash{width:min(640px,92%);height:360px;perspective:1400px;cursor:pointer}
+  .flash-inner{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:-webkit-backface-visibility;backface-visibility:hidden;
+    border-radius:24px;border:1px solid var(--border-strong);
+    background:linear-gradient(160deg,rgba(16,24,58,.95),rgba(9,13,34,.95));
+    padding:34px;display:flex;flex-direction:column;overflow:auto}
+  .face.back{transform:rotateY(180deg);border-color:rgba(94,242,198,.4)}
+  .face .hint{font-size:13px;color:var(--text-3);letter-spacing:.1em}
+  .face .txt{flex:1;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1.6;
+    text-align:center;white-space:pre-wrap;font-weight:600}
+  .face.back .txt{font-size:19px;font-weight:500;color:var(--text-2);align-items:flex-start;justify-content:flex-start;
+    padding-top:18px;text-align:left}
+  .review-ops{display:flex;gap:14px}
+  /* 统计 */
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;text-align:center}
+  .stat .n{font:900 46px/1 var(--font-display);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .l{font-size:14px;color:var(--text-3);margin-top:8px}
+  .barline{margin-bottom:14px}
+  .barline .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .barline .track{height:12px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .barline .fill{height:100%;background:var(--grad);border-radius:99px}
+</style>
+</head>
+<body data-fx-title="📕 错题整理 App" data-fx-sub="学习工具类 · 录入 → 分类 → 翻面复习">
+
+<div class="fx-stage">
+  <div class="fx-body flush">
+    <div class="app">
+      <nav class="side-nav">
+        <button class="navbtn on" data-v="add" type="button">✍️ 录入错题</button>
+        <button class="navbtn" data-v="book" type="button">📚 我的题本 <small id="navCount"></small></button>
+        <button class="navbtn" data-v="review" type="button">🔄 翻面复习</button>
+        <button class="navbtn" data-v="stats" type="button">📊 统计</button>
+        <div style="flex:1"></div>
+        <button class="navbtn" id="exportBtn" type="button">⬇️ 导出备份</button>
+        <button class="navbtn" id="importBtn" type="button">⬆️ 导入备份</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </nav>
+
+      <main class="content">
+        <!-- 录入 -->
+        <section class="view on" id="view-add">
+          <h2>录一道错题</h2>
+          <p class="sub">说清楚题目、正确答案和错因，AI 复习时才知道你卡在哪</p>
+          <div class="form-row">
+            <div><label class="fld">学科</label>
+              <select id="fSubject">
+                <option>语文</option><option>数学</option><option>英语</option>
+                <option>专业课</option><option>其他</option>
+              </select>
+            </div>
+            <div><label class="fld">错因（点一下选中）</label>
+              <div class="chip-row" id="fReason">
+                <span class="chip on" data-r="概念不清">概念不清</span>
+                <span class="chip" data-r="粗心大意">粗心大意</span>
+                <span class="chip" data-r="审题失误">审题失误</span>
+                <span class="chip" data-r="超纲不会">超纲不会</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px"><label class="fld">题目</label>
+            <textarea id="fQuestion" rows="3" placeholder="把题目原样抄进来…"></textarea></div>
+          <div style="margin-bottom:16px"><label class="fld">正确答案 / 解法</label>
+            <textarea id="fAnswer" rows="3" placeholder="正确答案是什么？为什么？"></textarea></div>
+          <div style="margin-bottom:22px"><label class="fld">备注（可选）</label>
+            <input type="text" id="fNote" maxlength="60" placeholder="比如：这题错过两次 / 老王讲过"></div>
+          <button class="btn primary big" id="saveBtn" type="button">✅ 收进错题本</button>
+        </section>
+
+        <!-- 题本 -->
+        <section class="view" id="view-book">
+          <h2>我的题本</h2>
+          <p class="sub">点卡片展开答案，掌握了就打勾</p>
+          <div class="filters">
+            <select id="filterSub"><option value="">全部学科</option></select>
+            <select id="filterReason"><option value="">全部错因</option></select>
+            <select id="filterStatus"><option value="">未掌握+已掌握</option><option value="no">只看未掌握</option><option value="yes">只看已掌握</option></select>
+          </div>
+          <div id="bookList"></div>
+        </section>
+
+        <!-- 复习 -->
+        <section class="view" id="view-review">
+          <h2>翻面复习</h2>
+          <p class="sub">只抽未掌握的题，先自己想，再点卡片翻面看答案</p>
+          <div class="review-wrap" id="reviewWrap">
+            <div class="flash" id="flashCard">
+              <div class="flash-inner">
+                <div class="face front">
+                  <div class="hint" id="rMeta"></div>
+                  <div class="txt" id="rQ"></div>
+                  <div class="hint" style="text-align:center">👆 点击翻面看答案</div>
+                </div>
+                <div class="face back">
+                  <div class="hint">✅ 正确答案 / 解法</div>
+                  <div class="txt" id="rA"></div>
+                </div>
+              </div>
+            </div>
+            <div class="review-ops" id="reviewOps">
+              <button class="btn" id="againBtn" type="button">😵 还不熟</button>
+              <button class="btn primary" id="masteredBtn" type="button">😎 我会了</button>
+            </div>
+            <div class="sub" id="rProgress"></div>
+            <div class="empty" id="reviewEmpty" style="display:none"><div class="big">🎉</div>没有待复习的错题，全掌握啦！</div>
+          </div>
+        </section>
+
+        <!-- 统计 -->
+        <section class="view" id="view-stats">
+          <h2>错题体检</h2>
+          <p class="sub">错得最多的地方，就是提分最快的地方</p>
+          <div class="stat-grid">
+            <div class="stat"><div class="n" id="sTotal">0</div><div class="l">累计错题</div></div>
+            <div class="stat"><div class="n" id="sMastered">0</div><div class="l">已经掌握</div></div>
+            <div class="stat"><div class="n" id="sRate">0%</div><div class="l">掌握率</div></div>
+          </div>
+          <h3 style="margin-bottom:14px;font-size:18px">各学科错题数</h3>
+          <div id="subBars"></div>
+          <h3 style="margin:22px 0 14px;font-size:18px">错因分布</h3>
+          <div id="reasonBars"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var KEY = 'mistake-book';
+  var data = FX.store.get(KEY, []);
+  var reason = '概念不清';
+
+  document.querySelectorAll('#fReason .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('#fReason .chip').forEach(function(x){x.classList.remove('on');});
+      c.classList.add('on'); reason = c.dataset.r;
+    });
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', function(){
+    var q = document.getElementById('fQuestion').value.trim();
+    var a = document.getElementById('fAnswer').value.trim();
+    if(!q){ FX.toast('题目还没填'); return; }
+    data.unshift({
+      id: Date.now()+''+FX.randInt(0,99),
+      subject: document.getElementById('fSubject').value,
+      reason: reason,
+      question: q, answer: a || '（没写答案，复习时自己补）',
+      note: document.getElementById('fNote').value.trim(),
+      mastered: false, ts: Date.now()
+    });
+    FX.store.set(KEY, data);
+    document.getElementById('fQuestion').value='';
+    document.getElementById('fAnswer').value='';
+    document.getElementById('fNote').value='';
+    FX.confetti({count:60,duration:1200});
+    FX.toast('收好了，题本里现在有 '+data.length+' 题');
+    updateNav();
+  });
+
+  /* 视图切换 */
+  function show(v){
+    document.querySelectorAll('.navbtn[data-v]').forEach(function(b){b.classList.toggle('on', b.dataset.v===v);});
+    document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on', s.id==='view-'+v);});
+    if(v==='book') renderBook();
+    if(v==='review') startReview();
+    if(v==='stats') renderStats();
+  }
+  document.querySelectorAll('.navbtn[data-v]').forEach(function(b){
+    b.addEventListener('click', function(){ show(b.dataset.v); });
+  });
+
+  function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+
+  function buildFilters(){
+    var subs = {}, reasons = {};
+    data.forEach(function(d){subs[d.subject]=1;reasons[d.reason]=1;});
+    var s1 = document.getElementById('filterSub'), s2 = document.getElementById('filterReason');
+    [s1,s2].forEach(function(s){Array.prototype.slice.call(s.children,1).forEach(function(o){o.remove();});});
+    Object.keys(subs).forEach(function(s){s1.insertAdjacentHTML('beforeend','<option>'+esc(s)+'</option>');});
+    Object.keys(reasons).forEach(function(r){s2.insertAdjacentHTML('beforeend','<option>'+esc(r)+'</option>');});
+  }
+  function renderBook(){
+    buildFilters();
+    var fs = document.getElementById('filterSub').value;
+    var fr = document.getElementById('filterReason').value;
+    var st = document.getElementById('filterStatus').value;
+    var list = data.filter(function(d){
+      if(fs && d.subject!==fs) return false;
+      if(fr && d.reason!==fr) return false;
+      if(st==='no' && d.mastered) return false;
+      if(st==='yes' && !d.mastered) return false;
+      return true;
+    });
+    var box = document.getElementById('bookList');
+    if(!list.length){
+      box.innerHTML = '<div class="empty"><div class="big">📭</div>'+(data.length?'这组筛选下没有题':'还没有错题，先去录一道吧')+'</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(d){
+      return '<div class="mcard'+(d.mastered?' mastered':'')+'" data-id="'+d.id+'">' +
+        '<div class="top"><span class="tag blue">'+esc(d.subject)+'</span>' +
+        '<span class="tag purple">'+esc(d.reason)+'</span>' +
+        (d.mastered?'<span class="tag green">已掌握</span>':'') +
+        (d.note?'<span class="tag warn">'+esc(d.note)+'</span>':'')+'</div>' +
+        '<div class="q">'+esc(d.question)+'</div>' +
+        '<div class="ans"><b style="color:var(--accent)">正解：</b>'+esc(d.answer)+'</div>' +
+        '<div class="ops"><button class="btn sm toggle" type="button">看答案</button>' +
+        '<button class="btn sm primary master" type="button">'+(d.mastered?'标为未掌握':'✓ 我会了')+'</button>' +
+        '<button class="btn sm ghost del" type="button">删除</button></div></div>';
+    }).join('');
+    box.querySelectorAll('.mcard').forEach(function(card){
+      card.querySelector('.toggle').addEventListener('click', function(){
+        card.classList.toggle('open');
+        this.textContent = card.classList.contains('open') ? '收起答案' : '看答案';
+      });
+      card.querySelector('.master').addEventListener('click', function(){
+        var d = data.find(function(x){return x.id===card.dataset.id;});
+        d.mastered = !d.mastered; FX.store.set(KEY,data); renderBook(); updateNav();
+      });
+      card.querySelector('.del').addEventListener('click', function(){
+        data = data.filter(function(x){return x.id!==card.dataset.id;});
+        FX.store.set(KEY,data); renderBook(); updateNav(); FX.toast('已删除');
+      });
+    });
+  }
+  ['filterSub','filterReason','filterStatus'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', renderBook);
+  });
+
+  /* 复习 */
+  var queue=[], idx=0;
+  var flash = document.getElementById('flashCard');
+  flash.addEventListener('click', function(){ flash.classList.toggle('flipped'); });
+  function startReview(){
+    queue = data.filter(function(d){return !d.mastered;});
+    idx = 0; flash.classList.remove('flipped');
+    var empty = document.getElementById('reviewEmpty');
+    var has = queue.length>0;
+    empty.style.display = has ? 'none' : 'block';
+    flash.style.display = has ? '' : 'none';
+    document.getElementById('reviewOps').style.display = has ? '' : 'none';
+    if(!has){ document.getElementById('rProgress').textContent=''; return; }
+    showReviewCard();
+  }
+  function showReviewCard(){
+    var d = queue[idx];
+    flash.classList.remove('flipped');
+    document.getElementById('rMeta').textContent = d.subject+' · '+d.reason+(d.note?' · '+d.note:'');
+    document.getElementById('rQ').textContent = d.question;
+    document.getElementById('rA').textContent = d.answer;
+    document.getElementById('rProgress').textContent = '第 '+(idx+1)+' / '+queue.length+' 张';
+  }
+  function advance(master){
+    if(master){
+      var id = queue[idx].id;
+      var d = data.find(function(x){return x.id===id;}); if(d){d.mastered=true; FX.store.set(KEY,data); updateNav();}
+    }
+    idx++;
+    if(idx>=queue.length){ FX.confetti({count:100,duration:1600}); startReview(); }
+    else showReviewCard();
+  }
+  document.getElementById('masteredBtn').addEventListener('click', function(){advance(true);});
+  document.getElementById('againBtn').addEventListener('click', function(){advance(false);});
+
+  /* 统计 */  // eslint-disable-line
+  function renderStats(){
+    document.getElementById('sTotal').textContent = data.length;
+    var m = data.filter(function(d){return d.mastered;}).length;
+    document.getElementById('sMastered').textContent = m;
+    document.getElementById('sRate').textContent = data.length ? Math.round(m/data.length*100)+'%' : '0%';
+    function bars(id, key){
+      var map = {};
+      data.forEach(function(d){map[d[key]]=(map[d[key]]||0)+1;});
+      var max = Math.max.apply(null, Object.values(map).concat([1]));
+      document.getElementById(id).innerHTML = Object.keys(map).map(function(k){
+        return '<div class="barline"><div class="lab"><span>'+esc(k)+'</span><span>'+map[k]+' 题</span></div>' +
+          '<div class="track"><div class="fill" style="width:'+map[k]/max*100+'%"></div></div></div>';
+      }).join('') || '<p style="color:var(--text-3)">还没有数据</p>';
+    }
+    bars('subBars','subject'); bars('reasonBars','reason');
+  }
+
+  function updateNav(){
+    document.getElementById('navCount').textContent = data.length ? data.length : '';
+  }
+
+  /* 导入导出 */
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '错题本备份-'+new Date().toISOString().slice(0,10)+'.json';
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('importBtn').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var arr = JSON.parse(r.result);
+        if(!Array.isArray(arr)) throw 0;
+        data = arr; FX.store.set(KEY,data); updateNav(); FX.toast('导入成功，共 '+data.length+' 题');
+      }catch(_){ FX.toast('文件格式不对，导入失败'); }
+    };
+    r.readAsText(f);
+  });
+
+  updateNav();
+})();
+</script>
+</body>
+</html>

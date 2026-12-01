@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 小教室 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html,body{height:100%;overflow:hidden;background:
+    radial-gradient(80% 60% at 50% 0%,rgba(122,162,255,.14),transparent 70%),#06091c}
+  .viewport{position:fixed;inset:0;perspective:1500px;perspective-origin:50% 42%;touch-action:none;cursor:grab}
+  .viewport.grab{cursor:grabbing}
+  .world{position:absolute;left:50%;top:62%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+  .face{position:absolute;left:0;top:0;backface-visibility:visible;
+    border:1px solid rgba(180,220,255,.16)}
+  .plane{position:absolute;left:0;top:0}
+  .grid-floor{background:
+    linear-gradient(rgba(122,162,255,.22) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(122,162,255,.22) 1px,transparent 1px),
+    rgba(10,17,48,.55);
+    background-size:70px 70px,70px 70px,cover;
+    box-shadow:inset 0 0 180px rgba(6,9,28,.9)}
+  .wall{background:linear-gradient(180deg,rgba(30,44,100,.5),rgba(10,17,48,.3));
+    border:1px solid rgba(122,162,255,.2)}
+  .board{background:linear-gradient(135deg,#10342a,#0c2820);
+    border:10px solid #c9a05a;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+    color:rgba(255,255,255,.92);font-weight:800;text-align:center;
+    box-shadow:0 0 50px rgba(94,242,198,.15),inset 0 0 60px rgba(0,0,0,.5)}
+  .board .b1{font-size:34px;letter-spacing:.1em}
+  .board .b2{font-size:18px;font-weight:500;color:rgba(255,255,255,.7)}
+  .wall-label{color:var(--accent);font:800 26px 'Noto Sans SC';letter-spacing:.3em;
+    text-shadow:0 0 20px rgba(94,242,198,.6)}
+  .c3bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;gap:10px;
+    background:rgba(10,17,48,.78);border:1px solid var(--border-strong);padding:10px 14px;border-radius:999px;
+    backdrop-filter:blur(14px)}
+  .c3bar .btn{padding:10px 18px;font-size:14px;border-radius:999px}
+  .c3bar .btn.on{background:var(--accent);color:var(--accent-ink)}
+  .c3tip{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:5;
+    color:var(--text-2);font-size:15px;background:rgba(10,17,48,.7);border:1px solid var(--border);
+    padding:9px 22px;border-radius:999px;pointer-events:none}
+  .c3tip b{color:var(--accent)}
+</style>
+</head>
+<body data-fx-title="🏫 3D 小教室" data-fx-sub="现场造景类 · 纯 CSS 3D · 零依赖">
+
+<div class="viewport" id="vp">
+  <div class="world" id="world"></div>
+</div>
+<div class="c3tip">按住拖动 <b>360° 转视角</b> · 滚轮缩放</div>
+<div class="c3bar">
+  <button class="btn on" id="autoBtn" type="button">🔄 自动旋转</button>
+  <button class="btn" id="topBtn" type="button">⬆️ 俯视</button>
+  <button class="btn" id="resetBtn" type="button">↺ 重置视角</button>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var world = document.getElementById('world');
+  var ROOM = {W:1000, D:760, H:340};
+
+  /* ---- 3D 基础元件 ---- */
+  function div(cls){ var d=document.createElement('div'); if(cls) d.className=cls; return d; }
+  // 立方体：宽 x(X)、高 y(Y 向下为正，CSS 坐标)、深 z；面的颜色按方向微调模拟光照
+  function cuboid(w,h,d,color){
+    var g = div(); g.style.transformStyle='preserve-3d';
+    g.style.position='absolute';
+    var faces=[
+      ['front',  w,h, 'translateZ('+(d/2)+'px)', 1],
+      ['back',   w,h, 'rotateY(180deg) translateZ('+(d/2)+'px)', .55],
+      ['right',  d,h, 'rotateY(90deg) translateZ('+(w/2)+'px)', .75],
+      ['left',   d,h, 'rotateY(-90deg) translateZ('+(w/2)+'px)', .75],
+      ['top',    w,d, 'rotateX(90deg) translateZ('+(h/2)+'px)', 1.18],
+      ['bottom', w,d, 'rotateX(-90deg) translateZ('+(h/2)+'px)', .4]
+    ];
+    faces.forEach(function(f){
+      var el=div('face');
+      el.style.width=f[1]+'px'; el.style.height=f[2]+'px';
+      el.style.marginLeft=(-f[1]/2)+'px'; el.style.marginTop=(-f[2]/2)+'px';
+      el.style.transform=f[3];
+      el.style.background=color;
+      el.style.filter='brightness('+f[4]+')';
+      g.appendChild(el);
+    });
+    return g;
+  }
+  // 平面（单面）：w 宽、h 高，transform 自带朝向
+  function plane(w,h,cls,transform){
+    var el=div('plane '+cls);
+    el.style.width=w+'px'; el.style.height=h+'px';
+    el.style.marginLeft=(-w/2)+'px'; el.style.marginTop=(-h/2)+'px';
+    if(transform) el.style.transform=transform;
+    return el;
+  }
+  function place(el,x,y,z,rotY){
+    el.style.transform = 'translate3d('+x+'px,'+y+'px,'+z+'px)'+(rotY?(' rotateY('+rotY+'deg)'):'') + (el.dataset.t||'');
+    return el;
+  }
+
+  function shade(hex,amt){return hex;} // 面明暗已用 filter 处理
+
+  /* ---- 房间 ---- */
+  var R=ROOM;
+  world.appendChild(plane(R.W,R.D,'grid-floor','rotateX(90deg)'));          // 地板
+  world.appendChild(place(plane(R.W,R.H,'wall'),0,-R.H/2,-R.D/2));           // 后墙
+  world.appendChild(place(plane(R.W,R.H,'wall'),0,-R.H/2,R.D/2,'rotateY(180deg)')); // 前墙（讲台侧）
+  world.appendChild(place(plane(R.D,R.H,'wall'),-R.W/2,-R.H/2,0,'rotateY(90deg)')); // 左墙
+  world.appendChild(place(plane(R.D,R.H,'wall'),R.W/2,-R.H/2,0,'rotateY(-90deg)'));  // 右墙
+
+  /* 黑板（前墙内侧） */
+  var board = plane(460,170,'board');
+  board.innerHTML='<div class="b1">欢迎来到 AI 课堂</div><div class="b2">让 AI 听你的 · Vibe Coding</div>';
+  world.appendChild(place(board,0,-200,R.D/2-3,'rotateY(180deg)'));
+  var label = plane(300,40,'','');
+  label.innerHTML='<span class="wall-label">教 室</span>';
+  world.appendChild(place(label,0,-60,-R.D/2+3));
+
+  /* ---- 家具 ---- */
+  var DESK='#ffd27a', CHAIR='#7aa2ff', POD='#c984ff';
+  function deskUnit(){
+    var g=div(); g.style.transformStyle='preserve-3d';
+    var top=cuboid(120,10,68,DESK); top.style.transform='translateY(-76px)'; g.appendChild(top);
+    var ped=cuboid(10,70,46,DESK); ped.style.transform='translateY(-38px)'; g.appendChild(ped);
+    var seat=cuboid(66,8,56,CHAIR); seat.style.transform='translate3d(0,-46px,46px)'; g.appendChild(seat);
+    var back=cuboid(66,54,8,CHAIR); back.style.transform='translate3d(0,-78px,72px)'; g.appendChild(back);
+    var cped=cuboid(7,42,38,CHAIR); cped.style.transform='translate3d(0,-22px,46px)'; g.appendChild(cped);
+    return g;
+  }
+  // 3 列 × 4 排，面朝前方（+z，黑板方向）
+  [-260,0,260].forEach(function(x){
+    [-240,-130,-20,90].forEach(function(z){
+      world.appendChild(place(deskUnit(),x,0,z,180));
+    });
+  });
+  /* 讲台 */
+  var podium=div(); podium.style.transformStyle='preserve-3d';
+  var p1=cuboid(150,16,90,POD); p1.style.transform='translateY(-96px)'; podium.appendChild(p1);
+  var p2=cuboid(24,90,64,POD); p2.style.transform='translateY(-46px)'; podium.appendChild(p2);
+  world.appendChild(place(podium,230,0,285));
+  /* 老师桌 */
+  var tdesk=div(); tdesk.style.transformStyle='preserve-3d';
+  var t1=cuboid(200,12,90,DESK); t1.style.transform='translateY(-72px)'; tdesk.appendChild(t1);
+  var t2=cuboid(14,66,70,DESK); t2.style.transform='translateY(-36px)'; tdesk.appendChild(t2);
+  world.appendChild(place(tdesk,-330,0,270,0));
+  /* 两盆绿植点缀 */
+  function plant(){
+    var g=div(); g.style.transformStyle='preserve-3d';
+    var pot=cuboid(34,40,34,'#ff8ab0'); pot.style.transform='translateY(-20px)'; g.appendChild(pot);
+    var bush=cuboid(52,52,52,'#5ef2c6'); bush.style.transform='translateY(-66px)';
+    bush.querySelectorAll('.face').forEach(function(f){f.style.borderRadius='50%';});
+    g.appendChild(bush);
+    return g;
+  }
+  world.appendChild(place(plant(),-420,0,-300));
+  world.appendChild(place(plant(),420,0,-300));
+
+  /* ---- 视角控制 ---- */
+  var vp=document.getElementById('vp');
+  var rotY=-24, rotX=-20, zoom=0, tRotY=rotY, tRotX=rotX, tZoom=0;
+  var auto=true, lastInteract=Date.now(), dragging=false, px=0, py=0;
+
+  function apply(){
+    world.style.transform='translateZ('+zoom+'px) rotateX('+rotX+'deg) rotateY('+rotY+'deg)';
+  }
+  apply();
+  vp.addEventListener('pointerdown',function(e){
+    dragging=true; px=e.clientX; py=e.clientY; vp.classList.add('grab');
+    vp.setPointerCapture(e.pointerId); lastInteract=Date.now();
+  });
+  vp.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    tRotY += (e.clientX-px)*.35; tRotX += (e.clientY-py)*.25;
+    tRotX=Math.max(-62,Math.min(-4,tRotX));
+    px=e.clientX; py=e.clientY; lastInteract=Date.now();
+  });
+  vp.addEventListener('pointerup',function(){dragging=false;vp.classList.remove('grab');});
+  vp.addEventListener('wheel',function(e){
+    e.preventDefault();
+    tZoom += e.deltaY*0.4; tZoom=Math.max(-500,Math.min(700,tZoom));
+    lastInteract=Date.now();
+  },{passive:false});
+
+  function setView(x,y,z){ tRotX=x; tRotY=y; tZoom=z; lastInteract=Date.now(); }
+  document.getElementById('autoBtn').addEventListener('click',function(){
+    auto=!auto; this.classList.toggle('on',auto);
+    this.textContent=auto?'🔄 自动旋转':'⏸ 自动旋转';
+  });
+  document.getElementById('topBtn').addEventListener('click',function(){setView(-60,tRotY,tZoom);});
+  document.getElementById('resetBtn').addEventListener('click',function(){setView(-20,-24,0);});
+
+  function loop(){
+    if(!FX.paused){
+      if(auto && !dragging && Date.now()-lastInteract>3000) tRotY+=0.12;
+      rotY+=(tRotY-rotY)*.08; rotX+=(tRotX-rotX)*.08; zoom+=(tZoom-zoom)*.08;
+      apply();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

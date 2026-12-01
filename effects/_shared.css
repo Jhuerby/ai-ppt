@@ -1,0 +1,139 @@
+/* ============================================================
+   Vibe Coding 特效台 · 公共样式
+   仅依赖：../assets/fonts.css + ../assets/themes/aurora.css
+   每个特效页都是完整独立 HTML，可单独拷走双击运行
+   ============================================================ */
+:root{
+  --font-mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --font-display:'Space Grotesk','Inter','Noto Sans SC',sans-serif;
+  --fx-bg:rgba(6,10,28,.72);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--font-sans);
+  color:var(--text-1);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* 顶栏 */
+.fx-topbar{
+  position:fixed;z-index:50;top:0;left:0;right:0;
+  display:flex;align-items:center;gap:14px;
+  padding:12px 22px;
+  background:linear-gradient(180deg,rgba(6,9,28,.85),rgba(6,9,28,0));
+  pointer-events:none;
+}
+.fx-topbar>*{pointer-events:auto}
+.fx-back,.fx-iconbtn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 16px;border-radius:999px;
+  border:1px solid var(--border-strong);
+  background:rgba(10,17,48,.7);color:var(--text-1);
+  font:600 14px/1 var(--font-sans);text-decoration:none;
+  cursor:pointer;backdrop-filter:blur(12px);
+  transition:transform .15s ease,background .15s ease,color .15s ease;
+}
+.fx-back:hover,.fx-iconbtn:hover{transform:translateY(-1px);background:var(--accent);color:var(--accent-ink)}
+.fx-title{font:700 17px/1.2 var(--font-sans);letter-spacing:.02em}
+.fx-title small{display:block;font-size:12px;font-weight:400;color:var(--text-3);margin-top:2px}
+.fx-spacer{flex:1}
+.fx-badge{
+  font:700 11px/1 var(--font-mono);letter-spacing:.08em;
+  padding:7px 12px;border-radius:999px;
+  border:1px solid var(--border);color:var(--accent);
+  background:var(--surface);
+}
+/* 舞台：顶栏之下铺满 */
+.fx-stage{position:fixed;inset:0;display:flex;flex-direction:column}
+.fx-body{flex:1;position:relative;min-height:0;display:flex;flex-direction:column;padding:76px 34px 28px}
+.fx-body.flush{padding:56px 0 0}
+/* 通用按钮 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:15px 30px;border-radius:14px;border:1px solid var(--border-strong);
+  background:var(--surface-2);color:var(--text-1);
+  font:700 17px var(--font-sans);cursor:pointer;text-decoration:none;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+  user-select:none;white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:var(--grad);color:var(--accent-ink);border-color:transparent;font-weight:800}
+.btn.primary:hover{box-shadow:0 12px 36px rgba(94,242,198,.35)}
+.btn.ghost{background:transparent}
+.btn.big{padding:22px 44px;font-size:24px;border-radius:18px}
+.btn.sm{padding:9px 16px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+/* 面板 / 卡片 */
+.panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:26px 30px;
+  backdrop-filter:blur(18px);
+}
+.panel h3{font-size:20px;margin-bottom:14px}
+/* 表单 */
+label.fld{display:block;font-size:14px;color:var(--text-2);margin-bottom:6px;font-weight:600}
+input[type=text],input[type=number],textarea,select{
+  width:100%;padding:12px 15px;border-radius:12px;
+  border:1px solid var(--border-strong);background:rgba(6,10,28,.6);
+  color:var(--text-1);font:500 15px var(--font-sans);outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,242,198,.18)}
+textarea{resize:none;line-height:1.6}
+select option{background:#0a1130}
+::placeholder{color:var(--text-3)}
+/* 弹窗 */
+.fx-modal-mask{
+  position:fixed;inset:0;z-index:100;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(4,7,20,.66);backdrop-filter:blur(8px);
+}
+.fx-modal-mask.show{display:flex}
+.fx-modal{
+  min-width:380px;max-width:86vw;max-height:84vh;overflow:auto;
+  background:linear-gradient(160deg,rgba(16,24,58,.96),rgba(9,13,34,.96));
+  border:1px solid var(--border-strong);border-radius:24px;
+  padding:38px 42px;text-align:center;
+  box-shadow:var(--shadow-lg);
+  animation:fxpop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes fxpop{from{transform:scale(.8) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.fx-modal h2{font-size:34px;margin-bottom:12px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx-modal p{font-size:19px;color:var(--text-2);line-height:1.6;margin-bottom:24px}
+/* Toast */
+.fx-toast{
+  position:fixed;left:50%;bottom:38px;transform:translateX(-50%) translateY(20px);
+  z-index:120;opacity:0;pointer-events:none;
+  padding:13px 24px;border-radius:999px;
+  background:rgba(16,24,58,.95);border:1px solid var(--border-strong);
+  color:var(--text-1);font:600 15px var(--font-sans);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.fx-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 标签 */
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
+.tag.green{color:var(--accent);border-color:rgba(94,242,198,.4)}
+.tag.blue{color:var(--accent-2);border-color:rgba(122,162,255,.4)}
+.tag.purple{color:var(--accent-3);border-color:rgba(201,132,255,.4)}
+.tag.warn{color:var(--warn);border-color:rgba(255,210,122,.4)}
+.tag.bad{color:var(--bad);border-color:rgba(255,138,176,.4)}
+/* 工具行 */
+.fx-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fx-hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;z-index:40;
+  font-size:13px;color:var(--text-3);letter-spacing:.04em;pointer-events:none}
+/* 滚动条 */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(122,162,255,.3);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+/* 页头大标题（特效页内） */
+.fx-pagehead{text-align:center;padding:6px 0 18px}
+.fx-pagehead .kick{font:700 13px/1 var(--font-mono);letter-spacing:.22em;color:var(--accent);margin-bottom:10px}
+.fx-pagehead h1{font-size:clamp(30px,3.4vw,46px);font-weight:800;letter-spacing:-.01em}
+.fx-pagehead p{margin-top:8px;color:var(--text-2);font-size:16px}
+@media (max-width:900px){
+  .fx-body{padding:66px 14px 18px}
+  .btn.big{padding:18px 30px;font-size:20px}
+}

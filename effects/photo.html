@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拍照特效棚 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .pb{flex:1;display:flex;gap:22px;padding:6px 26px 16px;min-height:0}
+  .stage-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:12px}
+  .cam{position:relative;width:min(100%,calc((100vh - 240px)*1.333));aspect-ratio:4/3;border-radius:22px;overflow:hidden;
+    background:#05071a;border:1px solid var(--border-strong);
+    box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .cam .count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    font:900 180px var(--font-display);color:#fff;text-shadow:0 0 40px var(--accent);pointer-events:none}
+  .cam.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:flash .45s ease}
+  @keyframes flash{from{opacity:1}to{opacity:0}}
+  .cam .deny{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:30px;text-align:center;background:rgba(10,17,48,.9)}
+  .cam .deny .ico{font-size:56px}
+  .cam .deny p{color:var(--text-2);font-size:15px;line-height:1.7}
+  .cam .live-dot{position:absolute;top:12px;left:14px;display:flex;align-items:center;gap:7px;
+    font:700 12px var(--font-mono);color:var(--text-2);background:rgba(6,10,28,.6);padding:6px 12px;border-radius:99px}
+  .cam .live-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .side-col{width:250px;flex:none;display:flex;flex-direction:column;gap:14px;overflow:auto}
+  .side-col h3{font-size:15px;color:var(--text-3);letter-spacing:.08em}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .chip2{padding:13px 8px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2);
+    color:var(--text-1);font:700 14px var(--font-sans);cursor:pointer;text-align:center}
+  .chip2.on{background:var(--grad);color:var(--accent-ink);border-color:transparent}
+  .film{flex:1;display:flex;gap:10px;overflow-x:auto;padding:4px 26px 14px;min-height:130px}
+  .shot{position:relative;flex:none;width:150px;border-radius:14px;overflow:hidden;border:1px solid var(--border-strong)}
+  .shot img{width:100%;display:block}
+  .shot .ops{position:absolute;inset:auto 0 0 0;display:flex}
+  .shot .ops a,.shot .ops button{flex:1;padding:8px 0;font-size:12px;font-weight:700;border:none;cursor:pointer;
+    background:rgba(6,10,28,.8);color:var(--text-1);text-align:center;text-decoration:none}
+  .shot .ops a:hover{background:var(--accent);color:var(--accent-ink)}
+  .shot .ops button:hover{background:var(--bad);color:var(--accent-ink)}
+  .film .ph{color:var(--text-3);font-size:14px;align-self:center;width:100%;text-align:center}
+  @media (max-width:900px){
+    .pb{flex-direction:column;overflow:auto}
+    .side-col{width:100%}
+  }
+</style>
+</head>
+<body data-fx-title="📸 拍照特效棚" data-fx-sub="摄像头类 · 六种滤镜 · 拍完可下载">
+
+<div class="fx-stage">
+  <div class="fx-body flush" style="padding-top:56px">
+    <div class="pb">
+      <div class="stage-col">
+        <div class="cam" id="cam">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="count" id="countEl"></div>
+          <div class="live-dot" style="display:none">LIVE</div>
+          <div class="deny" id="deny">
+            <div class="ico">📷</div>
+            <b style="font-size:18px">需要摄像头权限</b>
+            <p>浏览器会弹出授权提示，点“允许”即可。<br>如果之前拒绝过：点地址栏左边的 🔒 图标，把摄像头改成允许，再点下面重试。</p>
+            <button class="btn primary sm" id="retryBtn" type="button">🔄 重试打开摄像头</button>
+          </div>
+        </div>
+        <div class="fx-toolbar" style="justify-content:center">
+          <button class="btn primary big" id="shootBtn" type="button">📸 拍照（3 秒倒计时）</button>
+        </div>
+      </div>
+      <div class="side-col">
+        <div class="panel" style="padding:18px 20px">
+          <h3 style="margin-bottom:12px">🎨 滤镜</h3>
+          <div class="chips" id="chips">
+            <button class="chip2 on" data-f="" type="button">原图</button>
+            <button class="chip2" data-f="contrast(1.45) saturate(2) grayscale(.25) brightness(1.06)" type="button">漫画</button>
+            <button class="chip2" data-f="hue-rotate(180deg) saturate(2.2) contrast(1.25)" type="button">赛博</button>
+            <button class="chip2" data-f="sepia(.65) contrast(1.06) saturate(1.25)" type="button">复古</button>
+            <button class="chip2" data-f="brightness(1.2) saturate(1.15) contrast(.9)" type="button">柔光</button>
+            <button class="chip2" data-f="grayscale(1) contrast(1.12)" type="button">胶片</button>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text-3);line-height:1.6">画面镜像显示，像照镜子一样；照片只保存在本机，不会上传到任何地方。</p>
+      </div>
+    </div>
+    <div class="film" id="film"></div>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var video=document.getElementById('video');
+  var cam=document.getElementById('cam');
+  var deny=document.getElementById('deny');
+  var countEl=document.getElementById('countEl');
+  var film=document.getElementById('film');
+  var currentFilter='', stream=null;
+
+  var FILTERS = {
+    '':'原图'
+  };
+  var filterName='原图';
+
+  document.getElementById('chips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip2'); if(!b) return;
+    document.querySelectorAll('.chip2').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    currentFilter=b.dataset.f;
+    video.style.filter=currentFilter;
+    filterName=b.textContent;
+  });
+
+  async function start(){
+    try{
+      deny.style.display='none';
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+      video.srcObject=stream;
+      document.querySelector('.live-dot').style.display='flex';
+      await video.play().catch(function(){});
+    }catch(err){
+      deny.style.display='flex';
+      document.querySelector('.live-dot').style.display='none';
+    }
+  }
+  document.getElementById('retryBtn').addEventListener('click',start);
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) start();
+  else deny.style.display='flex';
+
+  var shooting=false;
+  document.getElementById('shootBtn').addEventListener('click',function(){
+    if(shooting) return;
+    if(!stream){ FX.toast('摄像头还没准备好'); start(); return; }
+    shooting=true;
+    countEl.style.display='flex';
+    [3,2,1].forEach(function(n,i){
+      setTimeout(function(){
+        countEl.textContent=n;
+        countEl.animate([{transform:'scale(1.6)',opacity:.2},{transform:'scale(1)',opacity:1}],{duration:500,easing:'ease-out'});
+      }, i*1000);
+    });
+    setTimeout(function(){
+      countEl.style.display='none';
+      cam.classList.add('flash'); setTimeout(function(){cam.classList.remove('flash');},450);
+      capture();
+      shooting=false;
+    },3000);
+  });
+
+  function capture(){
+    var c=document.createElement('canvas');
+    var vw=video.videoWidth||1280, vh=video.videoHeight||960;
+    c.width=vw; c.height=vh;
+    var g=c.getContext('2d');
+    g.save();
+    try{ g.filter=currentFilter||'none'; }catch(_){}
+    g.translate(vw,0); g.scale(-1,1);   // 镜像
+    g.drawImage(video,0,0,vw,vh);
+    g.restore();
+    var url=c.toDataURL('image/jpeg',.92);
+    addShot(url);
+    FX.confetti({count:50,duration:1100});
+  }
+  var shots=[];
+  function addShot(url){
+    shots.unshift({url:url,name:filterName});
+    renderFilm();
+  }
+  function renderFilm(){
+    if(!shots.length){ film.innerHTML='<div class="ph">拍好的照片会出现在这里，点 ↓ 可下载</div>'; return; }
+    film.innerHTML='';
+    shots.forEach(function(s,i){
+      var d=document.createElement('div'); d.className='shot';
+      d.innerHTML='<img alt="'+s.name+'"><div class="ops"><a download="vibe-photo-'+Date.now()+'-'+i+'.jpg">下载</a><button type="button">删除</button></div>';
+      d.querySelector('img').src=s.url;
+      d.querySelector('a').href=s.url;
+      d.querySelector('button').addEventListener('click',function(){
+        shots.splice(shots.indexOf(s),1); renderFilm();
+      });
+      film.appendChild(d);
+    });
+  }
+  renderFilm();
+
+  FX.onPause(function(){ if(stream) video.pause(); });
+  FX.onResume(function(){ if(stream) video.play().catch(function(){}); });
+})();
+</script>
+</body>
+</html>
