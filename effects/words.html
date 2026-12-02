@@ -43,21 +43,26 @@
   .hero-card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--border-strong)}
   .hero-card.sel{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn),0 18px 50px rgba(255,180,90,.25)}
   .hero-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-  .hero-ava{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;
-    font-size:34px;flex:none;background:radial-gradient(circle at 35% 30%,var(--hc,#7aa2ff),rgba(8,12,32,.9) 75%);
+  .hero-ava{position:relative;width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:34px;flex:none;overflow:hidden;background:radial-gradient(circle at 35% 30%,var(--hc,#7aa2ff),rgba(8,12,32,.9) 75%);
     border:1px solid var(--border-strong);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .hero-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .hero-head .hn{font-size:20px;font-weight:900}
   .hero-head .ht{font-size:12px;color:var(--text-3);margin-top:2px}
   .skill-row{display:flex;gap:7px;margin:10px 0 6px}
   .sk{flex:1;border-radius:10px;padding:7px 6px;text-align:center;background:rgba(255,255,255,.05);
     border:1px solid var(--border);font-size:11px;line-height:1.35;color:var(--text-2)}
   .sk b{display:block;font:800 12px var(--font-mono);color:var(--warn);margin-bottom:2px}
+  .sk img{display:block;width:32px;height:32px;object-fit:cover;border-radius:8px;margin:0 auto 4px;
+    border:1px solid rgba(255,210,122,.35);box-shadow:0 3px 10px rgba(0,0,0,.4)}
   .passive{font-size:12px;color:var(--text-2);line-height:1.55}
   .passive b{color:var(--accent)}
   .skin-row{display:flex;gap:8px;margin-top:12px}
   .skin-dot{flex:1;text-align:center;font-size:11px;padding:7px 4px;border-radius:9px;cursor:pointer;
     border:1px solid var(--border);color:var(--text-3);background:rgba(255,255,255,.04);transition:.15s}
-  .skin-dot .ball{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 4px;
+  .skin-dot img{display:block;width:100%;height:46px;object-fit:cover;border-radius:7px;margin-bottom:5px;
+    border:1px solid var(--border)}
+  .skin-dot .ball{display:block;width:16px;height:16px;border-radius:50%;margin:15px auto 4px;
     box-shadow:0 0 10px currentColor;border:2px solid rgba(255,255,255,.55)}
   .skin-dot.sel{color:var(--text-1);border-color:var(--warn);background:rgba(255,210,122,.1)}
 
@@ -102,6 +107,8 @@
   .sk-btn:hover{transform:translateY(-3px)}
   .sk-btn .key{position:absolute;top:4px;left:7px;font:800 11px var(--font-mono);color:var(--warn)}
   .sk-btn .ic{font-size:24px;line-height:1}
+  .sk-btn .ic img{width:36px;height:36px;border-radius:9px;object-fit:cover;
+    border:1px solid rgba(255,210,122,.4)}
   .sk-btn .nm{font-size:10px;color:var(--text-2);padding:0 4px;text-align:center;line-height:1.2}
   .sk-btn.ready{border-color:rgba(255,210,122,.55);box-shadow:0 0 18px rgba(255,180,90,.25)}
   .sk-btn .cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
@@ -128,7 +135,10 @@
   .item:hover{border-color:var(--warn);transform:translateY(-2px)}
   .item.owned{opacity:.4;cursor:default}
   .item.owned:hover{transform:none;border-color:var(--border)}
-  .item .in{font-size:22px}
+  .item .in{font-size:26px;line-height:44px}
+  .item .in img{width:44px;height:44px;border-radius:9px;object-fit:cover;
+    border:1px solid rgba(255,210,122,.45);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .item .in[data-fb]::after{content:attr(data-fb)}
   .item .it{font-weight:800;font-size:15px;margin:5px 0 2px}
   .item .id{font-size:12px;color:var(--text-2);line-height:1.5;min-height:34px}
   .item .ip{font:800 13px var(--font-mono);color:var(--warn);margin-top:6px}
@@ -293,78 +303,84 @@ var BANK_HIGH = [
 
 /* ================= 英雄配置 =================
    技能效果类型引擎统一实现；数字在英雄技能函数里 */
+var CDN = 'https://game.gtimg.cn/images/yxzj/img201606/';
+function heroImg(id){ return CDN+'heroimg/'+id+'/'+id+'.jpg'; }
+function skinImg(id, n){ return CDN+'heroimg/'+id+'/'+id+'-smallskin-'+n+'.jpg'; }
+function itemImg(id){ return CDN+'itemimg/'+id+'.jpg'; }
+function skillImg(id, slot){ return CDN+'heroimg/'+id+'/'+id+''+(slot*10)+'.png'; } // slot 1/2/3 → 10/20/30
+/* 英雄 id / 皮肤序号均取自王者荣耀官方 web 数据（pvp.qq.com herolist） */
 var HEROES = [
  // ---------------- 发育路 ----------------
- {lane:'farm', name:'后羿', title:'精灵王', emoji:'🏹', color:'#ffb347',
+ {lane:'farm', id:169, name:'后羿', title:'半神之弓', emoji:'🏹', color:'#ffb347',
   passive:{n:'惩戒射击', d:'连续答对每层 +1.5% 伤害，最高 +30%（连击越高射得越快越狠）'},
-  skins:[{n:'原皮',c:'#ffb347',s:'#ffe08a'},{n:'黄金射手座',c:'#ffd700',s:'#fff2a8'},{n:'如梦令',c:'#7ae0ff',s:'#c9f2ff'}],
+  skins:[{n:'半神之弓',k:1,c:'#ffb347',s:'#ffe08a'},{n:'黄金射手座',k:5,c:'#ffd700',s:'#fff2a8'},{n:'如梦令',k:6,c:'#7ae0ff',s:'#c9f2ff'}],
   skills:[
    {key:'1',name:'多重箭矢',icon:'🏹',cd:12,d:'5 秒内普攻同时射最近 3 个敌人'},
    {key:'2',name:'落日之晖',icon:'🌅',cd:10,d:'全体伤害并减速 40%，持续 2 秒'},
    {key:'3',name:'灼阳之焰',icon:'🔥',cd:24,d:'神鸟全图命中最前敌人，巨额伤害并眩晕 3 秒'}]},
- {lane:'farm', name:'鲁班七号', title:'电玩小子', emoji:'🤖', color:'#5ec8ff',
+ {lane:'farm', id:112, name:'鲁班七号', title:'机关造物', emoji:'🤖', color:'#5ec8ff',
   passive:{n:'火力压制', d:'每完整打出 5 个单词，自动扫射全场造成伤害'},
-  skins:[{n:'原皮',c:'#5ec8ff',s:'#aee6ff'},{n:'电玩小子',c:'#ff5ad7',s:'#ffb0ec'},{n:'寅虎·瑞焰',c:'#ff8a3c',s:'#ffd0a8'}],
+  skins:[{n:'机关造物',k:1,c:'#5ec8ff',s:'#aee6ff'},{n:'电玩小子',k:4,c:'#ff5ad7',s:'#ffb0ec'},{n:'寅虎·瑞焰',k:9,c:'#ff8a3c',s:'#ffd0a8'}],
   skills:[
    {key:'1',name:'河豚手雷',icon:'💣',cd:9,d:'最前 3 名敌人受伤并减速 50%'},
    {key:'2',name:'空中支援',icon:'✈️',cd:14,d:'2 秒内三轮轰炸，全体持续受伤'},
    {key:'3',name:'无敌鲨嘴炮',icon:'🦈',cd:22,d:'全图炮击最前敌人，并追加其已损生命 30%'}]},
  // ---------------- 中路 ----------------
- {lane:'mid', name:'安琪拉', title:'暗夜萝莉', emoji:'🧙‍♀️', color:'#ff6a8a',
+ {lane:'mid', id:142, name:'安琪拉', title:'暗夜萝莉', emoji:'🧙‍♀️', color:'#ff6a8a',
   passive:{n:'咒术印记', d:'普攻给敌人叠印记，3 层引爆造成额外法术伤害'},
-  skins:[{n:'原皮',c:'#ff6a8a',s:'#ffc2d2'},{n:'魔法小厨娘',c:'#ffb347',s:'#ffe0b0'},{n:'时之奇旅',c:'#c984ff',s:'#e6c6ff'}],
+  skins:[{n:'暗夜萝莉',k:1,c:'#ff6a8a',s:'#ffc2d2'},{n:'魔法小厨娘',k:3,c:'#ffb347',s:'#ffe0b0'},{n:'时之奇旅',k:6,c:'#c984ff',s:'#e6c6ff'}],
   skills:[
    {key:'1',name:'火球术',icon:'🔮',cd:7,d:'对最前敌人连发 3 颗火球'},
    {key:'2',name:'混沌火种',icon:'🌋',cd:12,d:'全体伤害并眩晕 1.8 秒'},
    {key:'3',name:'炽热光辉',icon:'🌈',cd:20,d:'3 秒激光持续灼烧全体敌人'}]},
- {lane:'mid', name:'妲己', title:'魅力之狐', emoji:'🦊', color:'#d96aff',
+ {lane:'mid', id:109, name:'妲己', title:'魅力之狐', emoji:'🦊', color:'#d96aff',
   passive:{n:'失心', d:'攻击同一敌人时法穿叠加，每层 +6% 伤害（最高 5 层）'},
-  skins:[{n:'原皮',c:'#d96aff',s:'#f0c2ff'},{n:'魅力维加斯',c:'#ff5a9a',s:'#ffc0da'},{n:'时之彼端',c:'#6ad7ff',s:'#c2f0ff'}],
+  skins:[{n:'魅惑之狐',k:1,c:'#d96aff',s:'#f0c2ff'},{n:'魅力维加斯',k:3,c:'#ff5a9a',s:'#ffc0da'},{n:'时之彼端',k:7,c:'#6ad7ff',s:'#c2f0ff'}],
   skills:[
    {key:'1',name:'灵魂冲击',icon:'💫',cd:8,d:'灵魂冲击波扫荡全体敌人'},
    {key:'2',name:'偶像魅力',icon:'💝',cd:11,d:'最前敌人受伤并被眩晕 2.5 秒'},
    {key:'3',name:'女王崇拜',icon:'👑',cd:22,d:'5 团狐火随机打击 5 名敌人'}]},
  // ---------------- 对抗路 ----------------
- {lane:'clash', name:'亚瑟', title:'圣骑之力', emoji:'🛡️', color:'#ffd27a',
+ {lane:'clash', id:166, name:'亚瑟', title:'圣骑之力', emoji:'🛡️', color:'#ffd27a',
   passive:{n:'圣光守护', d:'每 10 秒自动恢复水晶 3% 生命'},
-  skins:[{n:'原皮',c:'#ffd27a',s:'#fff0c0'},{n:'死亡骑士',c:'#8aa0ff',s:'#c8d4ff'},{n:'狮心王',c:'#ffb347',s:'#ffe0a0'}],
+  skins:[{n:'圣骑之力',k:1,c:'#ffd27a',s:'#fff0c0'},{n:'死亡骑士',k:2,c:'#8aa0ff',s:'#c8d4ff'},{n:'狮心王',k:3,c:'#ffb347',s:'#ffe0a0'}],
   skills:[
    {key:'1',name:'誓约之盾',icon:'⚔️',cd:10,d:'6 秒内普攻伤害 +50%'},
    {key:'2',name:'回旋打击',icon:'🌀',cd:9,d:'圣盾旋转，对全体敌人造成伤害'},
    {key:'3',name:'圣剑裁决',icon:'🗡️',cd:22,d:'圣剑劈砍血量最低敌人，巨额伤害并眩晕'}]},
- {lane:'clash', name:'铠', title:'不灭魔躯', emoji:'🗡️', color:'#7ad0ff',
+ {lane:'clash', id:193, name:'铠', title:'破灭刃锋', emoji:'🗡️', color:'#7ad0ff',
   passive:{n:'修罗之魂', d:'连击 ≥10 后，普攻有 30% 概率暴击（双倍）'},
-  skins:[{n:'原皮',c:'#7ad0ff',s:'#c8eeff'},{n:'曙光守护者',c:'#5ef2c6',s:'#c0f7e8'},{n:'绛天战甲',c:'#ff6a4a',s:'#ffc4b4'}],
+  skins:[{n:'破灭刃锋',k:1,c:'#7ad0ff',s:'#c8eeff'},{n:'曙光守护者',k:3,c:'#5ef2c6',s:'#c0f7e8'},{n:'绛天战甲',k:5,c:'#ff6a4a',s:'#ffc4b4'}],
   skills:[
    {key:'1',name:'回旋之刃',icon:'🔪',cd:8,d:'刀刃弹射最前 3 名敌人'},
    {key:'2',name:'极刃风暴',icon:'🌪️',cd:11,d:'全体伤害并减速 50%，持续 2.5 秒'},
    {key:'3',name:'不灭魔躯',icon:'😤',cd:24,d:'6 秒攻击 +60%，水晶受伤 -50%'}]},
  // ---------------- 打野 ----------------
- {lane:'jungle', name:'赵云', title:'苍天翔龙', emoji:'🐉', color:'#6aa8ff',
+ {lane:'jungle', id:107, name:'赵云', title:'苍天翔龙', emoji:'🐉', color:'#6aa8ff',
   passive:{n:'龙鸣', d:'水晶每损失 10% 生命，造成伤害 +6%（绝境反杀）'},
-  skins:[{n:'原皮',c:'#6aa8ff',s:'#c4dcff'},{n:'引擎之心',c:'#5ef2c6',s:'#c0f7e8'},{n:'白执事',c:'#e8ecff',s:'#ffffff'}],
+  skins:[{n:'苍天翔龙',k:1,c:'#6aa8ff',s:'#c4dcff'},{n:'引擎之心',k:7,c:'#5ef2c6',s:'#c0f7e8'},{n:'白执事',k:6,c:'#e8ecff',s:'#ffffff'}],
   skills:[
    {key:'1',name:'惊雷之龙',icon:'⚡',cd:8,d:'突刺最前敌人并减速 50%'},
    {key:'2',name:'破云之龙',icon:'🔱',cd:11,d:'连刺最前 3 名敌人，造成三段伤害'},
    {key:'3',name:'天翔之龙',icon:'🌩️',cd:22,d:'天降龙击全体受伤并眩晕 1.5 秒'}]},
- {lane:'jungle', name:'澜', title:'鲨之猎刃', emoji:'🦈', color:'#4fd0e0',
+ {lane:'jungle', id:528, name:'澜', title:'鲨之猎刃', emoji:'🦈', color:'#4fd0e0',
   passive:{n:'猎杀', d:'对生命低于 30% 的敌人伤害 +50%（残血收割机）'},
-  skins:[{n:'原皮',c:'#4fd0e0',s:'#baf0f6'},{n:'赏金猎手',c:'#ffb347',s:'#ffe0a8'},{n:'逐花归海',c:'#c984ff',s:'#e6c6ff'}],
+  skins:[{n:'鲨之猎刃',k:1,c:'#4fd0e0',s:'#baf0f6'},{n:'赏金猎手',k:3,c:'#ffb347',s:'#ffe0a8'},{n:'逐花归海',k:5,c:'#c984ff',s:'#e6c6ff'}],
   skills:[
    {key:'1',name:'破浪一刃',icon:'🌊',cd:8,d:'破浪冲撞最前敌人并眩晕 1.2 秒'},
    {key:'2',name:'断空斩',icon:'🩸',cd:10,d:'斩击最前 3 名敌人'},
    {key:'3',name:'猎杀突袭',icon:'🦷',cd:22,d:'扑杀血量最低敌人，追加已损生命 20%'}]},
  // ---------------- 游走 ----------------
- {lane:'roam', name:'蔡文姬', title:'天籁弦音', emoji:'🎵', color:'#8affd2',
+ {lane:'roam', id:184, name:'蔡文姬', title:'天籁弦音', emoji:'🎵', color:'#8affd2',
   passive:{n:'长歌行', d:'水晶受击后 3 秒内受伤 -30%'},
-  skins:[{n:'原皮',c:'#8affd2',s:'#d8fff0'},{n:'繁星吟游',c:'#9db8ff',s:'#d8e2ff'},{n:'奇迹圣诞',c:'#ff8ab0',s:'#ffd8e4'}],
+  skins:[{n:'天籁弦音',k:1,c:'#8affd2',s:'#d8fff0'},{n:'繁星吟游',k:5,c:'#9db8ff',s:'#d8e2ff'},{n:'奇迹圣诞',k:3,c:'#ff8ab0',s:'#ffd8e4'}],
   skills:[
    {key:'1',name:'思无邪',icon:'💚',cd:12,d:'立即为水晶回复 25% 生命'},
    {key:'2',name:'胡笳乐',icon:'🎶',cd:11,d:'音波弹射最前 4 名敌人并眩晕 1.2 秒'},
    {key:'3',name:'忘忧曲',icon:'🔔',cd:24,d:'4 秒内持续回血，期间水晶受伤 -40%'}]},
- {lane:'roam', name:'瑶', title:'鹿灵守心', emoji:'🦌', color:'#b5f09a',
+ {lane:'roam', id:505, name:'瑶', title:'鹿灵守心', emoji:'🦌', color:'#b5f09a',
   passive:{n:'山鬼·白鹿', d:'每 25 秒自动生成可抵挡一次致命伤害的护盾'},
-  skins:[{n:'原皮',c:'#b5f09a',s:'#e6ffd8'},{n:'遇见神鹿',c:'#ffd27a',s:'#fff0c0'},{n:'山海·碧波行',c:'#7ad0ff',s:'#c8eeff'}],
+  skins:[{n:'鹿灵守心',k:1,c:'#b5f09a',s:'#e6ffd8'},{n:'遇见神鹿',k:3,c:'#ffd27a',s:'#fff0c0'},{n:'山海·碧波行',k:6,c:'#7ad0ff',s:'#c8eeff'}],
   skills:[
    {key:'1',name:'若有人兮',icon:'✨',cd:9,d:'追踪灵击最前敌人并眩晕 1.5 秒'},
    {key:'2',name:'风飒木萧',icon:'🍃',cd:11,d:'5 秒内清风每秒随机打击 2 名敌人'},
@@ -380,12 +396,12 @@ var LANES = [
 
 /* ================= 装备 ================= */
 var ITEMS = [
- {id:'boots', n:'急速战靴', icon:'👟', price:500, d:'所有伤害 +10%'},
- {id:'crit',  n:'无尽战刃', icon:'🗡️', price:1000, d:'普攻 20% 概率暴击，造成双倍伤害'},
- {id:'hat',   n:'博学者之怒', icon:'🎓', price:1300, d:'技能伤害 +25%'},
- {id:'book',  n:'噬神之书', icon:'📕', price:900, d:'每次击杀回复水晶 3 点生命'},
- {id:'frost', n:'极寒风暴', icon:'❄️', price:800, d:'技能冷却 -20%'},
- {id:'blade', n:'名刀·司命', icon:'🔔', price:700, d:'受到致命伤时免死一次，回复 15 点'}
+ {id:'boots', n:'急速战靴', icon:'👟', art:1425, price:500, d:'所有伤害 +10%'},
+ {id:'crit',  n:'无尽战刃', icon:'🗡️', art:1133, price:1000, d:'普攻 20% 概率暴击，造成双倍伤害'},
+ {id:'hat',   n:'博学者之怒', icon:'🎓', art:1232, price:1300, d:'技能伤害 +25%'},
+ {id:'book',  n:'噬神之书', icon:'📕', art:1240, price:900, d:'每次击杀回复水晶 3 点生命'},
+ {id:'frost', n:'极寒风暴', icon:'❄️', art:1336, price:800, d:'技能冷却 -20%'},
+ {id:'blade', n:'名刀·司命', icon:'🔔', art:1127, price:700, d:'受到致命伤时免死一次，回复 15 点'}
 ];
 
 /* ================= 选择流程状态 ================= */
@@ -414,14 +430,19 @@ function renderHeroes(){
     var card = document.createElement('div');
     card.className = 'hero-card'; card.style.setProperty('--hc', h.color);
     card.innerHTML =
-      '<div class="hero-head"><div class="hero-ava">'+h.emoji+'</div>'+
+      '<div class="hero-head"><div class="hero-ava" style="--hc:'+h.color+'">'+
+        '<img src="'+heroImg(h.id)+'" alt="'+h.name+'" onerror="this.remove()">'+
+        '<span>'+h.emoji+'</span></div>'+
       '<div><div class="hn">'+h.name+'</div><div class="ht">'+h.title+'</div></div></div>'+
       '<div class="passive"><b>被动 · '+h.passive.n+'</b>：'+h.passive.d+'</div>'+
-      '<div class="skill-row">'+h.skills.map(function(s){
-        return '<div class="sk"><b>'+s.key+'</b>'+s.name+'</div>';
+      '<div class="skill-row">'+h.skills.map(function(s,i){
+        return '<div class="sk"><b>'+s.key+'</b>'+
+          '<img src="'+skillImg(h.id,i+1)+'" alt="" onerror="this.remove()">'+s.name+'</div>';
       }).join('')+'</div>'+
       '<div class="skin-row">'+h.skins.map(function(s, si){
-        return '<div class="skin-dot" data-i="'+si+'"><span class="ball" style="color:'+s.c+';background:'+s.c+'"></span>'+s.n+'</div>';
+        return '<div class="skin-dot" data-i="'+si+'">'+
+          '<img src="'+skinImg(h.id,s.k)+'" alt="'+s.n+'" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'">'+
+          '<span class="ball" style="color:'+s.c+';background:'+s.c+'"></span>'+s.n+'</div>';
       }).join('')+'</div>';
     var dots = card.querySelectorAll('.skin-dot');
     dots[0].classList.add('sel');
@@ -814,7 +835,7 @@ function renderShop(){
     var owned = !!G.items[it.id];
     var el = document.createElement('div');
     el.className = 'item'+(owned?' owned':'');
-    el.innerHTML = '<div class="in">'+it.icon+'</div><div class="it">'+it.n+'</div>'+
+    el.innerHTML = '<div class="in"><img src="'+itemImg(it.art)+'" alt="" onerror="this.remove();this.parentNode.setAttribute(\'data-fb\',\''+it.icon+'\')"></div><div class="it">'+it.n+'</div>'+
       '<div class="id">'+it.d+'</div><div class="ip">'+(owned?'已拥有':it.price+' 金币')+'</div>';
     if(!owned) el.addEventListener('click', function(){
       if(G.gold<it.price){ floatTxt(W/2,H*.4,'金币不足','#ff8ab0',22); return; }
@@ -1025,6 +1046,19 @@ function drawBase(){
   // 英雄
   ctx.restore();
 }
+/* 官方头像缓存（加载失败回退 emoji） */
+var imgCache={};
+function getImg(url){
+  var c=imgCache[url];
+  if(!c){
+    c={ok:false,fail:false,img:new Image()};
+    c.img.onload=function(){c.ok=true;};
+    c.img.onerror=function(){c.fail=true;};
+    c.img.src=url;
+    imgCache[url]=c;
+  }
+  return c;
+}
 function drawHero(){
   var sk = skin();
   var bob = Math.sin(G.t*2.4)*4;
@@ -1033,8 +1067,18 @@ function drawHero(){
   var rg=ctx.createRadialGradient(x,y,4,x,y,60);
   rg.addColorStop(0,sk.c); rg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.globalAlpha=.28; ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,60,0,7); ctx.fill(); ctx.globalAlpha=1;
-  ctx.font='52px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(sel.hero.emoji, x, y-30);
+  var ava = getImg(heroImg(sel.hero.id));
+  if(ava.ok){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y-30,29,0,7); ctx.closePath(); ctx.clip();
+    ctx.drawImage(ava.img,x-29,y-59,58,58);
+    ctx.restore();
+    ctx.strokeStyle=sk.c; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(x,y-30,29,0,7); ctx.stroke();
+  }else if(ava.fail){
+    ctx.font='52px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(sel.hero.emoji, x, y-30);
+  }
   // 大招充能时脚下光
   if(G.cd[2]<=0){
     ctx.strokeStyle=sk.c; ctx.globalAlpha=.5; ctx.lineWidth=2;
@@ -1131,7 +1175,8 @@ function buildSkillBar(){
   sel.hero.skills.forEach(function(s,i){
     var b=document.createElement('div');
     b.className='sk-btn ready'; b.id='sk'+i;
-    b.innerHTML='<span class="key">'+s.key+'</span><span class="ic">'+s.icon+'</span>'+
+    b.innerHTML='<span class="key">'+s.key+'</span>'+
+      '<span class="ic"><img src="'+skillImg(sel.hero.id,i+1)+'" alt="" onerror="this.replaceWith(document.createTextNode(\''+s.icon+'\'))"></span>'+
       '<span class="nm">'+s.name+'</span><span class="cd"></span>';
     b.title=s.d;
     b.addEventListener('click', function(){ cast(i); });
@@ -1300,6 +1345,13 @@ if(/#debug/.test(location.hash)){
 }
 resize();
 requestAnimationFrame(loop);
+/* 预载官方头像/皮肤/装备图，战斗中直接命中缓存 */
+HEROES.forEach(function(h){
+  getImg(heroImg(h.id));
+  h.skins.forEach(function(s){ getImg(skinImg(h.id, s.k)); });
+  [1,2,3].forEach(function(slot){ getImg(skillImg(h.id, slot)); });
+});
+ITEMS.forEach(function(it){ getImg(itemImg(it.art)); });
 // 锁定目标时同步浮牌位置：每帧微调
 setInterval(function(){
   if(G && G.locked && G.playing && !G.over) updateWordBox();
