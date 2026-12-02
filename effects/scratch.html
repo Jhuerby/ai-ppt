@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪙</text></svg>">
+<title>刮刮乐 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  .sc-wrap{flex:1;display:flex;align-items:center;justify-content:center;gap:40px;padding:0 20px;min-height:0}
+  /* 刮刮卡本体 */
+  .sc-card{position:relative;width:min(72vw,520px);aspect-ratio:5/4;flex:none;
+    border-radius:26px;overflow:hidden;
+    background:linear-gradient(160deg,rgba(20,28,64,.9),rgba(10,14,38,.95));
+    border:1px solid var(--border-strong);
+    box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+    transition:box-shadow .6s ease,border-color .6s ease}
+  .sc-card.won{border-color:rgba(255,210,122,.7);
+    box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 70px rgba(255,210,122,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  .prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:30px;text-align:center}
+  .prize .em{font-size:84px;line-height:1;filter:drop-shadow(0 10px 26px rgba(255,210,122,.4));
+    transform:scale(.7);opacity:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .4s ease}
+  .prize .nm{font-size:clamp(24px,3.4vw,38px);font-weight:900;
+    background:linear-gradient(135deg,#ffe9a8,#ffd27a 45%,#ffb060);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transform:translateY(16px);opacity:0;transition:transform .55s .08s cubic-bezier(.2,1.5,.4,1),opacity .4s .08s ease}
+  .prize .st{font-size:14px;letter-spacing:.26em;color:var(--text-3);font-family:var(--font-mono);
+    transform:translateY(16px);opacity:0;transition:transform .55s .16s ease,opacity .4s .16s ease}
+  .sc-card.won .prize .em{transform:scale(1);opacity:1}
+  .sc-card.won .prize .nm{transform:none;opacity:1}
+  .sc-card.won .prize .st{transform:none;opacity:1}
+  #scratch{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;
+    transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.2,.3,1)}
+  #scratch.gone{opacity:0;transform:scale(1.1);pointer-events:none}
+  #scratch:active{cursor:grabbing}
+  /* 进度 */
+  .sc-prog{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;
+    width:62%;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .sc-prog i{display:block;height:100%;width:0;border-radius:99px;
+    background:var(--grad);box-shadow:0 0 12px rgba(94,242,198,.7);transition:width .2s ease}
+  .side{width:300px;flex:none;display:flex;flex-direction:column;gap:14px;max-height:100%;overflow:auto}
+  .side .panel{padding:18px 20px}
+  .side .panel h3{font-size:16px;margin-bottom:10px}
+  .side textarea{height:150px;font-family:var(--font-mono);font-size:13px;line-height:1.7}
+  .history{display:flex;flex-wrap:wrap;gap:7px;min-height:30px}
+  .history .tag{font-size:12px;padding:5px 10px}
+  @media (max-width:960px){
+    .sc-wrap{flex-direction:column;overflow:auto;gap:18px}
+    .sc-card{width:min(88vw,440px)}
+    .side{width:min(88vw,440px)}
+  }
+</style>
+</head>
+<body data-fx-title="🪙 刮刮乐" data-fx-sub="抖音爆款玩法 · 金属涂层刮开 · 六成见奖">
+
+<div class="fx-stage">
+  <div class="fx-body">
+    <div class="sc-wrap">
+      <div class="sc-card" id="card">
+        <div class="prize">
+          <div class="em" id="pEmoji">🎁</div>
+          <div class="nm" id="pName">奖品</div>
+          <div class="st">CONGRATULATIONS</div>
+        </div>
+        <canvas id="scratch"></canvas>
+        <div class="sc-prog"><i id="progBar"></i></div>
+      </div>
+      <div class="side">
+        <div class="panel" style="text-align:center">
+          <h3 id="hint">👆 按住鼠标 / 手指刮开涂层</h3>
+          <div class="fx-toolbar" style="justify-content:center;margin-top:6px">
+            <button class="btn primary" id="newBtn" type="button">🎫 换一张</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>🎁 奖池（每行一个）</h3>
+          <textarea id="poolInput" spellcheck="false"></textarea>
+          <div class="fx-toolbar" style="margin-top:10px">
+            <button class="btn sm" id="applyBtn" type="button">应用</button>
+            <button class="btn sm ghost" id="resetBtn" type="button">恢复默认</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>🏅 刮奖记录（最近 24）</h3>
+          <div class="history" id="history"><span style="color:var(--text-3);font-size:13px">手别抖，刮开看看</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var DEFAULT_POOL = ['免作业券一张','平时分 +3','奶茶一杯','课堂点歌一首','作业延期一天',
+    '自选座位一周','小零食一包','谢谢惠顾','老师表情包一张','神秘大奖'];
+  var EMOJIS = ['🎉','🎁','⭐','🏆','🍀','💎','👑','🔥','✨','🎈','🪙','🍭'];
+  var pool = FX.store.get('scratch-pool', DEFAULT_POOL);
+  var history = FX.store.get('scratch-history', []);
+  var lastPrize = null;
+
+  document.getElementById('poolInput').value = pool.join('\n');
+
+  /* ================= 音效 ================= */
+  var AC=null, noiseSrc=null, noiseGain=null;
+  function audio(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+    if(AC.state==='suspended') AC.resume(); return AC; }
+  window.addEventListener('pointerdown', function once(){ audio(); window.removeEventListener('pointerdown', once); });
+  function ensureScratchNoise(){
+    if(!AC || noiseSrc) return;
+    var n=Math.floor(AC.sampleRate*.5), buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
+    noiseSrc=AC.createBufferSource(); noiseSrc.buffer=buf; noiseSrc.loop=true;
+    var f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=2600; f.Q.value=.8;
+    noiseGain=AC.createGain(); noiseGain.gain.value=0;
+    noiseSrc.connect(f); f.connect(noiseGain); noiseGain.connect(AC.destination); noiseSrc.start();
+  }
+  function scratchSound(on){
+    var ac=audio(); if(!ac) return; ensureScratchNoise();
+    if(noiseGain) noiseGain.gain.linearRampToValueAtTime(on?.05:0, ac.currentTime+.06);
+  }
+  function winSound(){
+    var ac=audio(); if(!ac)return;
+    [523,659,784,1046].forEach(function(f,i){
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      var t=ac.currentTime+i*.09;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.1,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.32);
+    });
+  }
+  FX.onPause(function(){ if(AC&&AC.state==='running') AC.suspend(); });
+  FX.onResume(function(){ if(AC&&AC.state==='suspended') AC.resume(); });
+
+  /* ================= 卡片 ================= */
+  var cv = document.getElementById('scratch');
+  var ctx = cv.getContext('2d');
+  var DPR = Math.min(devicePixelRatio||1, 2);
+  var revealed = false, drawing = false, lastPt = null, checkT = 0, prog = 0;
+  var card = document.getElementById('card');
+
+  function newCard(){
+    var name;
+    do { name = FX.pick(pool); } while(pool.length>1 && name===lastPrize);
+    lastPrize = name;
+    document.getElementById('pName').textContent = name;
+    var h=0; for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
+    document.getElementById('pEmoji').textContent = EMOJIS[h%EMOJIS.length];
+    revealed=false; prog=0;
+    document.getElementById('progBar').style.width='0%';
+    document.getElementById('hint').textContent='👆 按住鼠标 / 手指刮开涂层';
+    card.classList.remove('won');
+    cv.classList.remove('gone');
+    sizeCanvas();
+    paintCoating();
+  }
+
+  function sizeCanvas(){
+    var r = cv.getBoundingClientRect();
+    cv.width = Math.max(1, Math.round(r.width*DPR));
+    cv.height = Math.max(1, Math.round(r.height*DPR));
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function paintCoating(){
+    var w = cv.clientWidth, h = cv.clientHeight;
+    // 金属磨砂底：对角多层渐变
+    var g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#c9d2e2'); g.addColorStop(.28,'#8d99b3'); g.addColorStop(.5,'#eef2f9');
+    g.addColorStop(.72,'#98a3bd'); g.addColorStop(1,'#c2cbdc');
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+    // 斜向拉丝
+    ctx.save(); ctx.globalAlpha=.12; ctx.strokeStyle='#fff'; ctx.lineWidth=1;
+    for(var x=-h;x<w;x+=14){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+h,h); ctx.stroke(); }
+    ctx.restore();
+    // 噪点颗粒
+    var dots = w*h/260;
+    ctx.save();
+    for(var i=0;i<dots;i++){
+      var px=Math.random()*w, py=Math.random()*h;
+      ctx.fillStyle = Math.random()<.5 ? 'rgba(255,255,255,.16)' : 'rgba(40,50,80,.12)';
+      ctx.fillRect(px,py,1.4,1.4);
+    }
+    ctx.restore();
+    // 中央提示
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='900 clamp(22px,4.4vw,38px) "Noto Sans SC",sans-serif';
+    var tg=ctx.createLinearGradient(0,h*.36,0,h*.62);
+    tg.addColorStop(0,'#5d6a88'); tg.addColorStop(1,'#39435e');
+    ctx.fillStyle=tg;
+    ctx.fillText('🎉 刮 开 有 奖 🎉', w/2, h/2);
+    ctx.font='700 13px "JetBrains Mono",monospace';
+    ctx.fillStyle='rgba(60,70,100,.75)';
+    ctx.fillText('SCRATCH · 刮开 60% 自动揭晓', w/2, h/2+46);
+    // 内描边
+    ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=2;
+    ctx.strokeRect(1,1,w-2,h-2);
+  }
+
+  /* ================= 涂抹 ================= */
+  function pos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  function stamp(x,y){
+    var rad=30;
+    ctx.globalCompositeOperation='destination-out';
+    var g=ctx.createRadialGradient(x,y,2,x,y,rad);
+    g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(.7,'rgba(0,0,0,.92)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(x,y,rad,0,7); ctx.fill();
+  }
+  function lineTo(pt){
+    if(!lastPt){ stamp(pt.x,pt.y); lastPt=pt; return; }
+    var dx=pt.x-lastPt.x, dy=pt.y-lastPt.y, dist=Math.hypot(dx,dy);
+    var steps=Math.max(1,Math.ceil(dist/10));
+    for(var i=1;i<=steps;i++) stamp(lastPt.x+dx*i/steps, lastPt.y+dy*i/steps);
+    lastPt=pt;
+  }
+  cv.addEventListener('pointerdown', function(e){
+    if(revealed) return;
+    audio(); drawing=true; lastPt=null; cv.setPointerCapture(e.pointerId);
+    lineTo(pos(e)); scratchSound(true);
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!drawing||revealed) return;
+    lineTo(pos(e));
+    var now=performance.now();
+    if(now-checkT>200){ checkT=now; checkProgress(); }
+  });
+  function endStroke(){ if(!drawing)return; drawing=false; scratchSound(false); checkProgress(); }
+  cv.addEventListener('pointerup', endStroke);
+  cv.addEventListener('pointercancel', endStroke);
+  cv.addEventListener('pointerleave', endStroke);
+
+  function checkProgress(){
+    if(revealed) return;
+    var img=ctx.getImageData(0,0,cv.width,cv.height).data;
+    var clear=0, total=0;
+    for(var i=3;i<img.length;i+=32){ total++; if(img[i]===0) clear++; }
+    prog = clear/total;
+    document.getElementById('progBar').style.width=Math.round(prog*100)+'%';
+    if(prog>=.6) reveal();
+  }
+  function reveal(){
+    revealed=true;
+    cv.classList.add('gone');
+    scratchSound(false);
+    card.classList.add('won');
+    document.getElementById('hint').textContent='🎊 开奖啦！点"换一张"继续';
+    winSound();
+    FX.confetti({count:200,duration:2500});
+    var name=document.getElementById('pName').textContent;
+    addHistory(name);
+  }
+
+  /* ================= 记录 ================= */
+  function addHistory(name){
+    var box=document.getElementById('history');
+    var empty=box.querySelector('span'); if(empty) box.innerHTML='';
+    var el=document.createElement('span');
+    el.className='tag '+(/谢谢惠顾/.test(name)?'bad':'green');
+    el.textContent=name; box.prepend(el);
+    history.unshift(name); FX.store.set('scratch-history', history.slice(0,24));
+  }
+  function renderHistory(){
+    if(!history.length) return;
+    var box=document.getElementById('history'); box.innerHTML='';
+    history.forEach(function(name){
+      var el=document.createElement('span');
+      el.className='tag '+(/谢谢惠顾/.test(name)?'bad':'green');
+      el.textContent=name; box.appendChild(el);
+    });
+  }
+  renderHistory();
+
+  /* ================= 事件 ================= */
+  document.getElementById('newBtn').addEventListener('click', newCard);
+  document.getElementById('applyBtn').addEventListener('click', function(){
+    var list=document.getElementById('poolInput').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    if(list.length<2){ FX.toast('至少填 2 个奖品'); return; }
+    pool=list; FX.store.set('scratch-pool', pool); FX.toast('奖池已更新，共 '+pool.length+' 个');
+    newCard();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    pool=DEFAULT_POOL.slice(); FX.store.set('scratch-pool', pool);
+    document.getElementById('poolInput').value=pool.join('\n');
+    FX.toast('已恢复默认奖池'); newCard();
+  });
+  addEventListener('resize', function(){ if(!revealed){ sizeCanvas(); paintCoating(); } });
+
+  newCard();
+})();
+</script>
+</body>
+</html>

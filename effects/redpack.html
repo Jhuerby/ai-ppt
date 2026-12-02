@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧧</text></svg>">
+<title>红包雨点名 · Vibe Coding 特效台</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html,body{background:#0a0612}
+  #cv{position:fixed;inset:0;z-index:1;touch-action:none;cursor:crosshair}
+  /* 氛围光斑 */
+  .amb{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(40% 36% at 18% 12%,rgba(255,80,80,.16),transparent 70%),
+      radial-gradient(40% 36% at 82% 8%,rgba(255,200,90,.13),transparent 70%),
+      radial-gradient(60% 50% at 50% 110%,rgba(200,40,60,.2),transparent 70%)}
+  /* HUD */
+  .hud{position:fixed;z-index:10;top:64px;left:0;right:0;display:flex;
+    justify-content:center;align-items:center;gap:12px;padding:0 20px;flex-wrap:wrap}
+  .seg{display:inline-flex;border-radius:999px;border:1px solid var(--border-strong);
+    background:rgba(12,10,24,.72);backdrop-filter:blur(12px);padding:5px}
+  .seg button{border:0;background:transparent;color:var(--text-2);font:700 14px var(--font-sans);
+    padding:9px 20px;border-radius:999px;cursor:pointer;transition:.18s}
+  .seg button.on{background:var(--grad);color:var(--accent-ink)}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:rgba(12,10,24,.72);border:1px solid var(--border-strong);backdrop-filter:blur(12px);
+    font:800 16px var(--font-sans)}
+  .chip b{font-family:var(--font-mono);color:var(--warn);font-size:19px}
+  .chip .lab{color:var(--text-3);font-size:12px;font-weight:600}
+  .chip .pop{color:var(--accent)}
+  .chip .combo{color:var(--accent-3)}
+  .timebar{position:fixed;z-index:9;top:62px;left:0;height:3px;background:linear-gradient(90deg,#ff5a5a,#ffd27a);
+    box-shadow:0 0 12px rgba(255,150,90,.8);transition:width .2s linear;display:none}
+  .hud-actions{position:fixed;z-index:10;right:22px;top:64px;display:flex;gap:10px}
+  /* 开始面板 */
+  .start-mask{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(80% 70% at 50% 30%,rgba(40,8,16,.55),rgba(4,4,10,.82));backdrop-filter:blur(6px)}
+  .start-card{width:min(480px,92vw);text-align:center;padding:42px 40px}
+  .start-card .big{font-size:60px;margin-bottom:10px}
+  .start-card h1{font-size:32px;font-weight:900;margin-bottom:8px}
+  .start-card p{color:var(--text-2);font-size:15px;line-height:1.7;margin-bottom:22px}
+  .start-card .fx-toolbar{justify-content:center}
+  .dur{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+  .dur button{padding:8px 18px;border-radius:10px;border:1px solid var(--border-strong);
+    background:var(--surface-2);color:var(--text-2);font:700 14px var(--font-sans);cursor:pointer}
+  .dur button.on{border-color:var(--accent);color:var(--accent);background:rgba(94,242,198,.1)}
+  .start-mask.hide{display:none}
+</style>
+</head>
+<body data-fx-title="🧧 红包雨点名" data-fx-sub="抖音爆款玩法 · 接红包拼手速 · 红包里藏名字">
+
+<div class="amb"></div>
+<canvas id="cv"></canvas>
+<div class="timebar" id="timebar"></div>
+
+<div class="hud" id="hud" style="display:none">
+  <span class="chip" id="scoreChip"><span class="lab">得分</span><b id="score">0</b></span>
+  <span class="chip pop" id="comboChip" style="display:none"><span class="lab">连击</span><b class="combo" id="combo">×2</b></span>
+  <span class="chip"><span class="lab">剩余</span><b id="leftTime">30</b><span class="lab">秒</span></span>
+</div>
+<div class="hud-actions" id="hudActions" style="display:none">
+  <button class="btn sm ghost" id="stopBtn" type="button">结束本轮</button>
+</div>
+
+<div class="start-mask" id="startMask">
+  <div class="panel start-card">
+    <div class="big">🧧</div>
+    <h1 id="startTitle">红包雨</h1>
+    <p id="startDesc">红包从天而降，<strong style="color:var(--warn)">点中就拆开</strong>，30 秒内拼手速。漏掉红包会断连击！</p>
+    <div class="dur" id="durRow">
+      <button data-dur="20" type="button">20 秒</button>
+      <button data-dur="30" class="on" type="button">30 秒</button>
+      <button data-dur="60" type="button">60 秒</button>
+    </div>
+    <div class="fx-toolbar" style="justify-content:center">
+      <button class="btn primary big" id="startBtn" type="button">开始下红包雨</button>
+      <button class="btn" id="nameBtn" type="button">📝 点名名单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 点名名单编辑 -->
+<div class="fx-modal-mask" id="nameMask">
+  <div class="fx-modal" style="min-width:440px;text-align:left">
+    <h2 style="text-align:center">📝 点名名单</h2>
+    <p style="text-align:center">每行一个名字，点名模式下每个红包藏一位同学</p>
+    <textarea id="nameInput" spellcheck="false" style="height:220px;font-family:var(--font-mono);font-size:14px"></textarea>
+    <div class="fx-toolbar" style="justify-content:center;margin-top:16px">
+      <button class="btn primary" id="nameApply" type="button">保存名单</button>
+      <button class="btn ghost" id="nameReset" type="button">恢复示例</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div class="fx-modal-mask" id="overMask">
+  <div class="fx-modal">
+    <p style="font-size:15px;letter-spacing:.22em;color:var(--text-3);margin-bottom:8px" id="overKick">本轮战报</p>
+    <h2 id="overTitle">+30 个红包</h2>
+    <p id="overDesc">最高连击 ×8，手速可以啊！</p>
+    <div class="fx-toolbar" style="justify-content:center">
+      <button class="btn primary" id="againBtn" type="button">再来一轮</button>
+      <button class="btn ghost" id="overClose" type="button">返回</button>
+    </div>
+  </div>
+</div>
+
+<!-- 点名中奖 -->
+<div class="fx-modal-mask" id="pickMask">
+  <div class="fx-modal">
+    <p style="font-size:15px;letter-spacing:.22em;color:var(--text-3);margin-bottom:8px">🎯 恭喜被点中</p>
+    <h2 id="pickName">同学</h2>
+    <p>就是你啦，准备接招！</p>
+    <div class="fx-toolbar" style="justify-content:center">
+      <button class="btn primary" id="pickAgain" type="button">继续点名</button>
+      <button class="btn ghost" id="pickClose" type="button">先到这儿</button>
+    </div>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+  var DEFAULT_NAMES = ['张伟','王芳','李娜','刘洋','陈静','杨磊','赵敏','黄强','周杰','吴婷',
+    '徐浩','孙丽','马超','朱琳','胡兵','郭晓','林峰','何颖','高翔','罗倩'];
+
+  /* ================= 状态 ================= */
+  var mode = 'rain';               // rain | pick
+  var duration = 30;
+  var names = FX.store.get('redpack-names', DEFAULT_NAMES);
+  var nameBag = [];                // 洗牌去重袋
+  var state = 'idle';              // idle | playing
+  var timeLeft = 0, score = 0, combo = 0, bestCombo = 0;
+  var spawnT = 0;
+  var packets = [], parts = [], rings = [], pops = [];
+
+  /* ================= 画布 ================= */
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W=0,H=0,DPR = Math.min(devicePixelRatio||1,2);
+  function resize(){ W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+  resize(); addEventListener('resize', resize);
+
+  /* 红包精灵（离屏预渲染） */
+  var SPR = makeSprite();
+  function roundRect(g,x,y,w,h,r){
+    g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+    g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+  }
+  function makeSprite(){
+    var s=document.createElement('canvas'); s.width=176; s.height=224;
+    var g=s.getContext('2d');
+    // 袋身
+    var bg=g.createLinearGradient(0,10,0,220);
+    bg.addColorStop(0,'#ff6a59'); bg.addColorStop(.55,'#e0232c'); bg.addColorStop(1,'#a80f1c');
+    roundRect(g,10,18,156,196,18); g.fillStyle=bg; g.fill();
+    g.lineWidth=3; g.strokeStyle='rgba(255,220,150,.85)'; g.stroke();
+    // 顶封口（金色扇形）
+    g.beginPath(); g.moveTo(24,18); g.quadraticCurveTo(88,78,152,18); g.closePath();
+    var fg=g.createLinearGradient(0,18,0,80); fg.addColorStop(0,'#ffe9a8'); fg.addColorStop(1,'#e8b04a');
+    g.fillStyle=fg; g.fill();
+    // 左侧高光
+    var hl=g.createLinearGradient(20,0,70,0); hl.addColorStop(0,'rgba(255,255,255,.35)'); hl.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=hl; roundRect(g,18,30,40,180,12); g.fill();
+    // 福字圆
+    g.beginPath(); g.arc(88,128,42,0,7);
+    var cg=g.createRadialGradient(74,114,6,88,128,44);
+    cg.addColorStop(0,'#ffeaa6'); cg.addColorStop(1,'#d99a2e');
+    g.fillStyle=cg; g.fill();
+    g.lineWidth=2.5; g.strokeStyle='rgba(120,20,10,.55)'; g.stroke();
+    g.fillStyle='#8e0d18'; g.font='900 50px "Noto Sans SC",serif'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillText('福',88,133);
+    return s;
+  }
+  var GOLD = glowSprite('rgba(255,205,90,.95)');
+  var RED  = glowSprite('rgba(255,90,80,.9)');
+  function glowSprite(color){
+    var s=document.createElement('canvas'); s.width=s.height=48;
+    var g=s.getContext('2d'), rg=g.createRadialGradient(24,24,0,24,24,24);
+    rg.addColorStop(0,'rgba(255,255,255,1)'); rg.addColorStop(.3,color); rg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=rg; g.fillRect(0,0,48,48); return s;
+  }
+
+  /* ================= 音效 ================= */
+  var AC=null;
+  function audio(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} }
+    if(AC.state==='suspended') AC.resume(); return AC; }
+  window.addEventListener('pointerdown', function once(){ audio(); window.removeEventListener('pointerdown', once); });
+  function tone(freq,t0,dur,type,vol,slide){
+    if(!AC)return; var o=AC.createOscillator(),gn=AC.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t0);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide,t0+dur);
+    gn.gain.setValueAtTime(0,t0); gn.gain.linearRampToValueAtTime(vol||.1,t0+.01);
+    gn.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(gn); gn.connect(AC.destination); o.start(t0); o.stop(t0+dur+.02);
+  }
+  function popSound(){
+    var ac=audio(); if(!ac)return;
+    // 纸包炸开：短噪声
+    var n=Math.floor(ac.sampleRate*.12), buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    var src=ac.createBufferSource(); src.buffer=buf;
+    var f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1800;
+    var g=ac.createGain(); g.gain.value=.18; src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+    // 金币叮
+    tone(1040, ac.currentTime+.02, .18,'triangle',.09);
+    tone(1560, ac.currentTime+.09, .22,'triangle',.07);
+  }
+  FX.onPause(function(){ if(AC&&AC.state==='running') AC.suspend(); });
+  FX.onResume(function(){ if(AC&&AC.state==='suspended') AC.resume(); });
+
+  /* ================= 名单袋 ================= */
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=FX.randInt(0,i);var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+  function nextName(){
+    if(!nameBag.length) nameBag = shuffle(names);
+    return nameBag.pop();
+  }
+
+  /* ================= 红包生成/更新 ================= */
+  function spawn(){
+    var r = FX.rand(.72, 1.18);
+    packets.push({
+      x: FX.rand(60, W-60), y: -90, w: 88*r, h: 112*r,
+      vy: FX.rand(150, 240) + (30-duration)*1.5,   // 短局稍快
+      sway: FX.rand(18, 52), sp: FX.rand(.9, 1.8), ph: FX.rand(0,7),
+      rot: FX.rand(-.18,.18), vr: FX.rand(-.5,.5),
+      name: mode==='pick' ? nextName() : null,
+      dead:false
+    });
+  }
+  function burst(x,y,kind){
+    var img = kind==='gold'?GOLD:RED, n = FX.reducedMotion?6:20;
+    for(var i=0;i<n;i++){
+      var ang=FX.rand(-Math.PI*.9,-Math.PI*.1), sp=FX.rand(3,10);
+      parts.push({x:x,y:y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:0,ttl:FX.rand(.5,1),s:FX.rand(10,24),img:img});
+    }
+    rings.push({x:x,y:y,r:8,life:0,ttl:.45});
+  }
+
+  /* ================= 主循环 ================= */
+  var last=0;
+  function loop(now){
+    requestAnimationFrame(loop);
+    if(FX.paused){ last=now; return; }
+    var dt = Math.min(.05, last?(now-last)/1000:.016); last=now;
+    if(state==='playing') update(dt);
+    render();
+  }
+  function update(dt){
+    if(mode==='rain'){
+      timeLeft -= dt;
+      document.getElementById('timebar').style.width = Math.max(0,timeLeft/duration*100)+'%';
+      document.getElementById('leftTime').textContent = Math.max(0,Math.ceil(timeLeft));
+      if(timeLeft<=0){ endGame(); return; }
+    }
+    spawnT -= dt;
+    var interval = mode==='pick' ? .62 : Math.max(.28, .52 - (duration-timeLeft)/duration*.22);
+    if(spawnT<=0 && packets.length<26){ spawn(); spawnT=interval; }
+    for(var i=packets.length-1;i>=0;i--){
+      var p=packets[i];
+      p.ph += p.sp*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
+      p.x += Math.sin(p.ph)*22*dt;
+      if(p.y > H+100){
+        packets.splice(i,1);
+        if(mode==='rain' && combo>0){ combo=0; updateCombo(); }
+      }
+    }
+    for(i=parts.length-1;i>=0;i--){
+      var q=parts[i]; q.life+=dt;
+      if(q.life>=q.ttl){ parts.splice(i,1); continue; }
+      q.vy += 14*dt; q.x += q.vx*60*dt; q.y += q.vy*60*dt;
+    }
+    for(i=rings.length-1;i>=0;i--){
+      var r=rings[i]; r.life+=dt; r.r += 260*dt;
+      if(r.life>=r.ttl) rings.splice(i,1);
+    }
+    for(i=pops.length-1;i>=0;i--){
+      var t=pops[i]; t.life+=dt; t.y -= 46*dt;
+      if(t.life>=.8) pops.splice(i,1);
+    }
+  }
+  function render(){
+    ctx.clearRect(0,0,W,H);
+    // 红包
+    packets.forEach(function(p){
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha=.96;
+      ctx.drawImage(SPR, -p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    // 光环 + 金币粒子（加色混合）
+    ctx.globalCompositeOperation='lighter';
+    rings.forEach(function(r){
+      var k=1-r.life/r.ttl;
+      ctx.strokeStyle='rgba(255,210,120,'+(.8*k)+')'; ctx.lineWidth=3*k+1;
+      ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,7); ctx.stroke();
+    });
+    parts.forEach(function(q){
+      var k=1-q.life/q.ttl;
+      ctx.globalAlpha=Math.min(1,k*1.5);
+      var s=q.s*(.6+k*.7);
+      ctx.drawImage(q.img,q.x-s/2,q.y-s/2,s,s);
+    });
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+    // 飘字
+    pops.forEach(function(t){
+      ctx.globalAlpha=1-t.life/.8;
+      ctx.font='800 26px "Noto Sans SC",sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle=t.color||'#ffd27a'; ctx.fillText(t.text,t.x,t.y);
+    });
+    ctx.globalAlpha=1;
+  }
+  requestAnimationFrame(loop);
+
+  /* ================= 交互：拆红包 ================= */
+  cv.addEventListener('pointerdown', function(e){
+    if(state!=='playing') return;
+    var x=e.clientX, y=e.clientY;
+    for(var i=packets.length-1;i>=0;i--){
+      var p=packets[i];
+      if(Math.abs(x-p.x)<p.w*.55 && Math.abs(y-p.y)<p.h*.62){
+        packets.splice(i,1);
+        burst(p.x,p.y,'gold');
+        pops.push({x:p.x,y:p.y-20,life:0,text:'+1'});
+        popSound();
+        if(mode==='pick'){ pickHit(p.name); return; }
+        score++; combo++; bestCombo=Math.max(bestCombo,combo);
+        document.getElementById('score').textContent=score;
+        updateCombo();
+        if(navigator.vibrate) navigator.vibrate(18);
+        return;
+      }
+    }
+  });
+  function updateCombo(){
+    var el=document.getElementById('comboChip');
+    if(combo>=2){ el.style.display=''; document.getElementById('combo').textContent='×'+combo; }
+    else el.style.display='none';
+  }
+
+  /* ================= 流程 ================= */
+  var startMask=document.getElementById('startMask');
+  function startGame(){
+    audio();
+    state='playing'; score=0; combo=0; bestCombo=0; packets=[]; parts=[]; rings=[]; pops=[];
+    document.getElementById('score').textContent='0'; updateCombo();
+    document.getElementById('hud').style.display='';
+    document.getElementById('hudActions').style.display='';
+    startMask.classList.add('hide');
+    document.getElementById('overMask').classList.remove('show');
+    document.getElementById('pickMask').classList.remove('show');
+    if(mode==='rain'){
+      timeLeft=duration;
+      document.getElementById('timebar').style.display='block';
+      document.getElementById('timebar').style.width='100%';
+      document.getElementById('leftTime').parentElement.style.display='';
+      document.getElementById('scoreChip').style.display='';
+    }else{
+      document.getElementById('timebar').style.display='none';
+      document.getElementById('leftTime').parentElement.style.display='none';
+      document.getElementById('scoreChip').style.display='none';
+      nameBag = shuffle(names);
+    }
+    spawnT=.2;
+  }
+  function endGame(){
+    state='idle';
+    document.getElementById('timebar').style.display='none';
+    document.getElementById('overKick').textContent='本轮战报';
+    document.getElementById('overTitle').textContent='拆到 '+score+' 个红包';
+    document.getElementById('overDesc').textContent = bestCombo>=2
+      ? '最高连击 ×'+bestCombo+'，手速可以啊！' : '热热身，下一轮更高！';
+    document.getElementById('overMask').classList.add('show');
+    packets=[];
+  }
+  function pickHit(name){
+    state='idle'; packets=[];
+    document.getElementById('pickName').textContent=name;
+    document.getElementById('pickMask').classList.add('show');
+    FX.confetti({count:180,duration:2400});
+    var ac = audio();
+    if(ac){ tone(660, ac.currentTime,.15,'triangle',.1); tone(990, ac.currentTime+.12,.3,'triangle',.1); }
+  }
+  function backToStart(){
+    state='idle'; packets=[];
+    document.getElementById('hud').style.display='none';
+    document.getElementById('hudActions').style.display='none';
+    document.getElementById('timebar').style.display='none';
+    startMask.classList.remove('hide');
+  }
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  document.getElementById('overClose').addEventListener('click', backToStart);
+  document.getElementById('pickClose').addEventListener('click', backToStart);
+  document.getElementById('pickAgain').addEventListener('click', function(){
+    document.getElementById('pickMask').classList.remove('show');
+    mode='pick'; startGame();
+  });
+  document.getElementById('stopBtn').addEventListener('click', function(){
+    if(mode==='rain') endGame(); else backToStart();
+  });
+
+  /* 模式 / 时长切换 */
+  function setMode(m){
+    mode=m;
+    document.querySelectorAll('.seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.mode===m); });
+    if(m==='rain'){
+      document.getElementById('startTitle').textContent='红包雨';
+      document.getElementById('startDesc').innerHTML='红包从天而降，<strong style="color:var(--warn)">点中就拆开</strong>，'+duration+' 秒内拼手速。漏掉红包会断连击！';
+      document.getElementById('startBtn').textContent='开始下红包雨';
+      document.getElementById('durRow').style.display='';
+    }else{
+      document.getElementById('startTitle').textContent='红包雨点名';
+      document.getElementById('startDesc').innerHTML='每个红包里都藏着一位同学，<strong style="color:var(--accent)">点中谁，谁来回答</strong>，名单可以自己改。';
+      document.getElementById('startBtn').textContent='开始点名';
+      document.getElementById('durRow').style.display='none';
+    }
+  }
+  // 顶部模式切换（开始面板上也放一份）
+  var segHtml = '<div class="seg" style="margin-bottom:20px"><button data-mode="rain" class="on" type="button">🧧 红包雨</button>'+
+    '<button data-mode="pick" type="button">🎯 点名模式</button></div>';
+  document.querySelector('.start-card .big').insertAdjacentHTML('afterend', segHtml);
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.dataset.mode); });
+  });
+  document.querySelectorAll('.dur button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.dur button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); duration=+b.dataset.dur;
+      document.getElementById('startDesc').innerHTML='红包从天而降，<strong style="color:var(--warn)">点中就拆开</strong>，'+duration+' 秒内拼手速。漏掉红包会断连击！';
+    });
+  });
+
+  /* 名单编辑 */
+  var nameInput=document.getElementById('nameInput');
+  nameInput.value=names.join('\n');
+  document.getElementById('nameBtn').addEventListener('click', function(){
+    nameInput.value=names.join('\n');
+    document.getElementById('nameMask').classList.add('show');
+  });
+  document.getElementById('nameApply').addEventListener('click', function(){
+    var list=nameInput.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    if(list.length<2){ FX.toast('至少填 2 个名字'); return; }
+    names=list; FX.store.set('redpack-names', names); nameBag=[];
+    document.getElementById('nameMask').classList.remove('show');
+    FX.toast('名单已保存，共 '+names.length+' 人');
+  });
+  document.getElementById('nameReset').addEventListener('click', function(){
+    names=DEFAULT_NAMES.slice(); FX.store.set('redpack-names', names); nameBag=[];
+    nameInput.value=names.join('\n'); FX.toast('已恢复示例名单');
+  });
+
+  // 初帧预热：画几个静止红包在顶部外？直接渲染空场景，避免黑场由主题背景兜底
+  setMode('rain');
+})();
+</script>
+</body>
+</html>

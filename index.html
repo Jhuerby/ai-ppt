@@ -124,7 +124,7 @@
     <p class="lede mt-m">AI 听不听话，取决于你会不会提问——<strong>把话说清楚，就是你的超能力。</strong></p>
     <button id="fsBtn" class="fs-btn" type="button" onclick="toggleFs()" title="全屏 / 退出全屏（快捷键 F）">⛶ 全屏</button>
     <div class="deck-footer">
-      <span class="slide-number" data-current="1" data-total="17"></span>
+      <span class="slide-number" data-current="1" data-total="18"></span>
     </div>
     <aside class="notes">
       <p>上台第一句话最重要，先<strong>把压力卸掉</strong>："这堂课不考试、不提问、不点名。"学生听到这句会明显松一口气，注意力反而会回来。</p>
@@ -355,6 +355,15 @@
     <p class="kicker">// Vibe Coding · 成品柜台</p>
     <h2 class="h2">特效点单台：点哪个，开哪个</h2>
     <div class="fx-grid">
+      <a class="card fx-card" href="effects/gacha.html" target="_blank" rel="noopener">
+        <div class="ico">🎴</div><h4>十连抽卡 <span class="tag warn">HOT</span></h4><p>抖音同款，SSR 金光冲天＋震屏音效，十连保底</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
+      </a>
+      <a class="card fx-card" href="effects/redpack.html" target="_blank" rel="noopener">
+        <div class="ico">🧧</div><h4>红包雨点名 <span class="tag warn">HOT</span></h4><p>满屏红包点中爆开，可切点名模式藏名字</p><span class="tag blue">课堂互动</span><span class="go">打开 →</span>
+      </a>
+      <a class="card fx-card" href="effects/scratch.html" target="_blank" rel="noopener">
+        <div class="ico">🪙</div><h4>刮刮乐 <span class="tag warn">HOT</span></h4><p>金属涂层刮开，六成见奖自动开奖</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
+      </a>
       <a class="card fx-card" href="effects/wheel.html" target="_blank" rel="noopener">
         <div class="ico">🎡</div><h4>幸运大转盘</h4><p>奖品名单现场改，一转定输赢</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
       </a>
@@ -385,10 +394,10 @@
     </div>
     <p class="src" style="text-align:center;margin-top:18px">点击卡片 → 新窗口全屏演示，⌘/Alt-Tab 返回 · 全部纯 HTML，断网也能跑</p>
     <aside class="notes">
-      <p>这是全场的<strong>成品柜台</strong>，也是 Vibe Coding 的兜底弹药库：9 个特效提前全部跑通，菜单六大类全覆盖。</p>
+      <p>这是全场的<strong>成品柜台</strong>，也是 Vibe Coding 的兜底弹药库：12 个特效提前全部跑通，菜单六大类全覆盖。前三个🔥是抖音爆款复刻（十连抽卡还做了内嵌页）。</p>
       <p>用法：学生点单，能现场造就现场造（节目 13、14）；网络卡、超时、冷场，直接点对应卡片<strong>新窗口全屏</strong>放同款，台词"它今天有点害羞，我提前炒好一盘"。</p>
       <p>每个特效都是独立 HTML 文件（effects 文件夹里），<strong>不联网、不装库、双击就跑</strong>——讲完可以当场打开文件夹给学生看："代码就是这么几个文件，回去你们也能让 AI 照着做。"</p>
-      <p>后面两页把大转盘、抢答 PK 直接嵌进了幻灯片，翻到就能玩，不用切窗口；其余特效点卡片开新窗口。</p>
+      <p>后面三页把十连抽卡、大转盘、抢答 PK 直接嵌进了幻灯片，翻到就能玩，不用切窗口；其余特效点卡片开新窗口。</p>
     </aside>
   </section>
 
@@ -419,6 +428,21 @@
       <p>点"开始抢答"（或空格键），四队按 1/2/3/4 抢拍，先按的锁定并开始答题倒计时，答对现场 +10/+5。</p>
       <p>队名可以点"改名"改成自己班的小组名；"比分清零"开始新一轮。</p>
       <p>建议玩法：拿提示词公式出两道题，<strong>用抢答器收尾</strong>——全班一起背"我是谁、我要什么、要成什么样、举个例子"，谁先背完谁拍。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 12e. GACHA EMBED ============ -->
+  <section class="slide fx-embed" data-title="内嵌演示 · 十连抽卡">
+    <p class="kicker">// Vibe Coding · 抖音爆款复刻</p>
+    <h2>十连抽卡：把抖音同款搬到课堂</h2>
+    <a class="fs-btn fx-open" href="effects/gacha.html" target="_blank" rel="noopener" type="button">⛶ 全屏打开</a>
+    <div class="fx-frame-wrap">
+      <iframe class="fx-frame" data-src="effects/gacha.html" allowfullscreen title="十连抽卡"></iframe>
+    </div>
+    <aside class="notes">
+      <p>这页是<strong>抖音爆款复刻</strong>：原生 HTML 写的十连抽卡，单抽 / 十连、N/SR/SSR 稀有度、十连保底、30 抽大保底，数据都在本机。</p>
+      <p>直接点"十连抽"，注意 SSR 的<strong>金光柱、震屏、粒子、合成音效</strong>——没用任何库和图片，全部 Canvas + WebAudio 现场算出来的。这页最适合回应"网页还能做成游戏？"。</p>
+      <p>奖池在右侧面板现场改成自己班的奖品；红包雨点名、刮刮乐在特效墙上，需要时新窗口打开。</p>
     </aside>
   </section>
 
@@ -483,7 +507,7 @@
     </div>
     <p class="lede mt-m tc">作业：回去让 AI 帮你做一件事。胆子大的，<strong>自己用嘴做个工具。</strong></p>
     <div class="deck-footer">
-      <span class="slide-number" data-current="17" data-total="17"></span>
+      <span class="slide-number" data-current="18" data-total="18"></span>
     </div>
     <aside class="notes">
       <p>全班<strong>齐背公式最后一遍</strong>（跟节目④首尾呼应）："我是谁、我要什么、要成什么样、举个例子——会这个，AI 就归你管。"</p>
