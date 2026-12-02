@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单词荣耀 · Kill Words PK</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html,body{background:#070b1e}
+  .screen{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;
+    padding:64px 34px 26px;overflow:auto}
+  .screen.show{display:flex}
+  .screen h1{font-size:clamp(30px,4.4vw,54px);font-weight:900;letter-spacing:-.01em}
+  .screen h1 b{background:linear-gradient(135deg,#ffd27a,#ff8a5c 55%,#ff5a7a);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .screen .sub{color:var(--text-2);margin-top:8px;font-size:15px}
+  .step-kick{font:700 12px var(--font-mono);letter-spacing:.26em;color:var(--warn);margin-bottom:12px}
+
+  /* ===== 分路 ===== */
+  .lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:26px}
+  .lane{position:relative;cursor:pointer;border-radius:20px;padding:24px 18px;text-align:center;
+    background:var(--surface);border:1px solid var(--border);overflow:hidden;
+    transition:transform .18s,border-color .18s,box-shadow .18s;min-height:230px;
+    display:flex;flex-direction:column;align-items:center}
+  .lane:hover{transform:translateY(-6px);border-color:var(--border-strong);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .lane .lico{font-size:46px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 6px 16px rgba(255,180,90,.4))}
+  .lane h3{font-size:21px;font-weight:900;margin-bottom:4px}
+  .lane .role{font:700 11px var(--font-mono);letter-spacing:.12em;color:var(--text-3);margin-bottom:12px}
+  .lane p{font-size:13px;color:var(--text-2);line-height:1.6}
+  .lane .pick{margin-top:auto;padding-top:14px;font-size:13px;font-weight:800;color:var(--warn)}
+  .lane::after{content:"";position:absolute;inset:auto -40% -55% -40%;height:70%;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(255,180,90,.16),transparent 70%);opacity:0;transition:opacity .2s}
+  .lane:hover::after{opacity:1}
+
+  /* ===== 英雄/皮肤选择 ===== */
+  .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:22px}
+  .hero-card{cursor:pointer;border-radius:20px;padding:22px;position:relative;overflow:hidden;
+    background:linear-gradient(165deg,rgba(30,38,80,.85),rgba(10,14,38,.92));
+    border:1px solid var(--border);transition:.18s}
+  .hero-card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--border-strong)}
+  .hero-card.sel{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn),0 18px 50px rgba(255,180,90,.25)}
+  .hero-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .hero-ava{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:34px;flex:none;background:radial-gradient(circle at 35% 30%,var(--hc,#7aa2ff),rgba(8,12,32,.9) 75%);
+    border:1px solid var(--border-strong);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .hero-head .hn{font-size:20px;font-weight:900}
+  .hero-head .ht{font-size:12px;color:var(--text-3);margin-top:2px}
+  .skill-row{display:flex;gap:7px;margin:10px 0 6px}
+  .sk{flex:1;border-radius:10px;padding:7px 6px;text-align:center;background:rgba(255,255,255,.05);
+    border:1px solid var(--border);font-size:11px;line-height:1.35;color:var(--text-2)}
+  .sk b{display:block;font:800 12px var(--font-mono);color:var(--warn);margin-bottom:2px}
+  .passive{font-size:12px;color:var(--text-2);line-height:1.55}
+  .passive b{color:var(--accent)}
+  .skin-row{display:flex;gap:8px;margin-top:12px}
+  .skin-dot{flex:1;text-align:center;font-size:11px;padding:7px 4px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--border);color:var(--text-3);background:rgba(255,255,255,.04);transition:.15s}
+  .skin-dot .ball{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 4px;
+    box-shadow:0 0 10px currentColor;border:2px solid rgba(255,255,255,.55)}
+  .skin-dot.sel{color:var(--text-1);border-color:var(--warn);background:rgba(255,210,122,.1)}
+
+  .nav-row{display:flex;gap:12px;margin-top:22px;align-items:center}
+  .kbd{font:700 11px var(--font-mono);color:var(--text-3)}
+  .kbd b{color:var(--accent)}
+
+  /* ===== 游戏 HUD ===== */
+  #game{padding:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hud-top{position:absolute;top:56px;left:14px;right:14px;z-index:6;display:flex;gap:10px;align-items:center;pointer-events:none}
+  .hud-chip{display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;
+    background:rgba(8,12,32,.72);border:1px solid var(--border-strong);backdrop-filter:blur(12px);
+    font:800 14px var(--font-sans);pointer-events:auto}
+  .hud-chip .v{font-family:var(--font-mono);color:var(--warn)}
+  .hud-chip .l{font-size:11px;color:var(--text-3);font-weight:600}
+  .hp-wrap{width:min(260px,22vw)}
+  .hp-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px;border:1px solid var(--border)}
+  .hp-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#5ef2c6,#7af0a0);transition:width .25s}
+  .hud-spacer{flex:1}
+  .icon-btn{pointer-events:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--border-strong);
+    background:rgba(8,12,32,.72);color:var(--text-1);font-size:16px;cursor:pointer;backdrop-filter:blur(12px)}
+  .icon-btn:hover{background:var(--accent);color:var(--accent-ink)}
+
+  .word-input{position:absolute;z-index:7;display:none;align-items:center;gap:10px;
+    padding:10px 18px;border-radius:16px;background:rgba(8,12,32,.86);border:1px solid var(--border-strong);
+    backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.5);transform:translate(-50%,-115%);pointer-events:none;white-space:nowrap}
+  .word-input .cn{font-size:13px;color:var(--text-3)}
+  .word-input .typed{font:800 22px var(--font-mono);letter-spacing:2px}
+  .word-input .typed .done{color:var(--accent)}
+  .word-input .typed .rest{color:var(--text-1)}
+  .word-input .cursor{display:inline-block;width:2px;height:22px;background:var(--warn);
+    animation:blink 1s steps(1) infinite;vertical-align:-3px;margin-left:1px}
+  @keyframes blink{50%{opacity:0}}
+
+  /* 技能栏 */
+  .skill-bar{position:absolute;z-index:6;right:22px;bottom:20px;display:flex;gap:12px}
+  .sk-btn{position:relative;width:76px;height:76px;border-radius:18px;cursor:pointer;overflow:hidden;
+    border:2px solid var(--border-strong);background:radial-gradient(circle at 35% 25%,#2a3568,#0b1030 75%);
+    color:var(--text-1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    transition:transform .12s,border-color .12s;user-select:none}
+  .sk-btn:hover{transform:translateY(-3px)}
+  .sk-btn .key{position:absolute;top:4px;left:7px;font:800 11px var(--font-mono);color:var(--warn)}
+  .sk-btn .ic{font-size:24px;line-height:1}
+  .sk-btn .nm{font-size:10px;color:var(--text-2);padding:0 4px;text-align:center;line-height:1.2}
+  .sk-btn.ready{border-color:rgba(255,210,122,.55);box-shadow:0 0 18px rgba(255,180,90,.25)}
+  .sk-btn .cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(4,6,18,.72);font:900 24px var(--font-mono);color:#fff}
+  .sk-btn.cooling .cd{display:flex}
+  .sk-btn.cooling{filter:saturate(.4)}
+  .combo-tag{position:absolute;z-index:6;left:22px;bottom:30px;font:900 40px var(--font-mono);
+    background:linear-gradient(135deg,#ffd27a,#ff7a5c);-webkit-background-clip:text;background-clip:text;color:transparent;
+    opacity:0;transform:scale(.6);transition:.18s;pointer-events:none;text-shadow:0 6px 30px rgba(255,140,80,.3)}
+  .combo-tag.show{opacity:1;transform:scale(1)}
+  .combo-tag small{font-size:14px;color:var(--text-2);-webkit-text-fill-color:var(--text-2);margin-left:6px}
+
+  /* 弹窗（商店/结算/暂停） */
+  .gm{position:absolute;z-index:20;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(4,7,20,.72);backdrop-filter:blur(8px)}
+  .gm.show{display:flex}
+  .gm-card{width:min(760px,92vw);max-height:88vh;overflow:auto;border-radius:24px;padding:30px 34px;
+    background:linear-gradient(165deg,rgba(22,30,68,.97),rgba(9,13,34,.98));border:1px solid var(--border-strong);
+    box-shadow:var(--shadow-lg);text-align:center}
+  .gm-card h2{font-size:30px;font-weight:900;margin-bottom:6px}
+  .gm-card .gd{color:var(--text-2);font-size:14px;margin-bottom:20px}
+  .item-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}
+  .item{border-radius:14px;padding:14px 15px;background:var(--surface);border:1px solid var(--border);cursor:pointer;transition:.15s}
+  .item:hover{border-color:var(--warn);transform:translateY(-2px)}
+  .item.owned{opacity:.4;cursor:default}
+  .item.owned:hover{transform:none;border-color:var(--border)}
+  .item .in{font-size:22px}
+  .item .it{font-weight:800;font-size:15px;margin:5px 0 2px}
+  .item .id{font-size:12px;color:var(--text-2);line-height:1.5;min-height:34px}
+  .item .ip{font:800 13px var(--font-mono);color:var(--warn);margin-top:6px}
+  .stat-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 20px;min-width:104px}
+  .stat .n{font:900 24px var(--font-mono);color:var(--warn)}
+  .stat .t{font-size:12px;color:var(--text-3);margin-top:3px}
+  .grade{font-size:64px;font-weight:900;line-height:1;margin:6px 0}
+  .gm-card .fx-toolbar{justify-content:center}
+  .word-bank-row{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+  .wb-btn{padding:8px 16px;border-radius:99px;border:1px solid var(--border-strong);background:var(--surface-2);
+    color:var(--text-2);font:700 13px var(--font-sans);cursor:pointer}
+  .wb-btn.sel{border-color:var(--warn);color:var(--warn);background:rgba(255,210,122,.1)}
+  .desktop-note{margin-top:18px;font-size:12px;color:var(--text-3)}
+  @media (max-width:1000px){ .lanes{grid-template-columns:repeat(2,1fr)} .item-grid{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body data-fx-title="👑 单词荣耀" data-fx-sub="Kill Words PK · 选分路 / 英雄 / 皮肤 · 打出单词就是普攻">
+
+<!-- ============ 1. 分路选择 ============ -->
+<div class="screen show" id="scrLane">
+  <div class="step-kick">STEP 01 / 选择分路</div>
+  <h1><b>单词荣耀</b> · 王者词场 PK</h1>
+  <p class="sub">敌人带着英文单词沿兵线压向你的水晶——<b style="color:var(--warn)">敲出正确拼写就是普攻</b>，打完整个单词完成击杀。技能全是真实英雄技能，数字键 1 / 2 / 3 释放。</p>
+  <div class="lanes" id="laneGrid"></div>
+  <p class="desktop-note">⌨️ 需要实体键盘，电脑端体验最佳 · 数据本机保存</p>
+</div>
+
+<!-- ============ 2. 英雄 + 皮肤 ============ -->
+<div class="screen" id="scrHero">
+  <div class="step-kick">STEP 02 / 选择英雄与皮肤 · <span id="laneName" style="color:var(--text-2)"></span></div>
+  <h1>选出你的<b>本命英雄</b></h1>
+  <p class="sub">每个英雄拥有独立被动 + 三个技能；皮肤改变攻击特效配色，不影响强度。</p>
+  <div class="pick-grid" id="heroGrid"></div>
+  <div class="nav-row">
+    <button class="btn ghost" id="backLane" type="button">← 重选分路</button>
+    <span class="kbd">英雄卡片上直接选皮肤，然后点 <b>出战 →</b></span>
+    <span style="flex:1"></span>
+    <button class="btn primary big" id="toGame" type="button" disabled>请选择英雄</button>
+  </div>
+</div>
+
+<!-- ============ 3. 战斗 ============ -->
+<div class="screen" id="game">
+  <canvas id="cv"></canvas>
+  <div class="hud-top">
+    <div class="hud-chip"><span>🏰</span><div class="hp-wrap"><div style="display:flex;justify-content:space-between"><span class="l">水晶</span><span class="l" id="hpTxt">100/100</span></div><div class="hp-bar"><div class="hp-fill" id="hpFill"></div></div></div></div>
+    <div class="hud-chip"><span class="l">波次</span><span class="v" id="waveTxt">1</span></div>
+    <div class="hud-chip"><span class="l">金币</span><span class="v" id="goldTxt">0</span></div>
+    <div class="hud-chip"><span class="l">得分</span><span class="v" id="scoreTxt">0</span></div>
+    <div class="hud-spacer"></div>
+    <button class="icon-btn" id="pauseBtn" type="button" title="暂停 (P)">⏸</button>
+    <button class="icon-btn" id="quitBtn" type="button" title="退出">✕</button>
+  </div>
+  <div class="word-input" id="wordBox">
+    <span class="cn" id="wbCn"></span>
+    <span class="typed" id="wbTyped"></span><span class="cursor"></span>
+  </div>
+  <div class="combo-tag" id="comboTag">0<small>COMBO</small></div>
+  <div class="skill-bar" id="skillBar"></div>
+
+  <!-- 商店 -->
+  <div class="gm" id="shopMask">
+    <div class="gm-card">
+      <h2>🛒 装备商店</h2>
+      <div class="gd">第 <span id="clearWave">1</span> 波已清空 · 金币 <b style="color:var(--warn)" id="shopGold">0</b> · 下一波更猛，抓紧出装</div>
+      <div class="item-grid" id="itemGrid"></div>
+      <div class="fx-toolbar" style="justify-content:center;margin-top:22px">
+        <button class="btn primary big" id="nextWave" type="button">迎接下一波 →</button>
+      </div>
+    </div>
+  </div>
+  <!-- 暂停 -->
+  <div class="gm" id="pauseMask">
+    <div class="gm-card">
+      <h2>⏸ 暂停</h2>
+      <div class="gd">战斗已挂起</div>
+      <div class="fx-toolbar" style="justify-content:center">
+        <button class="btn primary" id="resumeBtn" type="button">继续 (P)</button>
+        <button class="btn ghost" id="quitBtn2" type="button">退出本局</button>
+      </div>
+    </div>
+  </div>
+  <!-- 结算 -->
+  <div class="gm" id="overMask">
+    <div class="gm-card">
+      <div class="gd" id="overKick">战斗结束</div>
+      <div class="grade" id="overGrade">S</div>
+      <h2 id="overTitle">胜利</h2>
+      <div class="stat-row">
+        <div class="stat"><div class="n" id="stWave">1</div><div class="t">坚守波次</div></div>
+        <div class="stat"><div class="n" id="stKill">0</div><div class="t">击杀</div></div>
+        <div class="stat"><div class="n" id="stAcc">0%</div><div class="t">拼写正确率</div></div>
+        <div class="stat"><div class="n" id="stCombo">0</div><div class="t">最高连击</div></div>
+        <div class="stat"><div class="n" id="stScore">0</div><div class="t">总分</div></div>
+      </div>
+      <div class="fx-toolbar" style="justify-content:center">
+        <button class="btn primary" id="againBtn" type="button">🔁 再来一局</button>
+        <button class="btn" id="changeBtn" type="button">换英雄 / 分路</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================= 词库（en, cn） ================= */
+var BANK_PRIMARY = [
+ ['apple','苹果'],['banana','香蕉'],['orange','橙子'],['grape','葡萄'],['water','水'],['milk','牛奶'],
+ ['bread','面包'],['rice','米饭'],['noodle','面条'],['egg','鸡蛋'],['fish','鱼'],['meat','肉'],
+ ['school','学校'],['teacher','老师'],['student','学生'],['class','班级'],['book','书'],['pen','钢笔'],
+ ['pencil','铅笔'],['ruler','尺子'],['bag','书包'],['desk','课桌'],['chair','椅子'],['door','门'],
+ ['red','红色'],['blue','蓝色'],['green','绿色'],['yellow','黄色'],['black','黑色'],['white','白色'],
+ ['dog','狗'],['cat','猫'],['bird','鸟'],['rabbit','兔子'],['tiger','老虎'],['panda','熊猫'],
+ ['run','跑'],['jump','跳'],['swim','游泳'],['sing','唱歌'],['dance','跳舞'],['read','阅读'],
+ ['write','写字'],['listen','听'],['speak','说'],['play','玩'],['happy','开心'],['sad','难过'],
+ ['big','大的'],['small','小的'],['tall','高的'],['short','矮的'],['fast','快的'],['slow','慢的'],
+ ['father','父亲'],['mother','母亲'],['brother','兄弟'],['sister','姐妹'],['friend','朋友'],['family','家庭'],
+ ['sun','太阳'],['moon','月亮'],['star','星星'],['rain','雨'],['snow','雪'],['wind','风'],
+ ['spring','春天'],['summer','夏天'],['autumn','秋天'],['winter','冬天'],['morning','早晨'],['night','夜晚']
+];
+var BANK_MID = [
+ ['ancient','古代的'],['balance','平衡'],['benefit','利益'],['challenge','挑战'],['communicate','交流'],
+ ['community','社区'],['consider','考虑'],['continue','继续'],['culture','文化'],['decision','决定'],
+ ['develop','发展'],['discover','发现'],['education','教育'],['energy','能量'],['environment','环境'],
+ ['especially','尤其'],['experience','经验'],['explain','解释'],['expression','表达'],['familiar','熟悉的'],
+ ['generation','一代人'],['government','政府'],['grammar','语法'],['however','然而'],['imagine','想象'],
+ ['important','重要的'],['improve','改善'],['include','包括'],['increase','增加'],['independent','独立的'],
+ ['industry','工业'],['information','信息'],['interest','兴趣'],['introduce','介绍'],['knowledge','知识'],
+ ['language','语言'],['medicine','医学'],['necessary','必要的'],['opinion','观点'],['opportunity','机会'],
+ ['organize','组织'],['popular','流行的'],['practice','练习'],['prepare','准备'],['present','礼物'],
+ ['problem','问题'],['produce','生产'],['protect','保护'],['realize','意识到'],['receive','收到'],
+ ['remember','记得'],['science','科学'],['sentence','句子'],['situation','情况'],['society','社会'],
+ ['success','成功'],['suggest','建议'],['surprise','惊喜'],['technology','技术'],['together','一起'],
+ ['tomorrow','明天'],['traditional','传统的'],['travel','旅行'],['trouble','麻烦'],['understand','理解'],
+ ['vocabulary','词汇'],['volunteer','志愿者'],['wonderful','精彩的'],['yesterday','昨天'],['habit','习惯'],
+ ['achieve','实现'],['courage','勇气'],['effort','努力'],['excellent','优秀的'],['festival','节日'],
+ ['healthy','健康的'],['polite','有礼貌的'],['progress','进步'],['punish','惩罚'],['repair','修理']
+];
+var BANK_HIGH = [
+ ['abandon','放弃'],['abstract','抽象的'],['acknowledge','承认'],['adequate','充足的'],['ambiguous','模糊的'],
+ ['analyze','分析'],['anticipate','预期'],['apparent','明显的'],['appropriate','恰当的'],['assess','评估'],
+ ['assumption','假设'],['authority','权威'],['available','可获得的'],['awareness','意识'],['beneficial','有益的'],
+ ['capacity','能力'],['category','类别'],['circumstance','情况'],['commitment','承诺'],['comprehensive','全面的'],
+ ['consequence','后果'],['considerable','相当大的'],['consistent','一致的'],['constitute','构成'],['contemporary','当代的'],
+ ['controversy','争议'],['conventional','传统的'],['coordinate','协调'],['crucial','至关重要的'],['demonstrate','证明'],
+ ['diminish','减少'],['distinction','区别'],['distribute','分配'],['diverse','多样的'],['efficient','高效的'],
+ ['eliminate','消除'],['emphasize','强调'],['establish','建立'],['evaluate','评估'],['eventually','最终'],
+ ['exaggerate','夸大'],['exclusive','独有的'],['expand','扩大'],['expose','暴露'],['fundamental','根本的'],
+ ['guarantee','保证'],['hypothesis','假设'],['identify','识别'],['illustrate','说明'],['immense','巨大的'],
+ ['inevitable','不可避免的'],['infrastructure','基础设施'],['innovation','创新'],['integrate','整合'],['investigate','调查'],
+ ['maintain','维持'],['negotiate','谈判'],['nevertheless','然而'],['objective','客观的'],['obstacle','障碍'],
+ ['perspective','视角'],['phenomenon','现象'],['potential','潜在的'],['preliminary','初步的'],['priority','优先事项'],
+ ['profound','深刻的'],['promote','促进'],['prosperity','繁荣'],['pursue','追求'],['reflect','反映'],
+ ['relevant','相关的'],['reluctant','不情愿的'],['resolve','解决'],['restrict','限制'],['simultaneous','同时的'],
+ ['sophisticated','复杂的'],['subsequent','随后的'],['substantial','大量的'],['sufficient','充足的'],['sustain','维持'],
+ ['temporary','暂时的'],['tendency','趋势'],['transform','转变'],['ultimate','最终的'],['vital','极其重要的']
+];
+
+/* ================= 英雄配置 =================
+   技能效果类型引擎统一实现；数字在英雄技能函数里 */
+var HEROES = [
+ // ---------------- 发育路 ----------------
+ {lane:'farm', name:'后羿', title:'精灵王', emoji:'🏹', color:'#ffb347',
+  passive:{n:'惩戒射击', d:'连续答对每层 +1.5% 伤害，最高 +30%（连击越高射得越快越狠）'},
+  skins:[{n:'原皮',c:'#ffb347',s:'#ffe08a'},{n:'黄金射手座',c:'#ffd700',s:'#fff2a8'},{n:'如梦令',c:'#7ae0ff',s:'#c9f2ff'}],
+  skills:[
+   {key:'1',name:'多重箭矢',icon:'🏹',cd:12,d:'5 秒内普攻同时射最近 3 个敌人'},
+   {key:'2',name:'落日之晖',icon:'🌅',cd:10,d:'全体伤害并减速 40%，持续 2 秒'},
+   {key:'3',name:'灼阳之焰',icon:'🔥',cd:24,d:'神鸟全图命中最前敌人，巨额伤害并眩晕 3 秒'}]},
+ {lane:'farm', name:'鲁班七号', title:'电玩小子', emoji:'🤖', color:'#5ec8ff',
+  passive:{n:'火力压制', d:'每完整打出 5 个单词，自动扫射全场造成伤害'},
+  skins:[{n:'原皮',c:'#5ec8ff',s:'#aee6ff'},{n:'电玩小子',c:'#ff5ad7',s:'#ffb0ec'},{n:'寅虎·瑞焰',c:'#ff8a3c',s:'#ffd0a8'}],
+  skills:[
+   {key:'1',name:'河豚手雷',icon:'💣',cd:9,d:'最前 3 名敌人受伤并减速 50%'},
+   {key:'2',name:'空中支援',icon:'✈️',cd:14,d:'2 秒内三轮轰炸，全体持续受伤'},
+   {key:'3',name:'无敌鲨嘴炮',icon:'🦈',cd:22,d:'全图炮击最前敌人，并追加其已损生命 30%'}]},
+ // ---------------- 中路 ----------------
+ {lane:'mid', name:'安琪拉', title:'暗夜萝莉', emoji:'🧙‍♀️', color:'#ff6a8a',
+  passive:{n:'咒术印记', d:'普攻给敌人叠印记，3 层引爆造成额外法术伤害'},
+  skins:[{n:'原皮',c:'#ff6a8a',s:'#ffc2d2'},{n:'魔法小厨娘',c:'#ffb347',s:'#ffe0b0'},{n:'时之奇旅',c:'#c984ff',s:'#e6c6ff'}],
+  skills:[
+   {key:'1',name:'火球术',icon:'🔮',cd:7,d:'对最前敌人连发 3 颗火球'},
+   {key:'2',name:'混沌火种',icon:'🌋',cd:12,d:'全体伤害并眩晕 1.8 秒'},
+   {key:'3',name:'炽热光辉',icon:'🌈',cd:20,d:'3 秒激光持续灼烧全体敌人'}]},
+ {lane:'mid', name:'妲己', title:'魅力之狐', emoji:'🦊', color:'#d96aff',
+  passive:{n:'失心', d:'攻击同一敌人时法穿叠加，每层 +6% 伤害（最高 5 层）'},
+  skins:[{n:'原皮',c:'#d96aff',s:'#f0c2ff'},{n:'魅力维加斯',c:'#ff5a9a',s:'#ffc0da'},{n:'时之彼端',c:'#6ad7ff',s:'#c2f0ff'}],
+  skills:[
+   {key:'1',name:'灵魂冲击',icon:'💫',cd:8,d:'灵魂冲击波扫荡全体敌人'},
+   {key:'2',name:'偶像魅力',icon:'💝',cd:11,d:'最前敌人受伤并被眩晕 2.5 秒'},
+   {key:'3',name:'女王崇拜',icon:'👑',cd:22,d:'5 团狐火随机打击 5 名敌人'}]},
+ // ---------------- 对抗路 ----------------
+ {lane:'clash', name:'亚瑟', title:'圣骑之力', emoji:'🛡️', color:'#ffd27a',
+  passive:{n:'圣光守护', d:'每 10 秒自动恢复水晶 3% 生命'},
+  skins:[{n:'原皮',c:'#ffd27a',s:'#fff0c0'},{n:'死亡骑士',c:'#8aa0ff',s:'#c8d4ff'},{n:'狮心王',c:'#ffb347',s:'#ffe0a0'}],
+  skills:[
+   {key:'1',name:'誓约之盾',icon:'⚔️',cd:10,d:'6 秒内普攻伤害 +50%'},
+   {key:'2',name:'回旋打击',icon:'🌀',cd:9,d:'圣盾旋转，对全体敌人造成伤害'},
+   {key:'3',name:'圣剑裁决',icon:'🗡️',cd:22,d:'圣剑劈砍血量最低敌人，巨额伤害并眩晕'}]},
+ {lane:'clash', name:'铠', title:'不灭魔躯', emoji:'🗡️', color:'#7ad0ff',
+  passive:{n:'修罗之魂', d:'连击 ≥10 后，普攻有 30% 概率暴击（双倍）'},
+  skins:[{n:'原皮',c:'#7ad0ff',s:'#c8eeff'},{n:'曙光守护者',c:'#5ef2c6',s:'#c0f7e8'},{n:'绛天战甲',c:'#ff6a4a',s:'#ffc4b4'}],
+  skills:[
+   {key:'1',name:'回旋之刃',icon:'🔪',cd:8,d:'刀刃弹射最前 3 名敌人'},
+   {key:'2',name:'极刃风暴',icon:'🌪️',cd:11,d:'全体伤害并减速 50%，持续 2.5 秒'},
+   {key:'3',name:'不灭魔躯',icon:'😤',cd:24,d:'6 秒攻击 +60%，水晶受伤 -50%'}]},
+ // ---------------- 打野 ----------------
+ {lane:'jungle', name:'赵云', title:'苍天翔龙', emoji:'🐉', color:'#6aa8ff',
+  passive:{n:'龙鸣', d:'水晶每损失 10% 生命，造成伤害 +6%（绝境反杀）'},
+  skins:[{n:'原皮',c:'#6aa8ff',s:'#c4dcff'},{n:'引擎之心',c:'#5ef2c6',s:'#c0f7e8'},{n:'白执事',c:'#e8ecff',s:'#ffffff'}],
+  skills:[
+   {key:'1',name:'惊雷之龙',icon:'⚡',cd:8,d:'突刺最前敌人并减速 50%'},
+   {key:'2',name:'破云之龙',icon:'🔱',cd:11,d:'连刺最前 3 名敌人，造成三段伤害'},
+   {key:'3',name:'天翔之龙',icon:'🌩️',cd:22,d:'天降龙击全体受伤并眩晕 1.5 秒'}]},
+ {lane:'jungle', name:'澜', title:'鲨之猎刃', emoji:'🦈', color:'#4fd0e0',
+  passive:{n:'猎杀', d:'对生命低于 30% 的敌人伤害 +50%（残血收割机）'},
+  skins:[{n:'原皮',c:'#4fd0e0',s:'#baf0f6'},{n:'赏金猎手',c:'#ffb347',s:'#ffe0a8'},{n:'逐花归海',c:'#c984ff',s:'#e6c6ff'}],
+  skills:[
+   {key:'1',name:'破浪一刃',icon:'🌊',cd:8,d:'破浪冲撞最前敌人并眩晕 1.2 秒'},
+   {key:'2',name:'断空斩',icon:'🩸',cd:10,d:'斩击最前 3 名敌人'},
+   {key:'3',name:'猎杀突袭',icon:'🦷',cd:22,d:'扑杀血量最低敌人，追加已损生命 20%'}]},
+ // ---------------- 游走 ----------------
+ {lane:'roam', name:'蔡文姬', title:'天籁弦音', emoji:'🎵', color:'#8affd2',
+  passive:{n:'长歌行', d:'水晶受击后 3 秒内受伤 -30%'},
+  skins:[{n:'原皮',c:'#8affd2',s:'#d8fff0'},{n:'繁星吟游',c:'#9db8ff',s:'#d8e2ff'},{n:'奇迹圣诞',c:'#ff8ab0',s:'#ffd8e4'}],
+  skills:[
+   {key:'1',name:'思无邪',icon:'💚',cd:12,d:'立即为水晶回复 25% 生命'},
+   {key:'2',name:'胡笳乐',icon:'🎶',cd:11,d:'音波弹射最前 4 名敌人并眩晕 1.2 秒'},
+   {key:'3',name:'忘忧曲',icon:'🔔',cd:24,d:'4 秒内持续回血，期间水晶受伤 -40%'}]},
+ {lane:'roam', name:'瑶', title:'鹿灵守心', emoji:'🦌', color:'#b5f09a',
+  passive:{n:'山鬼·白鹿', d:'每 25 秒自动生成可抵挡一次致命伤害的护盾'},
+  skins:[{n:'原皮',c:'#b5f09a',s:'#e6ffd8'},{n:'遇见神鹿',c:'#ffd27a',s:'#fff0c0'},{n:'山海·碧波行',c:'#7ad0ff',s:'#c8eeff'}],
+  skills:[
+   {key:'1',name:'若有人兮',icon:'✨',cd:9,d:'追踪灵击最前敌人并眩晕 1.5 秒'},
+   {key:'2',name:'风飒木萧',icon:'🍃',cd:11,d:'5 秒内清风每秒随机打击 2 名敌人'},
+   {key:'3',name:'独立兮山之上',icon:'🛡️',cd:22,d:'获得 40 点护盾，5 秒内受伤 -40%'}]}
+];
+var LANES = [
+ {id:'farm', ico:'🏹', name:'发育路', role:'MARKSMAN 射手', d:'小学词库 · 敌人稍慢，适合热身找手感', bank:'p', mul:.9},
+ {id:'roam', ico:'🦌', name:'游走位', role:'SUPPORT 辅助', d:'小学词库 · 水晶承伤 -25%，最轻松的复习局', bank:'p', mul:.85, guard:.75},
+ {id:'mid',  ico:'🔮', name:'中路', role:'MAGE 法师', d:'中考词库 · 标准节奏，法伤清场', bank:'m', mul:1},
+ {id:'jungle',ico:'⚡', name:'打野位', role:'ASSASSIN 刺客', d:'中考词库 · 出兵更快、金币 +20%，高风险高回报', bank:'m', mul:1.05, fast:.78, gold:1.2},
+ {id:'clash',ico:'⚔️', name:'对抗路', role:'FIGHTER 战士', d:'高考词库 · 敌人又肉又快，单词大佬抗压路', bank:'h', mul:1.18}
+];
+
+/* ================= 装备 ================= */
+var ITEMS = [
+ {id:'boots', n:'急速战靴', icon:'👟', price:500, d:'所有伤害 +10%'},
+ {id:'crit',  n:'无尽战刃', icon:'🗡️', price:1000, d:'普攻 20% 概率暴击，造成双倍伤害'},
+ {id:'hat',   n:'博学者之怒', icon:'🎓', price:1300, d:'技能伤害 +25%'},
+ {id:'book',  n:'噬神之书', icon:'📕', price:900, d:'每次击杀回复水晶 3 点生命'},
+ {id:'frost', n:'极寒风暴', icon:'❄️', price:800, d:'技能冷却 -20%'},
+ {id:'blade', n:'名刀·司命', icon:'🔔', price:700, d:'受到致命伤时免死一次，回复 15 点'}
+];
+
+/* ================= 选择流程状态 ================= */
+var sel = {lane:null, hero:null, skin:0};
+
+/* ================= 渲染：分路 ================= */
+var laneGrid = document.getElementById('laneGrid');
+LANES.forEach(function(L){
+  var el = document.createElement('div');
+  el.className = 'lane';
+  el.innerHTML = '<div class="lico">'+L.ico+'</div><h3>'+L.name+'</h3><div class="role">'+L.role+'</div>'+
+    '<p>'+L.d+'</p><div class="pick">点击进入 →</div>';
+  el.addEventListener('click', function(){
+    sel.lane = L;
+    document.getElementById('laneName').textContent = L.name+' · '+L.role;
+    renderHeroes();
+    show('scrHero');
+  });
+  laneGrid.appendChild(el);
+});
+
+/* ================= 渲染：英雄 ================= */
+function renderHeroes(){
+  var grid = document.getElementById('heroGrid'); grid.innerHTML='';
+  HEROES.filter(function(h){return h.lane===sel.lane.id;}).forEach(function(h, hi){
+    var card = document.createElement('div');
+    card.className = 'hero-card'; card.style.setProperty('--hc', h.color);
+    card.innerHTML =
+      '<div class="hero-head"><div class="hero-ava">'+h.emoji+'</div>'+
+      '<div><div class="hn">'+h.name+'</div><div class="ht">'+h.title+'</div></div></div>'+
+      '<div class="passive"><b>被动 · '+h.passive.n+'</b>：'+h.passive.d+'</div>'+
+      '<div class="skill-row">'+h.skills.map(function(s){
+        return '<div class="sk"><b>'+s.key+'</b>'+s.name+'</div>';
+      }).join('')+'</div>'+
+      '<div class="skin-row">'+h.skins.map(function(s, si){
+        return '<div class="skin-dot" data-i="'+si+'"><span class="ball" style="color:'+s.c+';background:'+s.c+'"></span>'+s.n+'</div>';
+      }).join('')+'</div>';
+    var dots = card.querySelectorAll('.skin-dot');
+    dots[0].classList.add('sel');
+    dots.forEach(function(d){
+      d.addEventListener('click', function(e){
+        e.stopPropagation();
+        dots.forEach(function(x){x.classList.remove('sel');});
+        d.classList.add('sel');
+        sel.hero = h; sel.skin = +d.dataset.i;
+        grid.querySelectorAll('.hero-card').forEach(function(c){c.classList.remove('sel');});
+        card.classList.add('sel');
+        var btn = document.getElementById('toGame');
+        btn.disabled = false; btn.textContent = h.name+' · '+h.skins[sel.skin].n+' 出战 →';
+      });
+    });
+    card.addEventListener('click', function(){
+      sel.hero = h; sel.skin = 0;
+      dots.forEach(function(x,i){x.classList.toggle('sel', i===0);});
+      grid.querySelectorAll('.hero-card').forEach(function(c){c.classList.remove('sel');});
+      card.classList.add('sel');
+      var btn = document.getElementById('toGame');
+      btn.disabled = false; btn.textContent = h.name+' · '+h.skins[0].n+' 出战 →';
+    });
+    grid.appendChild(card);
+  });
+}
+document.getElementById('backLane').addEventListener('click', function(){ show('scrLane'); });
+document.getElementById('toGame').addEventListener('click', function(){
+  if(!sel.hero) return;
+  startGame();
+});
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('show', s.id===id);});
+}
+
+/* ================= 游戏引擎 ================= */
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var W=0,H=0,DPR=Math.min(devicePixelRatio||1,2);
+var BANK = {p:BANK_PRIMARY, m:BANK_MID, h:BANK_HIGH};
+
+var G = null;   // 当前战局
+function newState(){
+  return {
+    t:0, playing:false, over:false,
+    hp:100, maxHp:100, shield:0,
+    wave:0, gold:0, score:0, kills:0, typed:0, wrong:0,
+    combo:0, maxCombo:0,
+    enemies:[], shots:[], fx:[], floats:[],
+    locked:null, buf:'',
+    cd:[0,0,0],
+    buffs:{multi:0, atk:1, reduce:0, channel:0, channelKind:null},
+    marks:{},        // 妲己/安琪拉 印记：enemyId -> {hit:n, daji:n}
+    spawn:{left:0, t:0},
+    between:false,
+    items:{},
+    healTick:0, yaoShield:0, yaoCd:0, caiLastHit:-9, _luBan:0,
+    boss:false,
+    shake:0
+  };
+}
+
+/* ---------- 画布 ---------- */
+function resize(){
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+
+/* ---------- 工具 ---------- */
+function laneCfg(){ return sel.lane; }
+function skin(){ return sel.hero.skins[sel.skin]; }
+function rand(a,b){ return a+Math.random()*(b-a); }
+function frontEnemies(n){
+  return G.enemies.slice().sort(function(a,b){return a.x-b.x;}).slice(0,n);
+}
+function floatTxt(x,y,text,color,size){
+  G.floats.push({x:x,y:y,text:String(text),color:color||'#fff',life:0,size:size||18});
+}
+function ring(x,y,color,maxR){
+  G.fx.push({k:'ring',x:x,y:y,r:6,maxR:maxR||70,life:0,ttl:.45,color:color||'#ffd27a'});
+}
+function particles(x,y,n,color,spd){
+  for(var i=0;i<n;i++){
+    var a=rand(0,Math.PI*2), v=rand(1,spd||6);
+    G.fx.push({k:'p',x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,ttl:rand(.4,.9),
+      s:rand(3,8),color:color});
+  }
+}
+function dmgAll(v, color, stun, slow){
+  var ap = G.items.hat ? 1.25 : 1;
+  G.enemies.forEach(function(e){ damageEnemy(e, v*ap, color, stun); });
+  if(slow) G.enemies.forEach(function(e){ e.slowT = Math.max(e.slowT, slow); });
+}
+function dmgFront(n, v, color, stun, slow){
+  frontEnemies(n).forEach(function(e){ damageEnemy(e, v*(G.items.hat?1.25:1), color, stun); });
+  if(slow) frontEnemies(n).forEach(function(e){ e.slowT = Math.max(e.slowT, slow); });
+}
+function damageEnemy(e, v, color, stun){
+  if(e.dead) return;
+  // 妲己被动：同一敌人每层 +6%
+  if(sel.hero.name==='妲己'){
+    var m = (G.marks[e.id]||{}).daji||0;
+    v *= 1 + Math.min(m,5)*.06;
+  }
+  // 澜被动
+  if(sel.hero.name==='澜' && e.hp/e.maxHp < .3) v *= 1.5;
+  // 赵云被动
+  if(sel.hero.name==='赵云') v *= 1 + Math.floor((1-G.hp/G.maxHp)*10)*.06;
+  e.hp -= v;
+  floatTxt(e.x, e.y-46, Math.round(v), color||'#fff', 15);
+  if(stun){ e.stunT = Math.max(e.stunT, typeof stun==='number'?stun:1); }
+  if(e.hp<=0) killEnemy(e, true);
+}
+
+/* ---------- 音效（WebAudio 合成） ---------- */
+var AC=null;
+function audio(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+  if(AC.state==='suspended')AC.resume(); return AC; }
+window.addEventListener('pointerdown', function once(){ audio(); window.removeEventListener('pointerdown', once); });
+function beep(freq, dur, type, vol, slide){
+  var ac=audio(); if(!ac)return;
+  var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+  o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.07,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+}
+var sfx = {
+  hit:function(){ beep(660+G.combo*12, .06, 'square', .04); },
+  kill:function(){ beep(523,.08,'triangle',.08); setTimeout(function(){beep(784,.12,'triangle',.08);},60); },
+  wrong:function(){ beep(160,.12,'sawtooth',.05,110); },
+  skill:function(){ beep(300,.18,'sawtooth',.07,720); },
+  hurt:function(){ beep(200,.25,'sawtooth',.09,90); },
+  buy:function(){ beep(880,.08,'triangle',.08); setTimeout(function(){beep(1175,.12,'triangle',.08);},70); },
+  level:function(){ [523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.18,'triangle',.08);},i*80);}); },
+  boss:function(){ beep(120,.6,'sawtooth',.12,80); }
+};
+FX.onPause(function(){ if(AC&&AC.state==='running')AC.suspend(); });
+FX.onResume(function(){ if(AC&&AC.state==='suspended')AC.resume(); });
+
+/* ================= 出兵 ================= */
+var EID = 1;
+function pickWord(){
+  var bank = BANK[laneCfg().bank];
+  var w = bank[Math.floor(Math.random()*bank.length)];
+  return {w:w[0], cn:w[1]};
+}
+function spawnEnemy(isBoss){
+  var wp = pickWord(), L = laneCfg(), wave = G.wave;
+  if(isBoss){
+    // Boss：暗影主宰，需要连续打出 3 个单词
+    var words = [];
+    for(var i=0;i<3;i++){ var b=pickWord(); words.push(b); }
+    G.enemies.push({
+      id:EID++, boss:true, words:words, wi:0,
+      word:words[0].w, cn:'暗影主宰 · 第 1 词',
+      x:W+120, y:H*.62+rand(-26,26),
+      maxHp:260+wave*26, hp:260+wave*26, speed:22*L.mul,
+      atk:14+wave*1.2, atkT:0, stunT:0, slowT:0, r:52
+    });
+  }else{
+    var lenFactor = 1 + wp.w.length*.045;
+    var hp = (26 + wave*7) * lenFactor * L.mul;
+    var typeRoll = Math.random();
+    var kind = typeRoll<.62?'melee':(typeRoll<.9?'range':'brute');
+    G.enemies.push({
+      id:EID++, boss:false, kind:kind, words:null,
+      word:wp.w, cn:wp.cn,
+      x:W+80, y:H*(kind==='melee'?.72:kind==='range'?.5:.86)+rand(-16,16),
+      maxHp:hp, hp:hp,
+      speed:(kind==='melee'?30:kind==='range'?38:22)*L.mul*(.92+wave*.012),
+      atk: kind==='brute'?12+wave: 7+wave*.7,
+      atkT:0, stunT:0, slowT:0, r: kind==='brute'?34:27
+    });
+  }
+  if(!G.locked) retarget();
+}
+function startWave(n){
+  G.wave = n; G.between = false;
+  G.boss = (n%5===0);
+  var count = 5 + Math.round(n*1.6);
+  if(G.boss){ count = Math.round(count*.55); sfx.boss(); floatTxt(W/2,H*.3,'⚔️ 暗影主宰降临','#ff6a6a',40); }
+  G.spawn = {left:count, t:.6, bossSpawned:false};
+  document.getElementById('waveTxt').textContent = n;
+}
+function updateSpawn(dt){
+  if(G.spawn.left>0){
+    G.spawn.t -= dt;
+    if(G.spawn.t<=0){
+      spawnEnemy(false); G.spawn.left--;
+      var L = laneCfg();
+      G.spawn.t = (G.boss?1.5:rand(.85,1.5)) * (L.fast||1);
+    }
+  }else if(G.boss && !G.spawn.bossSpawned && G.enemies.length<3){
+    G.spawn.bossSpawned = true;
+    spawnEnemy(true);
+  }else if(!G.enemies.length && !G.between){
+    waveClear();
+  }
+}
+function waveClear(){
+  G.between = true;
+  var bonus = 30 + G.wave*10;
+  G.gold += bonus; G.score += 100 + G.wave*20;
+  sfx.level();
+  document.getElementById('clearWave').textContent = G.wave;
+  document.getElementById('shopGold').textContent = G.gold;
+  renderShop();
+  document.getElementById('shopMask').classList.add('show');
+  G.playing = false;
+}
+
+/* ================= 击杀 / 攻击水晶 ================= */
+function killEnemy(e, byWord){
+  if(e.dead) return;
+  // Boss：击破一个词进入下一词，最后一个词才真正击杀
+  if(e.boss && e.wi+1 < e.words.length){
+    var pg = 15;
+    G.gold += pg; G.score += 80 + e.word.length*4 + G.combo*2;
+    floatTxt(e.x,e.y-20,'击破！+'+pg+' 金','#ffd0a0',18);
+    particles(e.x,e.y,16,'#ff8a5c',6);
+    ring(e.x,e.y,'#ff8a5c',70);
+    sfx.kill();
+    e.wi++;
+    e.word = e.words[e.wi].w;
+    e.cn = '暗影主宰 · 第'+(e.wi+1)+'词';
+    e.hp = e.maxHp;
+    if(G.locked===e) G.buf='';
+    updateWordBox();
+    return;
+  }
+  e.dead = true;
+  G.kills++;
+  var gold = (e.boss?80:5+Math.round(e.word.length*.8)) * (laneCfg().gold||1);
+  G.gold += gold; G.score += (e.boss?500:20) + e.word.length*4 + G.combo*2;
+  floatTxt(e.x,e.y-20,'+'+gold+' 金','#ffd27a',17);
+  particles(e.x,e.y, e.boss?40:14, e.boss?'#ff6a6a':skin().c, e.boss?9:6);
+  ring(e.x,e.y, e.boss?'#ff6a6a':skin().s, e.boss?150:60);
+  if(G.items.book) healCrystal(3, '#8affd2');
+  sfx.kill();
+  if(navigator.vibrate) navigator.vibrate(e.boss?40:12);
+  if(e.boss){ G.shake = .5; floatTxt(W/2,H*.3,'🏆 主宰已被击杀！+500','#ffd27a',30); }
+  if(G.locked===e){ G.locked=null; G.buf=''; updateWordBox(); retarget(); }
+}
+function damageCrystal(v){
+  // 蔡文姬被动
+  if(sel.hero.name==='蔡文姬' && G.t-G.caiLastHit<3) v *= .7;
+  if(G.buffs.reduce>0) v *= (1-G.buffs.reduce);
+  if(G.shield>0){
+    var absorbed = Math.min(G.shield, v); G.shield -= absorbed; v -= absorbed;
+  }
+  if(v>0){
+    // 瑶被动 + 名刀：致命伤兜底
+    if(G.hp-v<=0){
+      if(G.items.blade){ G.items.blade=false; G.hp=15; sfx.skill(); floatTxt(W*.1,H*.4,'🔔 名刀触发！','#ffd27a',26); v=0; }
+      else if(sel.hero.name==='瑶' && G.yaoShield>0){ G.yaoShield=0; G.hp=Math.max(G.hp,20); v=Math.min(v, G.hp-20); floatTxt(W*.1,H*.4,'🦌 白鹿庇护！','#b5f09a',26); }
+    }
+    G.hp -= v;
+  }
+  G.caiLastHit = G.t;
+  G.shake = .3; sfx.hurt();
+  ring(96, H*.66, '#ff6a6a', 90);
+  if(G.hp<=0){ G.hp=0; gameOver(false); }
+  updateHud();
+}
+function healCrystal(v, color){
+  G.hp = Math.min(G.maxHp, G.hp+v);
+  if(v>=6) floatTxt(96, H*.5, '+'+Math.round(v), color||'#8affd2', 18);
+  updateHud();
+}
+
+/* ================= 普攻（打字） ================= */
+function retarget(){
+  if(G.locked && !G.locked.dead) return;
+  var f = frontEnemies(1)[0];
+  G.locked = f||null;
+}
+function basicAttack(){
+  retarget();
+  var e = G.locked; if(!e) return;
+  var comboBonus = sel.hero.name==='后羿' ? Math.min(G.combo,20)*.015 : 0;
+  var v = 10 + G.wave*1.6;
+  v *= 1 + comboBonus;
+  v *= G.buffs.atk;
+  // 铠被动暴击
+  if(sel.hero.name==='铠' && G.combo>=10 && Math.random()<.3){ v*=2; floatTxt(e.x,e.y-60,'暴击!','#ffd27a',16); }
+  if(G.items.crit && Math.random()<.2){ v*=2; floatTxt(e.x,e.y-60,'暴击!','#ffd27a',16); }
+  v *= (G.items.boots?1.1:1);
+  // 安琪拉印记
+  if(sel.hero.name==='安琪拉'){
+    var mk = G.marks[e.id] = G.marks[e.id]||{hit:0,daji:0};
+    mk.hit++;
+    if(mk.hit>=3){ mk.hit=0; v += 14+G.wave*2.5; ring(e.x,e.y,'#ff6a8a',46); }
+  }
+  if(sel.hero.name==='妲己'){
+    var dm = G.marks[e.id] = G.marks[e.id]||{hit:0,daji:0};
+    dm.daji++;
+  }
+  fireShot(e, v, skin().c, skin().s);
+  sfx.hit();
+}
+function fireShot(target, v, color, glow){
+  var count = G.buffs.multi>0 ? 3 : 1;
+  var targets = [target];
+  if(count===3){
+    targets = frontEnemies(3);
+    if(targets.indexOf(target)<0) targets[0]=target;
+  }
+  targets.forEach(function(tg, i){
+    G.shots.push({
+      x:150+(i?rand(-14,14):0), y:H*.62+rand(-30,30),
+      tx:tg, v:v, speed:900, color:color, glow:glow, t:0
+    });
+  });
+}
+
+/* ================= 技能（每个英雄 3 个） ================= */
+function cast(i){
+  if(!G.playing || G.over) return;
+  if(G.cd[i]>0) return;
+  var h = sel.hero, sk = h.skills[i];
+  var cdr = G.items.frost ? .8 : 1;
+  G.cd[i] = sk.cd*cdr;
+  sfx.skill();
+  var ap = G.items.hat?1.25:1;
+  var W = G.wave;
+  // ---- 后羿 ----
+  if(h.name==='后羿' && i===0){ G.buffs.multi = 5; floatTxt(200,120,'多重箭矢！','#ffd27a',24); }
+  if(h.name==='后羿' && i===1){ dmgAll(22+W*4,'#ffb347',0,2); }
+  if(h.name==='后羿' && i===2){ var f=frontEnemies(1)[0]; if(f){ damageEnemy(f,(110+W*8)*ap,'#ffe08a',3); ring(f.x,f.y,'#ffd27a',120);} }
+  // ---- 鲁班 ----
+  if(h.name==='鲁班七号' && i===0){ dmgFront(3,36+W*4,'#5ec8ff',0,2); }
+  if(h.name==='鲁班七号' && i===1){
+    G.buffs.chan0 = 2; G.buffs.chanDmg = 16+W*2.5; G.buffs.chanColor='#5ec8ff'; G.buffs.chanTick=0;
+  }  if(h.name==='鲁班七号' && i===2){ var f2=frontEnemies(1)[0]; if(f2){ damageEnemy(f2,(70+W*6+(f2.maxHp-f2.hp)*.3)*ap,'#ff5ad7'); } }
+  // ---- 安琪拉 ----
+  if(h.name==='安琪拉' && i===0){ var f3=frontEnemies(1)[0]; if(f3){ for(var k=0;k<3;k++) setTimeout(function(){if(!G.over)damageEnemy(f3,(20+W*2.4)*ap,'#ff6a8a');},k*120);} }
+  if(h.name==='安琪拉' && i===1){ dmgAll((20+W*3)*ap,'#ff6a8a',1.8); }
+  if(h.name==='安琪拉' && i===2){ G.buffs.channel=3; G.buffs.channelKind='laser'; G.buffs._c=0; }
+  // ---- 妲己 ----
+  if(h.name==='妲己' && i===0){ dmgAll((28+W*3.4)*ap,'#d96aff'); }
+  if(h.name==='妲己' && i===1){ var f4=frontEnemies(1)[0]; if(f4) damageEnemy(f4,(32+W*4)*ap,'#ff5a9a',2.5); }
+  if(h.name==='妲己' && i===2){
+    var pool = G.enemies.slice();
+    for(var k2=0;k2<5 && pool.length;k2++){
+      var idx=Math.floor(Math.random()*pool.length), e=pool.splice(idx,1)[0];
+      setTimeout(function(en){if(!G.over)damageEnemy(en,(32+W*3.4)*ap,'#d96aff');},k2*90,e);
+    }
+  }
+  // ---- 亚瑟 ----
+  if(h.name==='亚瑟' && i===0){ G.buffs.atk = 1.5; G.buffs.atkT = 6; }
+  if(h.name==='亚瑟' && i===1){ dmgAll((32+W*4)*ap,'#ffd27a'); }
+  if(h.name==='亚瑟' && i===2){
+    var low = G.enemies.slice().sort(function(a,b){return a.hp-b.hp;})[0];
+    if(low){ damageEnemy(low,(90+W*8)*ap,'#ffe08a',1.5); ring(low.x,low.y,'#ffd27a',110); }
+  }
+  // ---- 铠 ----
+  if(h.name==='铠' && i===0){ dmgFront(3,(30+W*3.6)*ap,'#7ad0ff'); }
+  if(h.name==='铠' && i===1){ dmgAll((26+W*3.2)*ap,'#7ad0ff'); G.enemies.forEach(function(e){e.slowT=Math.max(e.slowT,2.5);}); }
+  if(h.name==='铠' && i===2){ G.buffs.atk=1.6; G.buffs.atkT=6; G.buffs.reduce=.5; G.buffs.reduceT=6; }
+  // ---- 赵云 ----
+  if(h.name==='赵云' && i===0){ dmgFront(1,(42+W*4.5)*ap,'#6aa8ff',0,2); }
+  if(h.name==='赵云' && i===1){ dmgFront(3,(34+W*3.6)*ap,'#6aa8ff'); }
+  if(h.name==='赵云' && i===2){ dmgAll((44+W*5)*ap,'#9db8ff',1.5); G.shake=.35; }
+  // ---- 澜 ----
+  if(h.name==='澜' && i===0){ dmgFront(1,(38+W*4)*ap,'#4fd0e0',1.2); }
+  if(h.name==='澜' && i===1){ dmgFront(3,(36+W*4)*ap,'#4fd0e0'); }
+  if(h.name==='澜' && i===2){
+    var low2 = G.enemies.slice().sort(function(a,b){return a.hp-b.hp;})[0];
+    if(low2) damageEnemy(low2,(80+W*7+(low2.maxHp-low2.hp)*.2)*ap,'#4fd0e0');
+  }
+  // ---- 蔡文姬 ----
+  if(h.name==='蔡文姬' && i===0){ healCrystal(G.maxHp*.25,'#8affd2'); ring(96,H*.66,'#8affd2',130); }
+  if(h.name==='蔡文姬' && i===1){ dmgFront(4,(16+W*2.4)*ap,'#8affd2',1.2); }
+  if(h.name==='蔡文姬' && i===2){ G.buffs.channel=4; G.buffs.channelKind='heal'; G.buffs._c=0; G.buffs.reduce=.4; G.buffs.reduceT=4; }
+  // ---- 瑶 ----
+  if(h.name==='瑶' && i===0){ dmgFront(1,(34+W*4)*ap,'#b5f09a',1.5); }
+  if(h.name==='瑶' && i===1){ G.buffs.channel=5; G.buffs.channelKind='wind'; G.buffs._c=0; }
+  if(h.name==='瑶' && i===2){ G.shield=Math.max(G.shield,40); G.buffs.reduce=.4; G.buffs.reduceT=5; ring(96,H*.66,'#b5f09a',120); }
+  updateSkillBar();
+}
+
+/* ================= 商店 ================= */
+function renderShop(){
+  var grid = document.getElementById('itemGrid'); grid.innerHTML='';
+  ITEMS.forEach(function(it){
+    var owned = !!G.items[it.id];
+    var el = document.createElement('div');
+    el.className = 'item'+(owned?' owned':'');
+    el.innerHTML = '<div class="in">'+it.icon+'</div><div class="it">'+it.n+'</div>'+
+      '<div class="id">'+it.d+'</div><div class="ip">'+(owned?'已拥有':it.price+' 金币')+'</div>';
+    if(!owned) el.addEventListener('click', function(){
+      if(G.gold<it.price){ floatTxt(W/2,H*.4,'金币不足','#ff8ab0',22); return; }
+      G.gold -= it.price; G.items[it.id]=true; sfx.buy();
+      document.getElementById('shopGold').textContent=G.gold;
+      renderShop(); updateHud();
+    });
+    grid.appendChild(el);
+  });
+}
+document.getElementById('nextWave').addEventListener('click', function(){
+  document.getElementById('shopMask').classList.remove('show');
+  G.playing = true;
+  startWave(G.wave+1);
+});
+
+/* ================= 主循环 ================= */
+var last=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  var dt = Math.min(.05, last?(now-last)/1000:.016); last=now;
+  if(G && G.playing && !G.over && !FX.paused) update(dt);
+  if(G) render();
+}
+function update(dt){
+  G.t += dt;
+  // 冷却
+  for(var i=0;i<3;i++) if(G.cd[i]>0){ G.cd[i]-=dt; if(G.cd[i]<0)G.cd[i]=0; }
+  updateSkillCdDom();
+  // buff 计时
+  if(G.buffs.multi>0){ G.buffs.multi-=dt; }
+  if(G.buffs.atkT!==undefined){ G.buffs.atkT-=dt; if(G.buffs.atkT<=0){G.buffs.atk=1;G.buffs.atkT=undefined;} }
+  if(G.buffs.reduceT!==undefined){ G.buffs.reduceT-=dt; if(G.buffs.reduceT<=0){G.buffs.reduce=0;G.buffs.reduceT=undefined;} }
+  if(G.buffs.channel>0){
+    G.buffs.channel-=dt;
+    var kd = sel.hero.name;
+    G.buffs._c = (G.buffs._c||0)+dt;
+    if(G.buffs._c>=1){
+      G.buffs._c=0;
+      if(G.buffs.channelKind==='laser') dmgAll(28+G.wave*3.2,'#ff6a8a');
+      if(G.buffs.channelKind==='heal') healCrystal(G.maxHp*.05,'#8affd2');
+      if(G.buffs.channelKind==='wind'){
+        var es = G.enemies.slice().sort(function(){return Math.random()-.5;}).slice(0,2);
+        es.forEach(function(e){ damageEnemy(e,(14+G.wave*2)*(G.items.hat?1.25:1),'#b5f09a'); });
+      }
+    }
+  }
+  if(G.buffs.chan0){
+    G.buffs.chan0-=dt; G.buffs.chanTick=(G.buffs.chanTick||0)+dt;
+    if(G.buffs.chanTick>=.66){ G.buffs.chanTick=0; dmgAll(G.buffs.chanDmg,G.buffs.chanColor); }
+    if(G.buffs.chan0<=0) G.buffs.chanTick=0;
+  }
+  // 被动：亚瑟回血
+  if(sel.hero.name==='亚瑟'){
+    G.healTick += dt;
+    if(G.healTick>=10){ G.healTick=0; healCrystal(G.maxHp*.03,'#ffd27a'); }
+  }
+  // 被动：瑶护盾
+  if(sel.hero.name==='瑶'){
+    G.yaoCd = (G.yaoCd||0)+dt;
+    if(G.yaoCd>=25 && G.yaoShield<=0){ G.yaoCd=0; G.yaoShield=1; floatTxt(W*.1,H*.46,'🦌 白鹿护盾已就绪','#b5f09a',18); }
+  }
+  updateSpawn(dt);
+
+  // 敌人
+  for(var i=G.enemies.length-1;i>=0;i--){
+    var e = G.enemies[i];
+    if(e.dead){ G.enemies.splice(i,1); continue; }
+    if(e.stunT>0){ e.stunT-=dt; continue; }
+    var sp = e.speed * (e.slowT>0?.55:1);
+    if(e.slowT>0) e.slowT-=dt;
+    var stopX = e.boss?150:118;
+    if(e.x > stopX){
+      e.x -= sp*dt;
+    }else{
+      e.atkT += dt;
+      var interval = e.boss?1:.85;
+      if(e.atkT>=interval){ e.atkT=0; damageCrystal(e.atk*(laneCfg().guard||1)); }
+    }
+  }
+  // 弹道
+  for(var j=G.shots.length-1;j>=0;j--){
+    var s = G.shots[j];
+    var tg = s.tx;
+    if(tg.dead){ G.shots.splice(j,1); continue; }
+    var dx=tg.x-s.x, dy=tg.y-s.y, d=Math.hypot(dx,dy);
+    var step=s.speed*dt;
+    if(d<=step+8){
+      damageEnemy(tg, s.v, s.color);
+      G.shots.splice(j,1);
+    }else{
+      s.x += dx/d*step; s.y += dy/d*step;
+    }
+  }
+  // 特效
+  for(var k=G.fx.length-1;k>=0;k--){
+    var f=G.fx[k]; f.life+=dt;
+    if(f.life>=f.ttl){ G.fx.splice(k,1); continue; }
+    if(f.k==='ring'){ f.r += (f.maxR-f.r)*dt*7; }
+    if(f.k==='p'){ f.x+=f.vx*60*dt; f.y+=f.vy*60*dt; f.vy+=.15; }
+  }
+  for(var m=G.floats.length-1;m>=0;m--){
+    var fl=G.floats[m]; fl.life+=dt; fl.y-=34*dt;
+    if(fl.life>=.9) G.floats.splice(m,1);
+  }
+  if(G.shake>0) G.shake=Math.max(0,G.shake-dt*1.6);
+  retarget();
+  updateHud();
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  if(!W) return;
+  ctx.clearRect(0,0,W,H);
+  drawField();
+  var sx=0,sy=0;
+  if(G && G.shake>0){ sx=(Math.random()-.5)*G.shake*22; sy=(Math.random()-.5)*G.shake*22; }
+  ctx.save(); ctx.translate(sx,sy);
+  if(G){
+    // 水晶/塔/英雄
+    drawBase();
+    drawHero();
+    // 敌人
+    G.enemies.forEach(drawEnemy);
+    // 弹道
+    ctx.globalCompositeOperation='lighter';
+    G.shots.forEach(function(s){
+      var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,12);
+      g.addColorStop(0,'#fff'); g.addColorStop(.4,s.glow); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(s.x,s.y,12,0,7); ctx.fill();
+      ctx.strokeStyle=s.glow; ctx.lineWidth=2;
+      var ang=Math.atan2((s.tx.y||0)-s.y,(s.tx.x||0)-s.x);
+      ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-Math.cos(ang)*18,s.y-Math.sin(ang)*18); ctx.stroke();
+    });
+    // 粒子/光环
+    G.fx.forEach(function(f){
+      var a=1-f.life/f.ttl;
+      if(f.k==='ring'){
+        ctx.globalAlpha=a*.8; ctx.strokeStyle=f.color; ctx.lineWidth=3*a+1;
+        ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.stroke();
+      }else{
+        ctx.globalAlpha=a; ctx.fillStyle=f.color;
+        ctx.beginPath(); ctx.arc(f.x,f.y,f.s*a+1,0,7); ctx.fill();
+      }
+    });
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+    // 飘字
+    G.floats.forEach(function(fl){
+      ctx.globalAlpha=1-fl.life/.9;
+      ctx.font='800 '+fl.size+'px "Noto Sans SC",sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle=fl.color; ctx.fillText(fl.text,fl.x,fl.y);
+    });
+    ctx.globalAlpha=1;
+    drawLaser();
+  }
+  ctx.restore();
+}
+function drawField(){
+  // 天空 → 战场
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a1238'); g.addColorStop(.55,'#101a44'); g.addColorStop(1,'#1a2350');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // 远山
+  ctx.fillStyle='rgba(90,120,220,.12)';
+  ctx.beginPath(); ctx.moveTo(0,H*.62);
+  for(var x=0;x<=W;x+=160){ ctx.lineTo(x+80,H*.62-70-Math.sin(x*.01)*30); ctx.lineTo(x+160,H*.62); }
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.fill();
+  // 兵线地面
+  var gg=ctx.createLinearGradient(0,H*.55,0,H);
+  gg.addColorStop(0,'rgba(40,60,120,0)'); gg.addColorStop(1,'rgba(20,30,70,.7)');
+  ctx.fillStyle=gg; ctx.fillRect(0,H*.55,W,H*.45);
+  // 路径虚线
+  ctx.strokeStyle='rgba(255,210,122,.25)'; ctx.setLineDash([14,18]); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(150,H*.66); ctx.lineTo(W-40,H*.66); ctx.stroke(); ctx.setLineDash([]);
+  // 起点光圈（敌方）
+  ctx.fillStyle='rgba(255,80,80,.12)';
+  ctx.beginPath(); ctx.ellipse(W-30,H*.66,60,150,0,0,7); ctx.fill();
+  // 敌方防御塔
+  ctx.save(); ctx.translate(W-64,H*.66);
+  ctx.fillStyle='#5a2f3a';
+  ctx.beginPath(); ctx.moveTo(-22,-64); ctx.lineTo(22,-64); ctx.lineTo(15,30); ctx.lineTo(-15,30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#7a3e4c'; ctx.fillRect(-29,-72,58,11);
+  ctx.fillStyle='#ff6a6a'; ctx.beginPath(); ctx.arc(0,-84,5,0,7); ctx.fill();
+  ctx.restore();
+  // 路边草丛（确定性散布）
+  ctx.fillStyle='rgba(40,90,70,.55)';
+  for(var b=0;b<10;b++){
+    var bx = ((b*217)%Math.max(400,W-200))+170;
+    var by = (b%2? H*.44:H*.84) + (b%3)*9;
+    ctx.beginPath(); ctx.ellipse(bx,by,54+(b%3)*14,13,0,0,7); ctx.fill();
+  }
+}
+function drawBase(){
+  // 防御塔
+  ctx.save(); ctx.translate(86,H*.66);
+  ctx.fillStyle='#3a4a86';
+  ctx.beginPath(); ctx.moveTo(-26,-70); ctx.lineTo(26,-70); ctx.lineTo(18,40); ctx.lineTo(-18,40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#5a70b8'; ctx.fillRect(-34,-78,68,12);
+  var hpk = G.hp/G.maxHp;
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.fillRect(-30,-98,60,7);
+  ctx.fillStyle=hpk>.4?'#5ef2c6':'#ff6a6a'; ctx.fillRect(-30,-98,60*hpk,7);
+  // 护盾
+  if(G.shield>0){
+    ctx.strokeStyle='rgba(181,240,154,.8)'; ctx.lineWidth=3;
+    ctx.globalAlpha=.6+.4*Math.sin(G.t*5);
+    ctx.beginPath(); ctx.arc(0,-20,74,0,7); ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // 英雄
+  ctx.restore();
+}
+function drawHero(){
+  var sk = skin();
+  var bob = Math.sin(G.t*2.4)*4;
+  var x=150, y=H*.66+bob;
+  // 光环
+  var rg=ctx.createRadialGradient(x,y,4,x,y,60);
+  rg.addColorStop(0,sk.c); rg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=.28; ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,60,0,7); ctx.fill(); ctx.globalAlpha=1;
+  ctx.font='52px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(sel.hero.emoji, x, y-30);
+  // 大招充能时脚下光
+  if(G.cd[2]<=0){
+    ctx.strokeStyle=sk.c; ctx.globalAlpha=.5; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(x,y+26,30,8,0,0,7); ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // 锁定瞄准线
+  if(G.locked && !G.locked.dead){
+    var tg=G.locked;
+    ctx.save(); ctx.setLineDash([6,10]); ctx.strokeStyle=sk.c; ctx.globalAlpha=.35; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x+20,y-20); ctx.lineTo(tg.x,tg.y); ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawEnemy(e){
+  var x=e.x,y=e.y, lock = G.locked===e;
+  // 影子
+  ctx.fillStyle='rgba(0,0,0,.3)';
+  ctx.beginPath(); ctx.ellipse(x,y+e.r*.7,e.r*.8,e.r*.22,0,0,7); ctx.fill();
+  // 眩晕星星 / 减速
+  ctx.save(); ctx.translate(x,y);
+  if(e.stunT>0){
+    ctx.font='18px serif'; ctx.textAlign='center';
+    ctx.fillText('💫',0,-e.r-14);
+  }
+  ctx.restore();
+  var emo = e.boss?'🐉':(e.kind==='melee'?'👺':e.kind==='range'?'👻':'👹');
+  ctx.font=(e.boss?92:e.r*2.3)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(e.slowT>0){ ctx.globalAlpha=.75; }
+  ctx.fillText(emo, x, y-8);
+  ctx.globalAlpha=1;
+  // HP 条
+  var bw = e.boss?110:58;
+  ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(x-bw/2,y-e.r-22,bw,7);
+  ctx.fillStyle=e.boss?'#ff6a6a':'#ffb05a';
+  ctx.fillRect(x-bw/2,y-e.r-22,bw*Math.max(0,e.hp/e.maxHp),7);
+  // 入场中的敌人先不画单词牌
+  if(x > W-20) return;
+  // 单词牌
+  var done = lock?G.buf.length:0;
+  var fs = e.boss?20:17;
+  ctx.font='800 '+fs+'px "JetBrains Mono",monospace';
+  var tw = ctx.measureText(e.word).width;
+  var pw = tw+26, ph=fs+13;
+  var px=Math.max(6,Math.min(W-pw-6,x-pw/2)), py=y-e.r-58-ph;
+  ctx.fillStyle = lock?'rgba(8,12,32,.94)':'rgba(8,12,32,.72)';
+  roundRectPath(px,py,pw,ph,9); ctx.fill();
+  ctx.lineWidth = lock?2:1; ctx.strokeStyle=lock?skin().c:'rgba(180,220,255,.25)'; ctx.stroke();
+  // 已打部分
+  if(done>0){
+    var dtw=ctx.measureText(e.word.slice(0,done)).width;
+    ctx.fillStyle='rgba(94,242,198,.18)';
+    roundRectPath(px,py,dtw+26,ph,9); ctx.fill();
+  }
+  if(lock){
+    ctx.fillStyle='#5ef2c6';
+    ctx.fillText(e.word.slice(0,done),x-tw/2,py+ph/2+1);
+    ctx.fillStyle='#e8f0ff';
+    ctx.fillText(e.word.slice(done),x-tw/2+dtw,py+ph/2+1);
+  }else{
+    ctx.fillStyle='rgba(232,240,255,.75)';
+    ctx.fillText(e.word,x,py+ph/2+1);
+  }
+  // 中文
+  ctx.font='600 11px "Noto Sans SC",sans-serif'; ctx.fillStyle='rgba(180,196,228,.85)';
+  ctx.fillText(e.cn,x,py-8);
+}
+function drawLaser(){
+  if(G.buffs.channel>0 && G.buffs.channelKind==='laser'){
+    ctx.globalCompositeOperation='lighter';
+    var g=ctx.createLinearGradient(150,0,W,0);
+    g.addColorStop(0,'rgba(255,106,138,.9)'); g.addColorStop(1,'rgba(201,132,255,.25)');
+    ctx.fillStyle=g;
+    ctx.fillRect(150,H*.66-26+Math.sin(G.t*30)*4,W-150,52);
+    ctx.globalCompositeOperation='source-over';
+  }
+}
+function roundRectPath(x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+/* ================= HUD ================= */
+function updateHud(){
+  if(!G) return;
+  document.getElementById('hpFill').style.width=(G.hp/G.maxHp*100)+'%';
+  document.getElementById('hpTxt').textContent=Math.round(G.hp)+'/'+G.maxHp+(G.shield>0?' (+'+Math.round(G.shield)+'盾)':'');
+  document.getElementById('goldTxt').textContent=G.gold;
+  document.getElementById('scoreTxt').textContent=G.score;
+}
+/* 技能栏 */
+var skillBar = document.getElementById('skillBar');
+function buildSkillBar(){
+  skillBar.innerHTML='';
+  sel.hero.skills.forEach(function(s,i){
+    var b=document.createElement('div');
+    b.className='sk-btn ready'; b.id='sk'+i;
+    b.innerHTML='<span class="key">'+s.key+'</span><span class="ic">'+s.icon+'</span>'+
+      '<span class="nm">'+s.name+'</span><span class="cd"></span>';
+    b.title=s.d;
+    b.addEventListener('click', function(){ cast(i); });
+    skillBar.appendChild(b);
+  });
+}
+function updateSkillBar(){ /* 占位 */ }
+function updateSkillCdDom(){
+  for(var i=0;i<3;i++){
+    var b=document.getElementById('sk'+i); if(!b) continue;
+    b.classList.toggle('cooling', G.cd[i]>0);
+    b.classList.toggle('ready', G.cd[i]<=0);
+    b.querySelector('.cd').textContent = G.cd[i]>0 ? Math.ceil(G.cd[i]) : '';
+  }
+}
+/* 单词输入浮牌 */
+var wordBox=document.getElementById('wordBox');
+wordBox.style.display='none';
+function updateWordBox(){ /* 输入进度直接绘制在敌人头顶的单词牌上 */ }
+
+/* ================= 键盘 ================= */
+window.addEventListener('keydown', function(e){
+  if(!G || !G.playing || G.over) return;
+  var t=e.target;
+  if(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  var k=e.key;
+  if(k==='Tab'){ e.preventDefault(); cycleLock(); return; }
+  if(k==='Escape'){ G.buf=''; updateWordBox(); return; }
+  if(k==='Backspace'){ G.buf=G.buf.slice(0,-1); updateWordBox(); e.preventDefault(); return; }
+  var skillIdx = {'1':0,'2':1,'3':2}[k];
+  if(skillIdx!==undefined && G.buf===''){ cast(skillIdx); return; }
+  if(k.length!==1) return;
+  var ch=k.toLowerCase();
+  if(!/[a-z]/.test(ch)) return;
+  e.preventDefault();
+  retarget();
+  var en=G.locked; if(!en) return;
+  var expect=en.word[G.buf.length];
+  if(expect && ch===expect.toLowerCase()){
+    G.buf+=ch; G.typed++; G.combo++; G.maxCombo=Math.max(G.maxCombo,G.combo);
+    var ct=document.getElementById('comboTag');
+    if(G.combo>=3){ ct.classList.add('show'); ct.firstChild.textContent=G.combo; }
+    basicAttack();
+    // 打完整个词
+    if(G.buf.length===en.word.length){
+      G.score+=10+en.word.length*3;
+      executeWord(en);
+    }
+    updateWordBox();
+  }else{
+    G.wrong++; G.combo=0;
+    document.getElementById('comboTag').classList.remove('show');
+    sfx.wrong();
+    G.shake=Math.max(G.shake,.12);
+    updateWordBox();
+  }
+});
+function executeWord(en){
+  // 拼写完成 = 必杀（Boss 由 killEnemy 推进多词）
+  G.score+=10+en.word.length*3;
+  // 鲁班被动：每完整打出 5 个单词扫射全场
+  if(sel.hero.name==='鲁班七号'){
+    var c=++G._luBan;
+    if(c%5===0) setTimeout(function(){ if(G&&!G.over)dmgAll(18+G.wave*3,'#5ec8ff'); },120);
+  }
+  en.hp=0;
+  killEnemy(en,true);
+  G.buf='';
+}
+function cycleLock(){
+  var f=frontEnemies(99);
+  if(f.length<2) return;
+  var idx=f.indexOf(G.locked);
+  G.locked = f[(idx+1)%f.length];
+  G.buf=''; updateWordBox();
+}
+cv.addEventListener('click', function(e){
+  if(!G||!G.playing) return;
+  var r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  var hit=null, bd=1e9;
+  G.enemies.forEach(function(en){
+    var d=Math.hypot(mx-en.x,my-en.y);
+    if(d<en.r+24 && d<bd){bd=d;hit=en;}
+  });
+  if(hit){ G.locked=hit; G.buf=''; updateWordBox(); }
+});
+
+/* ================= 暂停 / 退出 / 结算 ================= */
+function pauseGame(){
+  if(!G.playing||G.over) return;
+  G.playing=false;
+  document.getElementById('pauseMask').classList.add('show');
+}
+function resumeGame(){
+  if(G.over) return;
+  document.getElementById('pauseMask').classList.remove('show');
+  G.playing=true;
+}
+document.getElementById('pauseBtn').addEventListener('click', pauseGame);
+document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+function quitToHome(){
+  document.getElementById('pauseMask').classList.remove('show');
+  document.getElementById('shopMask').classList.remove('show');
+  document.getElementById('overMask').classList.remove('show');
+  G=null;
+  show('scrLane');
+}
+document.getElementById('quitBtn').addEventListener('click', quitToHome);
+document.getElementById('quitBtn2').addEventListener('click', quitToHome);
+document.getElementById('changeBtn').addEventListener('click', function(){
+  document.getElementById('overMask').classList.remove('show'); G=null; show('scrHero');
+});
+document.getElementById('againBtn').addEventListener('click', function(){
+  document.getElementById('overMask').classList.remove('show'); startGame();
+});
+function gameOver(victory){
+  G.over=true; G.playing=false;
+  var acc = G.typed+G.wrong ? Math.round(G.typed/(G.typed+G.wrong)*100) : 0;
+  document.getElementById('stWave').textContent=G.wave;
+  document.getElementById('stKill').textContent=G.kills;
+  document.getElementById('stAcc').textContent=acc+'%';
+  document.getElementById('stCombo').textContent=G.maxCombo;
+  document.getElementById('stScore').textContent=G.score;
+  var grade='C';
+  if(G.wave>=15||G.score>=6000) grade='S';
+  else if(G.wave>=10||G.score>=3500) grade='A';
+  else if(G.wave>=6||G.score>=1500) grade='B';
+  var ge=document.getElementById('overGrade');
+  ge.textContent=grade;
+  ge.style.color = grade==='S'?'#ffd27a':grade==='A'?'#5ef2c6':grade==='B'?'#7aa2ff':'#93a0c0';
+  document.getElementById('overKick').textContent= victory?'🏆 完美守下水晶':'💔 水晶被推平了';
+  document.getElementById('overTitle').textContent= victory?'VICTORY':'DEFEAT';
+  // 最高纪录
+  var best = FX.store.get('words-best',{});
+  var key=sel.hero.name;
+  if(!best[key] || G.score>best[key]){ best[key]=G.score; FX.store.set('words-best',best); }
+  setTimeout(function(){ document.getElementById('overMask').classList.add('show'); }, 500);
+  if(victory) FX.confetti({count:240,duration:2800});
+}
+
+/* ================= 开局 ================= */
+function startGame(){
+  G = newState();
+  buildSkillBar();
+  show('game');
+  document.getElementById('overMask').classList.remove('show');
+  document.getElementById('comboTag').classList.remove('show');
+  requestAnimationFrame(function(){
+    resize(); updateHud();
+    // 瑶开局即有一次白鹿
+    if(sel.hero.name==='瑶') G.yaoShield=1;
+    // 短倒计时
+    G.playing=false;
+    floatTxt(W/2,H*.42,'3','#ffd27a',72);
+    setTimeout(function(){
+      if(!G)return;
+      floatTxt(W/2,H*.42,'出击！','#5ef2c6',48); G.playing=true; startWave(1);
+    },900);
+  });
+}
+
+if(/#debug/.test(location.hash)){
+  window.__K = { get G(){return G;}, startWave:startWave, cast:cast, spawnEnemy:spawnEnemy,
+    damageCrystal:damageCrystal, dmgAll:dmgAll, sel:sel };
+}
+resize();
+requestAnimationFrame(loop);
+// 锁定目标时同步浮牌位置：每帧微调
+setInterval(function(){
+  if(G && G.locked && G.playing && !G.over) updateWordBox();
+},90);
+})();
+</script>
+</body>
+</html>
