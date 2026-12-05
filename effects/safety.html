@@ -177,6 +177,15 @@
   .hotline span{font-size:15px;color:var(--text-2);line-height:1.6}
   .source-note{max-width:1000px;width:100%;margin:0 auto;color:var(--text-3);font-size:12px;line-height:1.7;text-align:center}
   .source-note a{color:var(--text-2);text-underline-offset:3px}
+  .official-cases{max-width:1100px;width:100%;margin:6px auto 0;padding:20px 22px;border:1px solid var(--border);border-radius:18px;background:rgba(6,10,28,.36)}
+  .official-cases h3{font-size:17px;margin-bottom:13px;color:var(--text-1)}
+  .case-links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .case-links a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--text-1);transition:border-color .15s}
+  .case-links a:hover{border-color:var(--accent)}
+  .case-links strong{display:block;font-size:14px;line-height:1.5;margin-bottom:5px}
+  .case-links span{display:block;font-size:12px;line-height:1.55;color:var(--text-3)}
+  .official-cases>p{margin-top:12px;color:var(--text-3);font-size:12px;line-height:1.65}
+  @media(max-width:820px){.case-links{grid-template-columns:1fr}}
 
   /* ---------- 教师对话框 ---------- */
   dialog.teacher-dialog{
@@ -510,9 +519,18 @@
       <div class="hotline"><b>110</b><span>已经被骗、正在遭受侵害或遇到紧急情况时报警求助。</span></div>
       <div class="hotline"><b>96110</b><span>全国反诈预警劝阻专线。接到 96110 来电，说明可能正在遭遇诈骗，应及时接听。</span></div>
     </div>
+    <div class="official-cases" aria-label="官方公开科普案例">
+      <h3>教师备选：官方公开案例（需联网，不自动播放）</h3>
+      <div class="case-links">
+        <a href="https://news.cctv.com/2025/04/08/ARTIJomEuaxQZyBD8j1fn307250408.shtml" target="_blank" rel="noopener noreferrer"><strong>AI 换脸、变声、对口型</strong><span>央视网转人民日报 · 熟人视频与屏幕共享风险</span></a>
+        <a href="https://news.cctv.com/2024/10/27/ARTIKliRTsSD2brpqC2BVFfo241027.shtml" target="_blank" rel="noopener noreferrer"><strong>屏幕共享诈骗学生</strong><span>新华社 / 央视网 · 不明链接、二维码与验证码</span></a>
+        <a href="https://news.cctv.com/2025/07/17/ARTIGP7f28oeaY7b2snewjxH250717.shtml" target="_blank" rel="noopener noreferrer"><strong>“送皮肤”与远程控制</strong><span>央视新闻 · 游戏交易、涉诈 App 与被骗后求助</span></a>
+      </div>
+      <p>请教师课前预览并确认适龄、版权和网络条件；可使用上方“本地授权素材”播放自己取得授权的片段。不要搬运、去水印或公开上传未授权视频。</p>
+    </div>
     <p class="source-note">
-      安全提示参考：公安部《公安机关发布暑期防范电信网络诈骗安全提示》及公开反诈提示。<br>
-      <a href="https://www.mps.gov.cn/n2253534/n2253543/c10552781/content.html" target="_blank" rel="noopener noreferrer">查看来源（需联网，课堂演示不依赖此链接）</a>
+      安全提示参考：公安部学生防范提示及以上公开报道。96110 为反诈预警劝阻专线，110 用于报警和紧急求助。<br>
+      页面互动、字幕与本地素材播放不依赖这些外部链接。
     </p>
   </section>
   </main>

@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>同一个手机壳，为什么别人的图像发布会？ · AI 创意提示词课</title>
+<link rel="stylesheet" href="_shared.css">
+<style>
+  :root{
+    --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    --ink:#153b33;
+    --ink-deep:#0d2b25;
+    --text-1:#173a32;
+    --text-2:#587068;
+    --text-3:#7d9189;
+    --mint:#167768;
+    --mint-bright:#bce9da;
+    --mint-pale:#e7f3ed;
+    --orange:#e7784b;
+    --orange-soft:#fbe9df;
+    --paper:#f4f4ee;
+    --surface:rgba(255,255,255,.92);
+    --surface-2:#f3f7f3;
+    --line:#dce4dc;
+    --line-strong:#c8d5cc;
+    --shadow:0 16px 42px rgba(31,61,49,.075),inset 0 1px 0 rgba(255,255,255,.9);
+    --radius:24px;
+    --grad:linear-gradient(135deg,#116b5e,#238775);
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;max-width:100%;height:100%}
+  body{
+    margin:0;
+    overflow:hidden;
+    color:var(--text-1);
+    background:
+      radial-gradient(62% 52% at 82% -8%,rgba(198,234,218,.66),transparent 72%),
+      radial-gradient(48% 42% at 2% 100%,rgba(247,218,199,.34),transparent 74%),
+      var(--paper);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  button,textarea{font:inherit}
+  button{touch-action:manipulation}
+  button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid rgba(22,119,104,.3);
+    outline-offset:3px;
+  }
+  ::selection{color:#0c332b;background:#bce9da}
+  .fx-topbar{
+    padding:13px 26px;
+    background:linear-gradient(180deg,rgba(244,244,238,.98) 0%,rgba(244,244,238,.82) 66%,rgba(244,244,238,0) 100%);
+  }
+  .fx-back,.fx-iconbtn{
+    min-height:40px;
+    padding:9px 15px;
+    color:#294d42;
+    border-color:#d2ddd5;
+    background:rgba(255,255,255,.78);
+    box-shadow:0 4px 16px rgba(37,66,54,.05);
+    backdrop-filter:blur(14px);
+  }
+  .fx-back:hover,.fx-iconbtn:hover{color:#fff;background:var(--mint);border-color:var(--mint)}
+  .fx-title{color:var(--ink);font-size:15px;letter-spacing:.05em}
+  .fx-title small{margin-top:3px;color:#71857c;font-size:11px;letter-spacing:.04em}
+  .fx-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:8px 12px;
+    color:#276e60;
+    border-color:#ceddd3;
+    background:rgba(255,255,255,.7);
+    font:700 10px/1 var(--font-mono);
+    letter-spacing:.09em;
+  }
+  .fx-badge i{width:7px;height:7px;border-radius:50%;background:#2c9a7f;box-shadow:0 0 0 4px rgba(44,154,127,.11)}
+  .fx-toast{
+    bottom:34px;
+    max-width:min(580px,calc(100vw - 32px));
+    padding:13px 22px;
+    color:#f5fff9;
+    background:#123c32;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 18px 50px rgba(13,43,37,.24);
+    text-align:center;
+    line-height:1.55;
+  }
+  .lesson{
+    position:relative;
+    display:grid;
+    grid-template-rows:auto minmax(300px,1.22fr) minmax(218px,.78fr) auto;
+    gap:15px;
+    height:100dvh;
+    min-height:0;
+    padding:76px clamp(22px,2.5vw,46px) 13px;
+  }
+  .hero{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:28px;
+    min-height:0;
+    padding:1px 2px 2px;
+  }
+  .hero-copy{min-width:0}
+  .kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+    color:#6e837a;
+    font:700 10px/1.2 var(--font-mono);
+    letter-spacing:.15em;
+  }
+  .kicker span{
+    display:inline-flex;
+    align-items:center;
+    min-height:21px;
+    padding:4px 8px;
+    color:var(--mint);
+    border:1px solid #c9ddd2;
+    border-radius:6px;
+    background:rgba(255,255,255,.6);
+    letter-spacing:.09em;
+  }
+  .hero h1{
+    color:var(--ink-deep);
+    font-size:clamp(29px,2.45vw,46px);
+    font-weight:800;
+    line-height:1.18;
+    letter-spacing:-.035em;
+    white-space:nowrap;
+  }
+  .hero h1 em{
+    position:relative;
+    color:var(--mint);
+    font-style:normal;
+  }
+  .hero h1 em::after{
+    content:"";
+    position:absolute;
+    z-index:-1;
+    left:1%;
+    right:-1%;
+    bottom:2px;
+    height:9px;
+    border-radius:99px;
+    background:rgba(231,120,75,.2);
+    transform:rotate(-.7deg);
+  }
+  .hero p{
+    margin-top:8px;
+    color:#5c746b;
+    font-size:clamp(13px,1.02vw,17px);
+    line-height:1.5;
+    letter-spacing:.015em;
+  }
+  .hero-note{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex:none;
+    padding:10px 15px 10px 10px;
+    border:1px solid #dbe3db;
+    border-radius:16px;
+    background:rgba(255,255,255,.58);
+  }
+  .note-index{
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    color:#fff;
+    background:var(--ink);
+    font:700 13px/1 var(--font-mono);
+  }
+  .hero-note strong{display:block;font-size:13px;line-height:1.35}
+  .hero-note small{display:block;margin-top:3px;color:var(--text-3);font-size:11px;white-space:nowrap}
+  .comparison{
+    display:grid;
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+    gap:16px;
+    min-height:0;
+  }
+  .compare-card{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    isolation:isolate;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    flex:none;
+    min-height:58px;
+    padding:12px 18px;
+    border-bottom:1px solid #e6ebe5;
+    background:rgba(255,255,255,.86);
+  }
+  .level{
+    flex:none;
+    padding:5px 8px;
+    border-radius:7px;
+    color:#7a8580;
+    background:#eef0ed;
+    font:700 9px/1.2 var(--font-mono);
+    letter-spacing:.06em;
+  }
+  .card-head h2{
+    min-width:0;
+    overflow:hidden;
+    color:#29473e;
+    font-size:clamp(13px,1vw,16px);
+    font-weight:750;
+    line-height:1.35;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .live-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    flex:none;
+    margin-left:auto;
+    color:#1c7667;
+    font:700 10px/1 var(--font-mono);
+    white-space:nowrap;
+  }
+  .live-badge i{width:6px;height:6px;border-radius:50%;background:#29a184;box-shadow:0 0 0 4px rgba(41,161,132,.11)}
+  .drag-hint{margin-left:auto;color:#82948b;font-size:11px;white-space:nowrap}
+  .basic-body{
+    position:relative;
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    min-height:0;
+    background:#eceeea;
+  }
+  .basic-visual{
+    position:relative;
+    display:grid;
+    place-items:center;
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+    background:
+      linear-gradient(rgba(113,126,119,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(113,126,119,.055) 1px,transparent 1px),
+      radial-gradient(60% 65% at 50% 40%,#f5f5f1 0%,#e7e9e5 100%);
+    background-size:32px 32px,32px 32px,auto;
+  }
+  .basic-visual svg{
+    width:min(78%,470px);
+    height:min(100%,330px);
+    max-height:100%;
+    overflow:visible;
+  }
+  .vague-tag{
+    position:absolute;
+    padding:7px 11px;
+    border:1px dashed #aeb8b1;
+    border-radius:10px;
+    color:#8a968f;
+    background:rgba(248,249,246,.62);
+    font-size:12px;
+    transform:rotate(-5deg);
+  }
+  .vague-tag.one{left:11%;top:23%}
+  .vague-tag.two{right:10%;top:35%;transform:rotate(4deg)}
+  .vague-tag.three{left:16%;bottom:16%;transform:rotate(2deg)}
+  .basic-prompt{
+    position:relative;
+    flex:none;
+    margin:0 16px 15px;
+    padding:13px 15px 13px 17px;
+    border:1px solid #d9dfd9;
+    border-left:3px solid #a8b2ac;
+    border-radius:4px 13px 13px 4px;
+    background:rgba(255,255,255,.76);
+  }
+  .basic-prompt span{
+    display:block;
+    margin-bottom:5px;
+    color:#8b9891;
+    font:700 9px/1.2 var(--font-mono);
+    letter-spacing:.1em;
+  }
+  .basic-prompt p{color:#66736c;font-size:clamp(13px,1vw,16px);line-height:1.55}
+  .missing-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .missing-row i{
+    padding:3px 7px;
+    border-radius:5px;
+    color:#939d97;
+    background:#eef0ed;
+    font-size:10px;
+    font-style:normal;
+  }
+  .premium-card{border-color:#cfdfd5}
+  .premium-body{
+    position:relative;
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+    background:
+      radial-gradient(52% 68% at 58% 32%,rgba(65,151,128,.34) 0%,rgba(23,72,63,.20) 44%,transparent 74%),
+      radial-gradient(38% 46% at 84% 66%,rgba(231,120,75,.16) 0%,transparent 72%),
+      linear-gradient(145deg,#102f2c 0%,#081d1c 54%,#071719 100%);
+  }
+  .premium-body::after{
+    content:"";
+    position:absolute;
+    z-index:0;
+    left:12%;
+    top:-34%;
+    width:54%;
+    height:105%;
+    transform:rotate(16deg);
+    background:linear-gradient(180deg,rgba(216,255,241,.10),rgba(160,226,204,.025) 52%,transparent 76%);
+    filter:blur(18px);
+    pointer-events:none;
+  }
+  .viewer{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    outline:none;
+    isolation:isolate;
+  }
+  .viewer::before{
+    content:"";
+    position:absolute;
+    z-index:0;
+    left:50%;
+    top:8%;
+    width:66%;
+    height:74%;
+    transform:translateX(-50%);
+    border-radius:50%;
+    background:radial-gradient(ellipse,rgba(177,235,213,.17),rgba(177,235,213,0) 68%);
+    pointer-events:none;
+  }
+  .viewer canvas{
+    position:absolute;
+    z-index:1;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+    outline:none;
+    cursor:grab;
+    touch-action:none;
+  }
+  .viewer canvas:active{cursor:grabbing}
+  .stage-top{
+    position:absolute;
+    z-index:4;
+    top:14px;
+    left:16px;
+    right:16px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    pointer-events:none;
+  }
+  .concept-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 11px;
+    border:1px solid rgba(154,218,194,.25);
+    border-radius:10px;
+    color:#c5f4e3;
+    background:rgba(5,24,22,.48);
+    box-shadow:0 6px 18px rgba(34,65,51,.05);
+    backdrop-filter:blur(12px);
+    font:700 9px/1.2 var(--font-mono);
+    letter-spacing:.08em;
+  }
+  .concept-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+  .material-note{
+    padding:8px 11px;
+    border-radius:10px;
+    color:#a9c9bd;
+    background:rgba(5,24,22,.48);
+    border:1px solid rgba(154,218,194,.16);
+    backdrop-filter:blur(12px);
+    font-size:10px;
+    line-height:1.45;
+    text-align:right;
+  }
+  .material-note strong{display:block;color:#e0fff3;font-size:11px}
+  .swatches{display:inline-flex;gap:4px;margin-top:5px;vertical-align:middle}
+  .swatches i{width:11px;height:11px;border:1px solid rgba(28,65,52,.12);border-radius:50%}
+  .swatches i:nth-child(1){background:#a8ddcd}
+  .swatches i:nth-child(2){background:#e7784b}
+  .swatches i:nth-child(3){background:#173f35}
+  .viewer-toolbar{
+    position:absolute;
+    z-index:6;
+    left:50%;
+    bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:3px;
+    max-width:calc(100% - 24px);
+    padding:5px;
+    transform:translateX(-50%);
+    border:1px solid rgba(181,204,191,.92);
+    border-radius:15px;
+    background:rgba(255,255,255,.9);
+    box-shadow:0 12px 30px rgba(30,65,50,.14);
+    backdrop-filter:blur(18px);
+  }
+  .view-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:38px;
+    padding:8px 11px;
+    border:0;
+    border-radius:10px;
+    color:#365c4e;
+    background:transparent;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:background .16s ease,color .16s ease,transform .16s ease;
+  }
+  .view-btn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .view-btn:hover{background:#eaf4ee;color:#116a5b}
+  .view-btn:active{transform:scale(.97)}
+  .view-btn[aria-pressed="true"]{color:#fff;background:var(--ink)}
+  .toolbar-divider{width:1px;height:20px;margin:0 2px;background:#dbe4dd}
+  .interaction-hint{
+    position:absolute;
+    z-index:3;
+    left:17px;
+    bottom:19px;
+    color:rgba(195,224,211,.64);
+    font-size:10px;
+    pointer-events:none;
+  }
+  .render-note{
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:35px;
+    padding:8px 17px;
+    border-top:1px solid #dce8df;
+    color:#6d8378;
+    background:rgba(249,252,249,.94);
+    font-size:10px;
+    line-height:1.4;
+  }
+  .render-note strong{color:#3b6658;font-weight:700}
+  .render-note span:last-child{font-family:var(--font-mono);letter-spacing:.04em;white-space:nowrap}
+  .loading,.fatal{
+    position:absolute;
+    z-index:10;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:28px;
+    text-align:center;
+    background:linear-gradient(150deg,rgba(244,250,246,.97),rgba(224,239,230,.97));
+  }
+  .loading[hidden],.fatal[hidden]{display:none}
+  .spinner{
+    width:38px;height:38px;
+    border:3px solid #d3e3d9;
+    border-top-color:var(--mint);
+    border-radius:50%;
+    animation:spin .85s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading strong,.fatal h3{font-size:17px;color:#214b3e}
+  .loading span,.fatal p{max-width:420px;color:#637b70;font-size:12px;line-height:1.7}
+  .fatal h3{color:#8e4d3d}
+  .premium-card.focus-fallback{
+    position:fixed;
+    z-index:80;
+    inset:0;
+    width:100vw;
+    height:100dvh;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  .premium-card:fullscreen,.premium-card:-webkit-full-screen{
+    width:100vw;
+    height:100vh;
+    border:0;
+    border-radius:0;
+  }
+  .premium-card:fullscreen .card-head,.premium-card:-webkit-full-screen .card-head{min-height:66px;padding:15px 24px}
+  .premium-card:fullscreen .render-note,.premium-card:-webkit-full-screen .render-note{min-height:42px;font-size:12px}
+  .premium-card:fullscreen .viewer-toolbar,.premium-card:-webkit-full-screen .viewer-toolbar{bottom:24px;padding:7px}
+  .premium-card:fullscreen .view-btn,.premium-card:-webkit-full-screen .view-btn{min-height:44px;padding:10px 16px;font-size:13px}
+  .lab-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 348px;
+    gap:16px;
+    min-height:0;
+  }
+  .prompt-panel,.teach-panel{
+    min-width:0;
+    min-height:0;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:22px;
+    background:rgba(255,255,255,.9);
+    box-shadow:0 12px 34px rgba(31,61,49,.055),inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .prompt-panel{display:flex;flex-direction:column;padding:15px 18px 13px}
+  .prompt-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+  .section-kicker{
+    display:block;
+    margin-bottom:4px;
+    color:#84968d;
+    font:700 9px/1.2 var(--font-mono);
+    letter-spacing:.12em;
+  }
+  .prompt-title-row{display:flex;align-items:center;gap:12px}
+  .prompt-head h2,.teach-panel h2{color:#1d4539;font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.02em}
+  .version-switch{
+    display:inline-flex;
+    flex:none;
+    gap:3px;
+    padding:4px;
+    border:1px solid #dce5de;
+    border-radius:11px;
+    background:#f1f5f1;
+  }
+  .version-btn{
+    min-height:31px;
+    padding:6px 12px;
+    border:0;
+    border-radius:8px;
+    color:#687d73;
+    background:transparent;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .version-btn:hover{color:var(--mint)}
+  .version-btn[aria-selected="true"]{color:#fff;background:var(--ink);box-shadow:0 3px 9px rgba(18,56,45,.17)}
+  .prompt-subline{display:flex;align-items:center;gap:10px;flex:none;margin:9px 0 7px;color:#7b8f85;font-size:10px}
+  .prompt-subline .version-code{color:#438071;font:700 9px/1.2 var(--font-mono);letter-spacing:.08em}
+  .prompt-subline .line{height:1px;flex:1;background:#e7ece7}
+  .prompt-editor{
+    flex:1;
+    min-height:70px;
+    width:100%;
+    margin:0;
+    padding:11px 13px;
+    resize:none;
+    overflow:auto;
+    border:1px solid #e0e8e1;
+    border-radius:12px;
+    outline:none;
+    color:#36574c;
+    background:#f7faf7;
+    font:500 clamp(12px,.76vw,13.5px)/1.58 var(--font-sans);
+    letter-spacing:.005em;
+    scrollbar-width:thin;
+    scrollbar-color:#bccfc2 transparent;
+    transition:border-color .16s ease,box-shadow .16s ease;
+  }
+  .prompt-editor:focus{border-color:#91bdab;box-shadow:0 0 0 3px rgba(22,119,104,.09)}
+  .prompt-editor.flash{animation:promptFlash .36s ease}
+  @keyframes promptFlash{0%{background:#e5f4eb}100%{background:#f7faf7}}
+  .prompt-footer{display:flex;align-items:center;gap:10px;flex:none;margin-top:9px}
+  .expand-btn{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    min-height:40px;padding:9px 13px;border:1px solid #cddbd2;border-radius:11px;
+    color:#315e50;background:#fff;font-size:11px;font-weight:800;cursor:pointer;
+  }
+  .expand-btn:hover{border-color:#8bb8a4;background:#eef7f1}
+  .adapt-note{flex:1;min-width:0;color:#7c8e85;font-size:10px;line-height:1.5}
+  .copy-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex:none;
+    min-height:40px;
+    padding:10px 17px;
+    border:1px solid transparent;
+    border-radius:11px;
+    color:#fff;
+    background:var(--grad);
+    box-shadow:0 7px 18px rgba(20,107,92,.18);
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .copy-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(20,107,92,.25)}
+  .copy-btn:active{transform:translateY(0) scale(.98)}
+  .copy-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .teach-panel{display:flex;flex-direction:column;padding:15px 18px 13px;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(238,246,240,.94))}
+  .teach-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:none}
+  .teach-head span{color:#8a9c92;font:700 9px/1 var(--font-mono);letter-spacing:.08em}
+  .teach-list{display:grid;grid-template-columns:1fr;gap:7px;margin:11px 0 9px;list-style:none;counter-reset:lesson}
+  .teach-list li{
+    position:relative;
+    min-width:0;
+    padding:7px 11px 7px 39px;
+    border:1px solid #dfe8e0;
+    border-radius:12px;
+    background:rgba(255,255,255,.66);
+    counter-increment:lesson;
+  }
+  .teach-list li::before{
+    content:"0" counter(lesson);
+    position:absolute;
+    left:13px;
+    top:11px;
+    color:var(--orange);
+    font:800 10px/1 var(--font-mono);
+  }
+  .teach-list strong{display:block;color:#284e41;font-size:12px;line-height:1.35;white-space:nowrap}
+  .teach-list p{margin-top:2px;color:#71857a;font-size:10.5px;line-height:1.45;white-space:nowrap}
+  .teacher-question{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin-top:auto;
+    padding:8px 10px;
+    border-radius:10px;
+    color:#527165;
+    background:var(--mint-pale);
+    font-size:10px;
+    line-height:1.5;
+  }
+  .teacher-question b{flex:none;color:var(--mint)}
+  .reference-links{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;margin-top:8px;color:#7b8f84;font-size:9px;line-height:1.45}
+  .reference-links b{color:#527165;font-size:10px}
+  .reference-links a{color:var(--mint);font-weight:800;text-decoration:none;border-bottom:1px solid rgba(15,118,103,.24)}
+  .reference-links a:hover{border-bottom-color:var(--mint)}
+  .reference-links small{flex-basis:100%;font-size:9px;line-height:1.45}
+  .lesson-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    min-height:14px;
+    padding:0 3px;
+    color:#899a91;
+    font-size:9px;
+    line-height:1.4;
+    letter-spacing:.025em;
+  }
+  .lesson-footer span:last-child{font-family:var(--font-mono);letter-spacing:.04em}
+  body.capture-mode{background:#081d1c}
+  body.capture-mode .topbar,body.capture-mode .hero,body.capture-mode .comparison > .basic-card,body.capture-mode .lab-grid,body.capture-mode .lesson-footer,body.capture-mode .render-note,body.capture-mode .viewer-toolbar,body.capture-mode .interaction-hint,body.capture-mode .material-note,body.capture-mode .viewer-badge{display:none!important}
+  body.capture-mode main{width:100%;max-width:none;margin:0;padding:0}
+  body.capture-mode .comparison{display:block;margin:0}
+  body.capture-mode .premium-card{border:0;border-radius:0;box-shadow:none}
+  body.capture-mode .premium-body{height:100dvh;min-height:480px}
+  body.capture-mode .viewer{position:absolute;inset:0}
+  .prompt-modal[hidden]{display:none}
+  .prompt-modal{position:fixed;z-index:120;inset:0;display:grid;place-items:center;padding:28px;background:rgba(5,20,18,.68);backdrop-filter:blur(12px)}
+  .prompt-dialog{display:flex;flex-direction:column;width:min(1040px,100%);max-height:min(88dvh,900px);overflow:hidden;border:1px solid rgba(196,226,211,.65);border-radius:24px;background:#f8fbf8;box-shadow:0 32px 100px rgba(0,0,0,.38)}
+  .prompt-dialog-head{display:flex;align-items:flex-start;gap:18px;flex:none;padding:22px 26px 16px;border-bottom:1px solid #dfe8e0}
+  .prompt-dialog-head h2{margin:3px 0 5px;color:#153b33;font-size:24px;line-height:1.25}
+  .prompt-dialog-head p{margin:0;color:#6e8378;font-size:12px;line-height:1.55}
+  .prompt-dialog-close{display:grid;place-items:center;flex:none;width:42px;height:42px;margin-left:auto;border:1px solid #d4e0d7;border-radius:12px;color:#315e50;background:#fff;font-size:24px;line-height:1;cursor:pointer}
+  .prompt-dialog-close:hover{background:#e8f4ed}
+  .prompt-full{flex:1;min-height:0;margin:0;padding:22px 28px;overflow:auto;color:#294c40;background:#f8fbf8;font:500 15px/1.85 var(--font-sans);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;scrollbar-width:thin;scrollbar-color:#aac6b5 transparent}
+  .prompt-dialog-foot{display:flex;align-items:center;gap:14px;flex:none;padding:15px 26px 19px;border-top:1px solid #dfe8e0;background:#fff}
+  .prompt-dialog-foot span{flex:1;color:#74887d;font-size:11px;line-height:1.5}
+  .prompt-dialog-foot .copy-btn{min-height:44px;padding:11px 20px}
+  .noscript{position:fixed;z-index:80;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:#fff4e8;color:#81503a;font-size:13px;box-shadow:var(--shadow)}
+  @media (min-width:1700px){
+    .lesson{gap:18px;padding-top:84px}
+    .card-head{min-height:64px;padding:14px 22px}
+    .prompt-panel,.teach-panel{padding:18px 22px 16px}
+    .prompt-head h2,.teach-panel h2{font-size:21px}
+    .prompt-editor{font-size:13px;line-height:1.7}
+    .teach-list li{padding:12px 12px 11px 43px}
+    .teach-list strong{font-size:13px}
+    .teach-list p{font-size:11px}
+    .copy-btn{min-height:43px;font-size:13px}
+  }
+  @media (max-width:1280px){
+    .lesson{padding-left:20px;padding-right:20px;grid-template-rows:auto minmax(290px,1.18fr) minmax(224px,.82fr)}
+    .hero-note{display:none}
+    .lab-grid{grid-template-columns:minmax(0,1fr) 318px}
+    .drag-hint{display:none}
+    .interaction-hint{display:none}
+    .teach-list{grid-template-columns:1fr;gap:5px;margin:8px 0 6px}
+    .teach-list li{padding:6px 9px 6px 34px}
+    .teach-list li::before{left:11px;top:10px}
+    .teach-list strong{font-size:11px}
+    .teach-list p{font-size:10px;white-space:normal}
+    .teacher-question{padding:7px 9px}
+    .reference-links{margin-top:5px;gap:3px 9px}
+    .reference-links small{display:none}
+    .prompt-footer{gap:9px}
+    .adapt-note{font-size:9px}
+  }
+  @media (max-height:790px) and (min-width:961px){
+    .lesson{gap:10px;padding-top:68px;padding-bottom:9px;grid-template-rows:auto minmax(278px,1.2fr) minmax(205px,.8fr) auto}
+    .hero h1{font-size:clamp(27px,2.25vw,34px)}
+    .kicker{margin-bottom:4px}
+    .hero p{margin-top:4px;font-size:12px}
+    .card-head{min-height:48px;padding:8px 15px}
+    .basic-prompt{padding:9px 12px;margin-bottom:10px}
+    .basic-prompt p{font-size:13px}
+    .missing-row{margin-top:6px}
+    .render-note{min-height:29px;padding:6px 14px}
+    .prompt-panel,.teach-panel{padding-top:11px;padding-bottom:10px}
+    .prompt-subline{margin:6px 0 5px}
+    .prompt-footer{margin-top:6px}
+    .copy-btn{min-height:35px;padding:8px 13px}
+    .prompt-head h2,.teach-panel h2{font-size:17px}
+    .teach-list{gap:4px;margin:6px 0 5px}
+    .teach-list li{padding:5px 9px 5px 34px}
+    .teach-list li::before{top:9px}
+    .teach-list p{margin-top:1px;font-size:10px;line-height:1.35}
+    .teacher-question{padding:5px 8px;font-size:9.5px;line-height:1.4}
+    .teach-panel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b8ccc0 transparent}
+  }
+  @media (max-width:960px){
+    body{overflow:auto}
+    .fx-topbar{padding:10px 14px}
+    .fx-title small{display:none}
+    .fx-badge{display:none}
+    .lesson{
+      height:auto;
+      min-height:100dvh;
+      grid-template-rows:auto auto auto;
+      gap:14px;
+      padding:72px 14px 20px;
+    }
+    .hero h1{white-space:normal;font-size:clamp(27px,4.2vw,38px)}
+    .hero p{font-size:14px}
+    .comparison{grid-template-columns:1fr}
+    .basic-body{min-height:300px}
+    .basic-visual{min-height:230px}
+    .basic-visual svg{height:240px}
+    .basic-prompt{margin:0 14px 13px}
+    .premium-body{min-height:430px}
+    .lab-grid{grid-template-columns:1fr}
+    .prompt-panel{min-height:330px}
+    .prompt-editor{min-height:190px;font-size:12px}
+    .teach-panel{overflow:visible}
+    .teach-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .teach-list li{display:block;padding:11px 10px 10px 38px}
+    .teach-list li::before{top:14px}
+    .teach-list strong{white-space:normal}
+    .teach-list p{margin-top:4px;font-size:10px;white-space:normal}
+    .teacher-question{margin-top:4px}
+    .lesson-footer{flex-direction:column;align-items:flex-start;gap:4px}
+  }
+  @media (max-width:620px){
+    .fx-title{font-size:12px}
+    .fx-back,.fx-iconbtn{min-height:36px;padding:8px 11px;font-size:12px}
+    .lesson{padding-left:10px;padding-right:10px}
+    .hero h1{font-size:28px;letter-spacing:-.04em}
+    .hero h1 em{display:inline}
+    .hero p{font-size:13px}
+    .card-head{padding:10px 12px;gap:8px}
+    .card-head h2{font-size:12px}
+    .level{font-size:8px}
+    .material-note{display:none}
+    .premium-body{min-height:370px}
+    .view-btn{padding:8px 9px;font-size:10px}
+    .view-btn svg{width:15px;height:15px}
+    .render-note span:last-child{display:none}
+    .prompt-head{align-items:flex-start;flex-direction:column;gap:10px}
+    .version-switch{width:100%}
+    .version-btn{flex:1}
+    .prompt-footer{align-items:stretch;flex-direction:column}
+    .copy-btn{width:100%}
+    .expand-btn{width:100%;min-height:42px}
+    .prompt-modal{padding:10px}
+    .prompt-dialog{max-height:94dvh;border-radius:18px}
+    .prompt-dialog-head{padding:16px 17px 13px}
+    .prompt-dialog-head h2{font-size:19px}
+    .prompt-dialog-head p{font-size:11px}
+    .prompt-full{padding:17px;font-size:13px;line-height:1.75}
+    .prompt-dialog-foot{flex-wrap:wrap;padding:12px 17px 16px}
+    .prompt-dialog-foot span{flex-basis:100%}
+    .prompt-dialog-foot .copy-btn{width:100%}
+    .teach-list{grid-template-columns:1fr}
+    .lesson-footer{font-size:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<header class="fx-topbar">
+  <a class="fx-back" href="index.html" title="返回特效台">← 特效台</a>
+  <div class="fx-title">PROMPT LAB / 产品表达课<small>中学 AI 创意提示词 · 观察 → 拆解 → 复述</small></div>
+  <span class="fx-spacer"></span>
+  <span class="fx-badge"><i></i>LOCAL 3D · 无图片请求</span>
+  <button class="fx-iconbtn" type="button" data-fx-fullscreen>⛶ 全屏</button>
+</header>
+
+<main class="lesson">
+  <section class="hero" aria-labelledby="pageTitle">
+    <div class="hero-copy">
+      <div class="kicker"><span>CASE 01</span>同一个产品，两种表达</div>
+      <h1 id="pageTitle">同一个手机壳，<em>为什么别人的图像发布会？</em></h1>
+      <p>差别不在“咒语”，而在有没有把需求说清楚。</p>
+    </div>
+    <div class="hero-note" aria-label="课堂活动建议：观察、拆解、复述">
+      <span class="note-index">3′</span>
+      <div><strong>先观察，再拆解，后复述</strong><small>找一找：普通提示词缺少哪些可执行信息？</small></div>
+    </div>
+  </section>
+
+  <section class="comparison" aria-label="普通提示词与结构化提示词效果对比">
+    <article class="compare-card basic-card">
+      <header class="card-head">
+        <span class="level">LV.01 模糊描述</span>
+        <h2>“酷一点、高级一点”</h2>
+      </header>
+      <div class="basic-body">
+        <div class="basic-visual" role="img" aria-label="平淡灰色手机壳与简单背景的示意">
+          <span class="vague-tag one">酷一点？</span>
+          <span class="vague-tag two">高级感？</span>
+          <span class="vague-tag three">没有具体光线</span>
+          <svg viewBox="0 0 640 390" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="caseGray" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c9ceca"/>
+                <stop offset=".52" stop-color="#b4bbb6"/>
+                <stop offset="1" stop-color="#9fa8a2"/>
+              </linearGradient>
+              <linearGradient id="screenGray" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8e9993"/>
+                <stop offset="1" stop-color="#6f7b75"/>
+              </linearGradient>
+              <filter id="flatShadow" x="-40%" y="-40%" width="180%" height="200%">
+                <feGaussianBlur stdDeviation="10"/>
+              </filter>
+            </defs>
+            <ellipse cx="326" cy="333" rx="116" ry="19" fill="#8e9992" opacity=".2" filter="url(#flatShadow)"/>
+            <ellipse cx="320" cy="326" rx="137" ry="25" fill="#d9ddd8"/>
+            <g transform="rotate(-7 320 198)">
+              <rect x="232" y="55" width="178" height="278" rx="29" fill="#929c96" opacity=".45"/>
+              <rect x="226" y="48" width="178" height="278" rx="29" fill="url(#caseGray)" stroke="#939d96" stroke-width="2"/>
+              <rect x="237" y="59" width="156" height="256" rx="21" fill="none" stroke="#d8dcd8" stroke-opacity=".45" stroke-width="2"/>
+              <rect x="244" y="70" width="66" height="78" rx="16" fill="#a3aca6" stroke="#89948d" stroke-width="2"/>
+              <circle cx="264" cy="94" r="13" fill="url(#screenGray)" stroke="#7f8a84" stroke-width="3"/>
+              <circle cx="289" cy="119" r="13" fill="url(#screenGray)" stroke="#7f8a84" stroke-width="3"/>
+              <circle cx="264" cy="124" r="13" fill="url(#screenGray)" stroke="#7f8a84" stroke-width="3"/>
+              <circle cx="292" cy="88" r="5" fill="#d8ddd8"/>
+              <rect x="402" y="116" width="6" height="42" rx="3" fill="#939d96"/>
+              <rect x="220" y="110" width="6" height="31" rx="3" fill="#939d96"/>
+              <rect x="220" y="151" width="6" height="31" rx="3" fill="#939d96"/>
+              <path d="M268 236c30-17 61-17 91 0" fill="none" stroke="#a4ada7" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            </g>
+          </svg>
+        </div>
+        <div class="basic-prompt">
+          <span>普通提示词 / VAGUE BRIEF</span>
+          <p>“帮我做一个手机壳效果图，要酷一点、高级一点。”</p>
+          <div class="missing-row" aria-label="缺失的信息">
+            <i>型号不明</i><i>材质不明</i><i>配色不明</i><i>光线不明</i><i>镜头与画幅不明</i>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="compare-card premium-card" id="premiumCard">
+      <header class="card-head">
+        <span class="level" style="color:#176f61;background:#e5f3ec">LV.02 结构化表达</span>
+        <h2>把“高级”拆成看得见的细节</h2>
+        <span class="live-badge"><i></i>实时 3D</span>
+        <span class="drag-hint">拖动旋转 · 滚轮缩放</span>
+      </header>
+      <div class="premium-body">
+        <div class="viewer" id="viewer" aria-label="可交互的概念手机壳三维展示区">
+          <div class="stage-top">
+            <span class="concept-tag">CONCEPT CASE 01 / 无品牌</span>
+            <div class="material-note">
+              <strong>雾青磨砂 × 暖橙点缀</strong>
+              半透背板 · 金属镜头圈
+              <span class="swatches" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div class="loading" id="loading" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <strong>正在搭建摄影棚…</strong>
+            <span>几何、材质与光影均在本机生成，不请求图片服务。</span>
+          </div>
+          <div class="fatal" id="fatal" hidden role="alert">
+            <h3>3D 暂时无法显示</h3>
+            <p id="fatalText">请使用支持 WebGL 的新版浏览器并开启硬件加速。左侧对比与下方完整提示词仍可使用。</p>
+          </div>
+          <div class="viewer-toolbar" role="group" aria-label="三维模型控制">
+            <button class="view-btn" id="autoRotateBtn" type="button" aria-pressed="true" title="开启或暂停自动旋转">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 0-2.1 5"/></svg>
+              <span id="autoLabel">暂停旋转</span>
+            </button>
+            <button class="view-btn" id="resetViewBtn" type="button" title="恢复默认视角">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5.5 15a8 8 0 1 0 .7-7.8L4 10"/></svg>
+              <span>重置视角</span>
+            </button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <button class="view-btn" id="caseFullscreenBtn" type="button" aria-pressed="false" title="将右侧模型全屏显示">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+              <span id="caseFullLabel">模型全屏</span>
+            </button>
+          </div>
+          <span class="interaction-hint">拖动看孔位与侧边细节</span>
+        </div>
+      </div>
+      <footer class="render-note">
+        <span><strong>不是“AI 成品图”</strong>，而是用实时几何演示提示词中的材质、孔位、布光与角度。</span>
+        <span>WEBGL / LOCAL</span>
+      </footer>
+    </article>
+  </section>
+
+  <section class="lab-grid" aria-label="提示词模板与教师讲授建议">
+    <article class="prompt-panel">
+      <header class="prompt-head">
+        <div>
+          <span class="section-kicker">02 / READY TO ADAPT</span>
+          <div class="prompt-title-row"><h2>完整结构化提示词</h2></div>
+        </div>
+        <div class="version-switch" role="tablist" aria-label="提示词版本">
+          <button class="version-btn" id="imageVersionBtn" type="button" role="tab" aria-selected="true" aria-controls="promptText" data-version="image">图片生成</button>
+          <button class="version-btn" id="videoVersionBtn" type="button" role="tab" aria-selected="false" aria-controls="promptText" data-version="video" tabindex="-1">视频广告</button>
+        </div>
+      </header>
+      <div class="prompt-subline">
+        <span class="version-code" id="versionCode">IMAGE / 16:9 KEY VISUAL</span>
+        <span class="line" aria-hidden="true"></span>
+        <span>方括号内容请按具体产品替换</span>
+      </div>
+      <textarea class="prompt-editor" id="promptText" spellcheck="false" aria-label="可编辑、可复制的高级产品提示词全文"></textarea>
+      <footer class="prompt-footer">
+        <p class="adapt-note" id="adaptNote">通用模板，需按具体 AI 图片工具调整；不保证一次生成。请检查机型、镜头孔位与文字约束，多生成几轮并迭代。</p>
+        <button class="expand-btn" id="expandPromptBtn" type="button" aria-haspopup="dialog" aria-controls="promptModal">放大全文</button>
+        <button class="copy-btn" id="copyPromptBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <span id="copyLabel">复制高级提示词</span>
+        </button>
+      </footer>
+    </article>
+
+    <aside class="teach-panel">
+      <header class="teach-head">
+        <h2>教师讲授三点</h2>
+        <span>03 / TEACHER NOTES</span>
+      </header>
+      <ol class="teach-list">
+        <li>
+          <strong>先定主体和用途</strong>
+          <p>写清机型、材质、配色与用途。</p>
+        </li>
+        <li>
+          <strong>再定光线、镜头和材质</strong>
+          <p>写清柔光、镜头、磨砂与留白。</p>
+        </li>
+        <li>
+          <strong>最后加约束并迭代</strong>
+          <p>排除人物、文字和结构错误，逐轮迭代。</p>
+        </li>
+      </ol>
+      <div class="teacher-question"><b>课堂追问</b><span>“高级”能换成哪些可拍摄的词？</span></div>
+      <div class="reference-links" aria-label="发布会风格参考">
+        <b>课前找镜头感觉</b>
+        <a href="https://www.apple.com.cn/airpods-pro/" target="_blank" rel="noopener noreferrer">Apple 产品页 ↗</a>
+        <a href="https://www.bilibili.com/video/BV1ken2zMEgo/" target="_blank" rel="noopener noreferrer">手机壳三维动画样片 ↗</a>
+        <small>仅作构图、材质与运镜参考；需联网，课前预览并确认来源与版权，不搬运第三方视频。</small>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="lesson-footer">
+    <span>无真实品牌标识，无购买或收款链接；模型仅用于课堂演示。</span>
+    <span>NO TRACKING / NO EXTERNAL ASSETS</span>
+  </footer>
+</main>
+
+<div class="prompt-modal" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle" hidden>
+  <div class="prompt-dialog">
+    <header class="prompt-dialog-head">
+      <div>
+        <h2 id="promptModalTitle">完整结构化提示词</h2>
+        <p id="promptModalMeta">图片生成 · 可通读、修改后复制；方括号内容请按具体产品替换。</p>
+      </div>
+      <button class="prompt-dialog-close" id="closePromptModalBtn" type="button" aria-label="关闭完整提示词">×</button>
+    </header>
+    <pre class="prompt-full" id="promptFullText" tabindex="0"></pre>
+    <footer class="prompt-dialog-foot">
+      <span>这是通用提示词模板，不是某次 AI 生成的成品描述。请按目标机型、工具能力和生成结果逐轮修改。</span>
+      <button class="copy-btn" id="copyModalPromptBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span>复制全文</span>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<div class="fx-toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="noscript">请启用 JavaScript 以查看实时 3D、切换和复制提示词；页面中的提示词需启用脚本后显示。</div></noscript>
+
+<script src="../assets/vendor/three/three.min.js"></script>
+<script src="../assets/vendor/three/OrbitControls.js"></script>
+<script src="../assets/vendor/three/RoundedBoxGeometry.js"></script>
+<script src="_shared.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var IMAGE_PROMPT = [
+    '【主体 / 型号】为[具体手机品牌与型号，或通用 6.1 英寸三摄智能手机]设计一款保护壳，保护壳与机身比例、摄像头开孔、按键和充电接口位置必须匹配目标机型。',
+    '【材质 / 配色】半透明磨砂聚碳酸酯背板，柔雾硅胶全包边框；雾青绿为主色，暖橙色独立按键与镜头圈作小面积点缀，细腻磨砂颗粒、轻微透光、边缘有精致高光。',
+    '【产品设计细节】纤薄但有防摔感的全包结构，略高于屏幕与镜头的保护唇边，独立立体按键，底部精准开孔；真实三摄开孔与闪光灯、传感器位置一一对应，不多孔、不堵孔、不变形；无文字、无 Logo。',
+    '【场景】深墨绿到青绿色渐变的无缝发布会摄影棚，深色哑光台面，产品直立在低矮圆形展示台上，柔和接触阴影与微弱干净的地面倒影；一束克制的轮廓光勾勒边缘，背景简洁，无多余道具。',
+    '【灯光】左上方大型柔光箱作为主光，右侧低强度补光，青绿色与暖橙色轮廓光勾勒壳体边缘；高光柔和不过曝，暗部保留材质细节，避免廉价塑料感和彩色光污染。',
+    '【镜头 / 角度】85mm 中长焦产品摄影镜头，f/8，三脚架稳定拍摄；机身背面朝向镜头，约 30° 三分之二侧角，轻微俯拍 12°，完整展示镜头模组、侧边按键和厚度，透视自然。',
+    '【构图 / 留白】16:9 横版发布会产品主视觉，手机壳位于画面中右侧，约占画面高度的 76%；左侧保留约 35% 干净负空间供后期排版，视觉重心稳定，四周不裁切。',
+    '【画幅 / 用途】16:9 横版，用于中学 AI 产品设计课的发布会风格演示；如制作电商主图，可改为 4:5 竖版并重新安排留白。按所选工具支持的分辨率与比例参数设置。',
+    '【商业风格】高端消费电子发布会质感，真实产品摄影，工业设计准确，色彩克制，画面干净，材质可信，精细商业修图，清晰但不过度锐化。',
+    '【负面约束】不要任何文字、字母、Logo、水印、品牌标识、人物、手、多余手指；不要多余摄像头、镜头错位、孔洞重叠、按键融化、壳体破裂、手机比例错误；不要低清、模糊、噪点、过曝、死黑、强反光、过重倒影、背景杂乱、夸张科幻元素。',
+    '【生成后检查】对照目标机型检查孔位、按键和数量；若结构错误，优先补充参考图或改用更明确的机型描述，并逐轮小范围修改。'
+  ].join('\n');
+
+  var VIDEO_PROMPT = [
+    '【主体 / 型号】为[具体手机品牌与型号，或通用 6.1 英寸三摄智能手机]制作 8 秒商业产品广告中的保护壳主体；壳体比例、三摄开孔、按键和接口始终与同一目标机型一致。',
+    '【材质 / 配色】半透明磨砂雾青绿背板、柔雾硅胶边框，暖橙色独立按键与镜头圈点缀；磨砂颗粒和轻微透光质感真实，边缘高光细腻。',
+    '【产品设计细节】全包防摔结构，屏幕与镜头保护唇边，真实三摄开孔、闪光灯和传感器孔位准确；独立按键与底部接口清晰，全程不增加或减少镜头、孔洞和按键，不出现文字或 Logo。',
+    '【场景】深墨绿到青绿色渐变的无缝发布会摄影棚，深色哑光台面和低矮圆形展示台，柔和接触阴影与微弱地面倒影；背景干净，无人物、无多余道具。',
+    '【灯光】左上柔光主光、右侧弱补光、青绿与暖橙轮廓光；光线随镜头缓慢移动而自然扫过磨砂背板，高光不过曝，暗部细节保留，不出现闪烁或跳变。',
+    '【镜头 / 分镜】16:9，8 秒，24 或 30fps（以工具实际支持为准）。0—2 秒：镜头开孔与磨砂材质的缓慢微距推近；2—5 秒：围绕产品平滑环绕约 25°，同时轻微拉远，展示侧边按键与厚度；5—8 秒：继续拉远至完整三分之二产品视角并稳定停住，左侧保留排版留白。',
+    '【运动 / 节奏】缓慢、稳定、匀速的 dolly-in 与轻环绕，无快速切换、无甩镜、无旋转翻滚；产品始终保持直立和结构稳定，镜头运动幅度小，节奏精致克制，结尾至少停留 1 秒。',
+    '【构图 / 画幅】16:9 横版，主体位于中右侧，结尾约占画面高度 72%，左侧约 35% 干净负空间；按工具支持设置时长、帧率、比例与镜头参数。',
+    '【商业风格】高端消费电子发布会广告，真实产品摄影，工业设计准确，色彩克制，材质可信，精细商业调色，无夸张科幻特效。',
+    '【负面约束】不要文字、字母、Logo、水印、品牌标识、人物、手、多余手指；不要镜头数量变化、开孔漂移、壳体融化、按键变形、产品闪烁、纹理游动、身份变化、突然切镜；不要低清、模糊、过曝、死黑、强反光、背景杂乱和夸张光污染。',
+    '【适配提醒】并非所有图片 / 视频工具都支持时长、帧率、运镜或分镜参数；不支持时，请把以上内容改写为连续分镜描述，或拆成多个短镜头分别生成后剪辑，不保证一次生成成功。'
+  ].join('\n');
+
+  var promptText = document.getElementById('promptText');
+  var copyButton = document.getElementById('copyPromptBtn');
+  var copyLabel = document.getElementById('copyLabel');
+  var toastElement = document.getElementById('toast');
+  var toastTimer = 0;
+  var currentVersion = 'image';
+
+  function showToast(message){
+    toastElement.textContent = message;
+    toastElement.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      toastElement.classList.remove('show');
+    }, 2400);
+  }
+
+  function setVersion(version, focusTab){
+    currentVersion = version === 'video' ? 'video' : 'image';
+    var isVideo = currentVersion === 'video';
+    promptText.value = isVideo ? VIDEO_PROMPT : IMAGE_PROMPT;
+    document.getElementById('promptFullText').textContent = promptText.value;
+    document.getElementById('promptModalMeta').textContent = isVideo ?
+      '视频广告版 · 含 8 秒分镜、运镜、节奏与适配提醒；关闭后可在主页面编辑。' :
+      '图片生成版 · 含主体、材质、场景、灯光、镜头、构图和负面约束；关闭后可在主页面编辑。';
+    document.getElementById('versionCode').textContent = isVideo ? 'VIDEO / 8s COMMERCIAL CUT' : 'IMAGE / 16:9 KEY VISUAL';
+    document.getElementById('adaptNote').textContent = isVideo ?
+      '视频版增加分镜、运镜、时长与节奏；并非所有工具都支持这些参数，不支持时请改写为分镜或拆镜生成。仍需按具体工具调整并迭代。' :
+      '通用模板，需按具体 AI 图片工具调整；不保证一次生成。请检查机型、镜头孔位与文字约束，多生成几轮并迭代。';
+    var tabs = document.querySelectorAll('.version-btn');
+    for(var i=0;i<tabs.length;i++){
+      var selected = tabs[i].getAttribute('data-version') === currentVersion;
+      tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
+      tabs[i].tabIndex = selected ? 0 : -1;
+      if(selected && focusTab) tabs[i].focus();
+    }
+    promptText.scrollTop = 0;
+    promptText.classList.remove('flash');
+    void promptText.offsetWidth;
+    promptText.classList.add('flash');
+  }
+
+  var versionTabs = document.querySelectorAll('.version-btn');
+  for(var v=0;v<versionTabs.length;v++){
+    versionTabs[v].addEventListener('click', function(){
+      setVersion(this.getAttribute('data-version'), false);
+    });
+    versionTabs[v].addEventListener('keydown', function(event){
+      if(event.key === 'ArrowLeft' || event.key === 'ArrowRight'){
+        event.preventDefault();
+        setVersion(currentVersion === 'image' ? 'video' : 'image', true);
+      }
+    });
+  }
+
+  function legacyCopy(text){
+    var copied = false;
+    var temporary = null;
+    var wasReadOnly = promptText.hasAttribute('readonly');
+    try{
+      promptText.focus();
+      promptText.removeAttribute('readonly');
+      promptText.select();
+      promptText.setSelectionRange(0, promptText.value.length);
+      copied = document.execCommand('copy');
+      if(wasReadOnly) promptText.setAttribute('readonly','readonly');
+      if(!copied){
+        temporary = document.createElement('textarea');
+        temporary.value = text;
+        temporary.setAttribute('readonly','readonly');
+        temporary.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+        document.body.appendChild(temporary);
+        temporary.focus();
+        temporary.select();
+        temporary.setSelectionRange(0, text.length);
+        copied = document.execCommand('copy');
+      }
+    }catch(error){
+      copied = false;
+    }finally{
+      if(temporary && temporary.parentNode) temporary.parentNode.removeChild(temporary);
+      if(wasReadOnly) promptText.setAttribute('readonly','readonly');
+      if(!copied){
+        promptText.focus();
+        promptText.select();
+        promptText.setSelectionRange(0, promptText.value.length);
+      }
+    }
+    return copied;
+  }
+
+  copyButton.addEventListener('click', function(){
+    var text = promptText.value;
+    var label = currentVersion === 'video' ? '视频' : '图片';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast(label + '高级提示词已复制，可粘贴后按机型修改');
+      }).catch(function(){
+        if(legacyCopy(text)) showToast(label + '高级提示词已复制，可粘贴后按机型修改');
+        else showToast('已选中全文，请按 Ctrl / ⌘ + C 手动复制');
+      });
+    }else{
+      if(legacyCopy(text)) showToast(label + '高级提示词已复制，可粘贴后按机型修改');
+      else showToast('已选中全文，请按 Ctrl / ⌘ + C 手动复制');
+    }
+  });
+
+  setVersion('image', false);
+
+  var promptModal = document.getElementById('promptModal');
+  var promptFullText = document.getElementById('promptFullText');
+  var expandPromptBtn = document.getElementById('expandPromptBtn');
+  var closePromptModalBtn = document.getElementById('closePromptModalBtn');
+  var lastPromptFocus = null;
+
+  function openPromptModal(){
+    lastPromptFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : expandPromptBtn;
+    promptFullText.textContent = promptText.value;
+    promptFullText.scrollTop = 0;
+    promptModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closePromptModalBtn.focus();
+  }
+  function closePromptModal(){
+    if(promptModal.hidden) return;
+    promptModal.hidden = true;
+    document.body.style.overflow = '';
+    if(lastPromptFocus && lastPromptFocus.focus) lastPromptFocus.focus();
+  }
+  expandPromptBtn.addEventListener('click', openPromptModal);
+  closePromptModalBtn.addEventListener('click', closePromptModal);
+  document.getElementById('copyModalPromptBtn').addEventListener('click', function(){
+    copyButton.click();
+  });
+  promptModal.addEventListener('click', function(event){
+    if(event.target === promptModal) closePromptModal();
+  });
+  document.addEventListener('keydown', function(event){
+    if(promptModal.hidden) return;
+    if(event.key === 'Escape'){
+      event.preventDefault();
+      closePromptModal();
+      return;
+    }
+    if(event.key === 'Tab'){
+      var focusable = promptModal.querySelectorAll('button,[tabindex="0"]');
+      var first = focusable[0], last = focusable[focusable.length - 1];
+      if(event.shiftKey && document.activeElement === first){
+        event.preventDefault(); last.focus();
+      }else if(!event.shiftKey && document.activeElement === last){
+        event.preventDefault(); first.focus();
+      }
+    }
+  });
+  if(location.hash === '#prompt'){
+    setTimeout(function(){
+      document.getElementById('promptText').scrollIntoView({block:'center'});
+      openPromptModal();
+    }, 250);
+  }
+  if(location.search.indexOf('capture=1') >= 0){
+    document.body.classList.add('capture-mode');
+  }
+
+  var premiumCard = document.getElementById('premiumCard');
+  var fullscreenButton = document.getElementById('caseFullscreenBtn');
+  var fullscreenLabel = document.getElementById('caseFullLabel');
+  var focusFallback = false;
+  var fullscreenFallbackTimer = 0;
+
+  function isNativeCaseFullscreen(){
+    return document.fullscreenElement === premiumCard || document.webkitFullscreenElement === premiumCard;
+  }
+
+  function isCaseFullscreen(){
+    return isNativeCaseFullscreen() || focusFallback;
+  }
+
+  function updateCaseFullscreenButton(){
+    var active = isCaseFullscreen();
+    fullscreenButton.setAttribute('aria-pressed', active ? 'true' : 'false');
+    fullscreenLabel.textContent = active ? '退出全屏' : '模型全屏';
+  }
+
+  function resizeViewerSoon(){
+    setTimeout(resize,60);
+    setTimeout(resize,360);
+  }
+
+  function exitFocusFallback(){
+    if(!focusFallback) return;
+    focusFallback = false;
+    premiumCard.classList.remove('focus-fallback');
+    document.body.style.overflow = '';
+    updateCaseFullscreenButton();
+    resizeViewerSoon();
+  }
+
+  function enterFocusFallback(){
+    if(isNativeCaseFullscreen() || focusFallback) return;
+    clearTimeout(fullscreenFallbackTimer);
+    focusFallback = true;
+    premiumCard.classList.add('focus-fallback');
+    document.body.style.overflow = 'hidden';
+    updateCaseFullscreenButton();
+    resizeViewerSoon();
+    showToast('已切换为沉浸视图，按 Esc 或“退出全屏”返回');
+  }
+
+  fullscreenButton.addEventListener('click', function(){
+    if(isCaseFullscreen()){
+      if(focusFallback){
+        exitFocusFallback();
+        return;
+      }
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit){
+        try{
+          var result = exit.call(document);
+          if(result && result.catch) result.catch(function(){ showToast('未能退出全屏，请按 Esc'); });
+        }catch(error){ showToast('未能退出全屏，请按 Esc'); }
+      }
+      return;
+    }
+    var request = premiumCard.requestFullscreen || premiumCard.webkitRequestFullscreen;
+    if(!request){
+      enterFocusFallback();
+      return;
+    }
+    try{
+      var promise = request.call(premiumCard);
+      clearTimeout(fullscreenFallbackTimer);
+      fullscreenFallbackTimer = setTimeout(function(){
+        if(!isNativeCaseFullscreen()) enterFocusFallback();
+      },1100);
+      if(promise && promise.then){
+        promise.then(function(){
+          clearTimeout(fullscreenFallbackTimer);
+        }).catch(function(){
+          enterFocusFallback();
+        });
+      }
+    }catch(error){
+      enterFocusFallback();
+    }
+  });
+  document.addEventListener('fullscreenchange', function(){
+    if(isNativeCaseFullscreen()){
+      clearTimeout(fullscreenFallbackTimer);
+      if(focusFallback){
+        focusFallback = false;
+        premiumCard.classList.remove('focus-fallback');
+        document.body.style.overflow = '';
+      }
+    }
+    updateCaseFullscreenButton();
+    resizeViewerSoon();
+  });
+  document.addEventListener('webkitfullscreenchange', updateCaseFullscreenButton);
+  document.addEventListener('keydown', function(event){
+    if(event.key === 'Escape' && focusFallback){
+      event.preventDefault();
+      exitFocusFallback();
+    }
+  });
+
+  var loading = document.getElementById('loading');
+  var fatal = document.getElementById('fatal');
+  var fatalText = document.getElementById('fatalText');
+  var viewer = document.getElementById('viewer');
+
+  function showFatal(message){
+    loading.hidden = true;
+    fatal.hidden = false;
+    if(message) fatalText.textContent = message;
+  }
+
+  if(!window.THREE || !THREE.OrbitControls || !THREE.RoundedBoxGeometry){
+    showFatal('本地 3D 引擎或圆角几何体未能加载。请确认 assets/vendor/three 中的文件完整，并刷新页面；提示词复制不受影响。');
+    return;
+  }
+
+  var renderer;
+  try{
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+  }catch(error){
+    showFatal('当前浏览器或设备未能开启 WebGL。请换用新版 Chrome、Edge 或 Safari，并开启硬件加速后重试。');
+    return;
+  }
+
+  var pixelRatio = Math.min(window.devicePixelRatio || 1, 1.8);
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .96;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.domElement.setAttribute('aria-label','可旋转的概念手机壳。按住拖动旋转，滚轮或双指缩放。');
+  renderer.domElement.setAttribute('role','img');
+  renderer.domElement.tabIndex = 0;
+  viewer.insertBefore(renderer.domElement, viewer.firstChild);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(35, 1, .1, 60);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = .065;
+  controls.rotateSpeed = .62;
+  controls.zoomSpeed = .78;
+  controls.enablePan = false;
+  controls.minDistance = 6.6;
+  controls.maxDistance = 14.5;
+  controls.minPolarAngle = .34;
+  controls.maxPolarAngle = Math.PI / 2 - .035;
+  controls.mouseButtons = {
+    LEFT: THREE.MOUSE.ROTATE,
+    MIDDLE: THREE.MOUSE.DOLLY
+  };
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+
+  var reducedMotion = window.FX && FX.reducedMotion;
+  var autoSpin = !reducedMotion;
+  var userInteracting = false;
+  var lastInteraction = 0;
+  var cameraTween = null;
+  var needsRender = true;
+  var viewerVisible = true;
+  var defaultDistance = 11.75;
+  var defaultTarget = new THREE.Vector3(-.68, -.48, 0);
+  var defaultDirection = new THREE.Vector3(.52, .13, .845).normalize();
+
+  var autoRotateBtn = document.getElementById('autoRotateBtn');
+  var autoLabel = document.getElementById('autoLabel');
+
+  function syncAutoButton(){
+    autoRotateBtn.setAttribute('aria-pressed', autoSpin ? 'true' : 'false');
+    autoLabel.textContent = autoSpin ? '暂停旋转' : '自动旋转';
+  }
+  syncAutoButton();
+
+  autoRotateBtn.addEventListener('click', function(){
+    autoSpin = !autoSpin;
+    lastInteraction = performance.now();
+    syncAutoButton();
+  });
+  controls.addEventListener('change', function(){ needsRender = true; });
+  controls.addEventListener('start', function(){
+    userInteracting = true;
+    cameraTween = null;
+  });
+  controls.addEventListener('end', function(){
+    userInteracting = false;
+    lastInteraction = performance.now();
+  });
+
+  function defaultCameraPosition(){
+    return defaultTarget.clone().add(defaultDirection.clone().multiplyScalar(defaultDistance));
+  }
+
+  function setDefaultViewInstant(){
+    camera.position.copy(defaultCameraPosition());
+    controls.target.copy(defaultTarget);
+    camera.lookAt(defaultTarget);
+    controls.update();
+  }
+
+  function resetView(){
+    var toPosition = defaultCameraPosition();
+    if(reducedMotion){
+      camera.position.copy(toPosition);
+      controls.target.copy(defaultTarget);
+      controls.update();
+      return;
+    }
+    cameraTween = {
+      start: performance.now(),
+      duration: 620,
+      fromPosition: camera.position.clone(),
+      toPosition: toPosition,
+      fromTarget: controls.target.clone(),
+      toTarget: defaultTarget.clone()
+    };
+    userInteracting = false;
+    lastInteraction = performance.now();
+  }
+  document.getElementById('resetViewBtn').addEventListener('click', resetView);
+
+  function roundedRectPath(path, x, y, width, height, radius, reverse){
+    var r = Math.min(radius, width / 2, height / 2);
+    if(!reverse){
+      path.moveTo(x + r, y);
+      path.lineTo(x + width - r, y);
+      path.quadraticCurveTo(x + width, y, x + width, y + r);
+      path.lineTo(x + width, y + height - r);
+      path.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      path.lineTo(x + r, y + height);
+      path.quadraticCurveTo(x, y + height, x, y + height - r);
+      path.lineTo(x, y + r);
+      path.quadraticCurveTo(x, y, x + r, y);
+    }else{
+      path.moveTo(x + r, y);
+      path.quadraticCurveTo(x, y, x, y + r);
+      path.lineTo(x, y + height - r);
+      path.quadraticCurveTo(x, y + height, x + r, y + height);
+      path.lineTo(x + width - r, y + height);
+      path.quadraticCurveTo(x + width, y + height, x + width, y + height - r);
+      path.lineTo(x + width, y + r);
+      path.quadraticCurveTo(x + width, y, x + width - r, y);
+      path.lineTo(x + r, y);
+    }
+    path.closePath();
+    return path;
+  }
+
+  function roundedShape(width, height, radius, centered){
+    var x = centered ? -width / 2 : 0;
+    var y = centered ? -height / 2 : 0;
+    return roundedRectPath(new THREE.Shape(), x, y, width, height, radius, false);
+  }
+
+  function extrudeShape(shape, depth, bevel){
+    var geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: depth,
+      steps: 1,
+      curveSegments: 18,
+      bevelEnabled: bevel > 0,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 5
+    });
+    geometry.translate(0, 0, -depth / 2);
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function makeCanvas(sizeW, sizeH){
+    var canvas = document.createElement('canvas');
+    canvas.width = sizeW;
+    canvas.height = sizeH;
+    return canvas;
+  }
+
+  function makeBackTexture(){
+    var canvas = makeCanvas(512, 1024);
+    var ctx = canvas.getContext('2d');
+    var base = ctx.createLinearGradient(50, 40, 470, 980);
+    base.addColorStop(0, '#9edcc9');
+    base.addColorStop(.38, '#55b39e');
+    base.addColorStop(.7, '#48a992');
+    base.addColorStop(1, '#df7850');
+    ctx.fillStyle = base;
+    ctx.fillRect(0,0,512,1024);
+
+    var mintGlow = ctx.createRadialGradient(90,170,20,90,170,380);
+    mintGlow.addColorStop(0,'rgba(239,255,249,.82)');
+    mintGlow.addColorStop(.55,'rgba(194,241,225,.22)');
+    mintGlow.addColorStop(1,'rgba(194,241,225,0)');
+    ctx.fillStyle = mintGlow;
+    ctx.fillRect(0,0,512,1024);
+
+    var orangeGlow = ctx.createRadialGradient(470,790,10,470,790,390);
+    orangeGlow.addColorStop(0,'rgba(255,145,94,.72)');
+    orangeGlow.addColorStop(.48,'rgba(244,139,101,.25)');
+    orangeGlow.addColorStop(1,'rgba(244,139,101,0)');
+    ctx.fillStyle = orangeGlow;
+    ctx.fillRect(0,0,512,1024);
+
+    var seed = 37;
+    function random(){
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    for(var i=0;i<15000;i++){
+      var light = random() > .48 ? 255 : 31;
+      ctx.fillStyle = 'rgba(' + light + ',' + light + ',' + light + ',' + (random() * .026) + ')';
+      ctx.fillRect(random()*512, random()*1024, 1, 1);
+    }
+
+    var texture = new THREE.CanvasTexture(canvas);
+    texture.encoding = THREE.sRGBEncoding;
+    texture.repeat.set(1 / 2.75, 1 / 5.55);
+    texture.offset.set(.5, .5);
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  }
+
+  function makeScreenTexture(){
+    var canvas = makeCanvas(512, 1024);
+    var ctx = canvas.getContext('2d');
+    var bg = ctx.createLinearGradient(0,0,512,1024);
+    bg.addColorStop(0,'#071512');
+    bg.addColorStop(.55,'#102d27');
+    bg.addColorStop(1,'#07120f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,512,1024);
+
+    var glow = ctx.createRadialGradient(420,720,30,420,720,420);
+    glow.addColorStop(0,'rgba(231,120,75,.72)');
+    glow.addColorStop(.45,'rgba(202,103,73,.22)');
+    glow.addColorStop(1,'rgba(202,103,73,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,512,1024);
+
+    ctx.lineWidth = 34;
+    ctx.strokeStyle = 'rgba(166,231,208,.28)';
+    ctx.beginPath();
+    ctx.arc(90,260,250,-1.1,.9);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(220,255,243,.2)';
+    ctx.beginPath();
+    ctx.arc(90,260,300,-1.1,.9);
+    ctx.stroke();
+
+    var texture = new THREE.CanvasTexture(canvas);
+    texture.encoding = THREE.sRGBEncoding;
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  }
+
+  function makeContactTexture(){
+    var canvas = makeCanvas(256,256);
+    var ctx = canvas.getContext('2d');
+    var gradient = ctx.createRadialGradient(128,128,4,128,128,124);
+    gradient.addColorStop(0,'rgba(19,54,43,.34)');
+    gradient.addColorStop(.42,'rgba(19,54,43,.17)');
+    gradient.addColorStop(.74,'rgba(19,54,43,.045)');
+    gradient.addColorStop(1,'rgba(19,54,43,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,256,256);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  function createStudioEnvironment(){
+    var envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0xdde9e2);
+
+    function lightPanel(width, height, color, position){
+      var geometry = new THREE.PlaneGeometry(width,height);
+      var material = new THREE.MeshBasicMaterial({color:color, side:THREE.DoubleSide});
+      var mesh = new THREE.Mesh(geometry,material);
+      mesh.position.copy(position);
+      mesh.lookAt(0,0,0);
+      envScene.add(mesh);
+    }
+
+    lightPanel(5,9,new THREE.Color(2.35,2.48,2.34),new THREE.Vector3(-4,4,5));
+    lightPanel(4,7,new THREE.Color(1.05,1.48,1.32),new THREE.Vector3(4,1,3));
+    lightPanel(2.4,6,new THREE.Color(2.35,.88,.46),new THREE.Vector3(5,1,-3));
+    lightPanel(3,7,new THREE.Color(.42,1.9,1.55),new THREE.Vector3(-5,0,-2));
+    lightPanel(6,5,new THREE.Color(1.8,1.95,2.05),new THREE.Vector3(0,6,-1));
+
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var target = pmrem.fromScene(envScene,.055);
+    pmrem.dispose();
+    envScene.traverse(function(object){
+      if(object.isMesh){
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+    });
+    return target.texture;
+  }
+
+  scene.environment = createStudioEnvironment();
+
+  var hemisphere = new THREE.HemisphereLight(0xf5fff9,0x54736a,.62);
+  scene.add(hemisphere);
+
+  var keyLight = new THREE.DirectionalLight(0xfff8ed,1.25);
+  keyLight.position.set(-3,14,5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(window.innerWidth > 1500 ? 2048 : 1024, window.innerWidth > 1500 ? 2048 : 1024);
+  keyLight.shadow.camera.left = -5;
+  keyLight.shadow.camera.right = 5;
+  keyLight.shadow.camera.top = 7;
+  keyLight.shadow.camera.bottom = -6;
+  keyLight.shadow.camera.near = .5;
+  keyLight.shadow.camera.far = 22;
+  keyLight.shadow.bias = -.00035;
+  keyLight.shadow.normalBias = .025;
+  keyLight.shadow.radius = 4;
+  scene.add(keyLight);
+
+  var fillLight = new THREE.DirectionalLight(0xd9fff2,.42);
+  fillLight.position.set(5,2.5,5);
+  scene.add(fillLight);
+
+  var rimLight = new THREE.DirectionalLight(0xff9a6d,1.35);
+  rimLight.position.set(4,3,-5);
+  scene.add(rimLight);
+
+  var coolRim = new THREE.PointLight(0x63e4c5,.85,12,2);
+  coolRim.position.set(-3.6,1.1,-2.8);
+  scene.add(coolRim);
+
+  var floorY = -2.86;
+  var pedestalMaterial = new THREE.MeshPhysicalMaterial({
+    color:0x607b70,
+    roughness:.34,
+    metalness:.18,
+    clearcoat:.38,
+    clearcoatRoughness:.2
+  });
+  var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.54,2.66,.1,96),pedestalMaterial);
+  pedestal.scale.z = .62;
+  pedestal.position.y = floorY - .055;
+  pedestal.receiveShadow = true;
+  scene.add(pedestal);
+
+  var shadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(30,30),
+    new THREE.ShadowMaterial({color:0x020b09,opacity:.24})
+  );
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.y = floorY - .111;
+  shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
+
+  var contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.5,2.45),
+    new THREE.MeshBasicMaterial({
+      map:makeContactTexture(),
+      transparent:true,
+      opacity:.58,
+      depthWrite:false
+    })
+  );
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.set(.08,floorY+.003,.16);
+  contact.renderOrder = 2;
+  scene.add(contact);
+
+  var product = new THREE.Group();
+  product.position.y = -.065;
+  product.rotation.y = -.16;
+  product.rotation.z = -.035;
+  scene.add(product);
+
+  var W = 2.75;
+  var H = 5.55;
+  var cameraX = -1.10;
+  var cameraY = .93;
+  var cameraW = 1.20;
+  var cameraH = 1.42;
+  var cameraCenterX = cameraX + cameraW / 2;
+  var cameraCenterY = cameraY + cameraH / 2;
+
+  var frameMaterial = new THREE.MeshPhysicalMaterial({
+    color:0x3d9e89,
+    roughness:.36,
+    metalness:.04,
+    clearcoat:.75,
+    clearcoatRoughness:.2,
+    transparent:true,
+    opacity:.96,
+    transmission:.018,
+    thickness:.32,
+    ior:1.44,
+    envMapIntensity:.58
+  });
+  var backMaterial = new THREE.MeshPhysicalMaterial({
+    color:0xffffff,
+    map:makeBackTexture(),
+    roughness:.5,
+    metalness:.02,
+    clearcoat:.48,
+    clearcoatRoughness:.3,
+    transparent:true,
+    opacity:.98,
+    transmission:0,
+    thickness:.22,
+    ior:1.43,
+    envMapIntensity:.48
+  });
+  var darkBodyMaterial = new THREE.MeshPhysicalMaterial({
+    color:0x18332d,
+    roughness:.24,
+    metalness:.36,
+    clearcoat:.7,
+    clearcoatRoughness:.16
+  });
+  var metalMaterial = new THREE.MeshPhysicalMaterial({
+    color:0xb8d7cd,
+    roughness:.2,
+    metalness:.72,
+    clearcoat:.6,
+    envMapIntensity:1.35
+  });
+  var orangeMaterial = new THREE.MeshPhysicalMaterial({
+    color:0xe7784b,
+    roughness:.28,
+    metalness:.18,
+    clearcoat:.85,
+    clearcoatRoughness:.16
+  });
+  var lensMaterial = new THREE.MeshPhysicalMaterial({
+    color:0x071312,
+    roughness:.07,
+    metalness:.28,
+    clearcoat:1,
+    clearcoatRoughness:.03,
+    envMapIntensity:1.7
+  });
+
+  var frameShape = roundedShape(W,H,.39,true);
+  var frameHole = roundedRectPath(new THREE.Path(),-W/2+.115,-H/2+.115,W-.23,H-.23,.30,true);
+  frameShape.holes.push(frameHole);
+  var frame = new THREE.Mesh(extrudeShape(frameShape,.32,.035),frameMaterial);
+  product.add(frame);
+
+  var body = new THREE.Mesh(new THREE.RoundedBoxGeometry(2.51,5.30,.19,5,.29),darkBodyMaterial);
+  body.position.z = -.015;
+  product.add(body);
+
+  var backShape = roundedShape(W-.055,H-.055,.365,true);
+  var cameraHolePath = roundedRectPath(new THREE.Path(),cameraX,cameraY,cameraW,cameraH,.235,true);
+  backShape.holes.push(cameraHolePath);
+  var backPanel = new THREE.Mesh(extrudeShape(backShape,.085,.026),backMaterial);
+  backPanel.position.z = .115;
+  backPanel.castShadow = false;
+  product.add(backPanel);
+
+  var screenGeometry = new THREE.ShapeGeometry(roundedShape(2.40,5.18,.285,true),20);
+  var screenPositions = screenGeometry.attributes.position;
+  var screenUvs = [];
+  for(var s=0;s<screenPositions.count;s++){
+    screenUvs.push((screenPositions.getX(s)+1.2)/2.4,(screenPositions.getY(s)+2.59)/5.18);
+  }
+  screenGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(screenUvs,2));
+  var screen = new THREE.Mesh(screenGeometry,new THREE.MeshPhysicalMaterial({
+    map:makeScreenTexture(),
+    color:0xffffff,
+    roughness:.1,
+    metalness:.18,
+    clearcoat:1,
+    clearcoatRoughness:.04,
+    side:THREE.DoubleSide,
+    envMapIntensity:1.2
+  }));
+  screen.position.z = -.184;
+  product.add(screen);
+
+  var earpiece = new THREE.Mesh(new THREE.RoundedBoxGeometry(.48,.045,.018,3,.02),new THREE.MeshBasicMaterial({color:0x29443c}));
+  earpiece.position.set(0,2.43,-.197);
+  product.add(earpiece);
+  var frontCamera = new THREE.Mesh(new THREE.CircleGeometry(.047,24),new THREE.MeshBasicMaterial({color:0x07110f,side:THREE.DoubleSide}));
+  frontCamera.position.set(.39,2.43,-.199);
+  product.add(frontCamera);
+
+  var cameraRingShape = roundedShape(1.38,1.60,.29,false);
+  cameraRingShape.autoClose = true;
+  cameraRingShape.holes.push(roundedRectPath(new THREE.Path(),.09,.09,1.20,1.42,.225,true));
+  var cameraRing = new THREE.Mesh(extrudeShape(cameraRingShape,.07,.022),metalMaterial);
+  cameraRing.position.set(cameraX-.09,cameraY-.09,.177);
+  product.add(cameraRing);
+
+  var cameraBase = new THREE.Mesh(new THREE.RoundedBoxGeometry(1.04,1.25,.13,5,.205),new THREE.MeshPhysicalMaterial({
+    color:0x263c35,
+    roughness:.24,
+    metalness:.55,
+    clearcoat:.65
+  }));
+  cameraBase.position.set(cameraCenterX,cameraCenterY,.145);
+  product.add(cameraBase);
+
+  function addLens(x,y,r){
+    var group = new THREE.Group();
+    group.position.set(cameraCenterX+x,cameraCenterY+y,0);
+
+    var outer = new THREE.Mesh(new THREE.CylinderGeometry(r+.045,r+.045,.085,56),metalMaterial);
+    outer.rotation.x = Math.PI / 2;
+    outer.position.z = .235;
+    group.add(outer);
+
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(r+.006,.025,14,64),orangeMaterial);
+    ring.position.z = .283;
+    group.add(ring);
+
+    var glass = new THREE.Mesh(new THREE.CylinderGeometry(r,r,.032,56),lensMaterial);
+    glass.rotation.x = Math.PI / 2;
+    glass.position.z = .277;
+    group.add(glass);
+
+    var coating = new THREE.Mesh(new THREE.CircleGeometry(r*.78,48),new THREE.MeshPhysicalMaterial({
+      color:0x102c30,
+      roughness:.04,
+      metalness:.18,
+      clearcoat:1,
+      clearcoatRoughness:.02,
+      transparent:true,
+      opacity:.88,
+      envMapIntensity:1.9
+    }));
+    coating.position.z = .296;
+    group.add(coating);
+
+    var aperture = new THREE.Mesh(new THREE.CircleGeometry(r*.34,32),new THREE.MeshBasicMaterial({color:0x020706}));
+    aperture.position.z = .298;
+    group.add(aperture);
+
+    var highlight = new THREE.Mesh(new THREE.CircleGeometry(r*.17,20),new THREE.MeshBasicMaterial({
+      color:0xd9fff6,
+      transparent:true,
+      opacity:.72,
+      depthWrite:false
+    }));
+    highlight.position.set(-r*.27,r*.31,.301);
+    group.add(highlight);
+
+    var tinyHighlight = new THREE.Mesh(new THREE.CircleGeometry(r*.07,16),new THREE.MeshBasicMaterial({
+      color:0xffb08a,
+      transparent:true,
+      opacity:.75,
+      depthWrite:false
+    }));
+    tinyHighlight.position.set(r*.25,-r*.2,.302);
+    group.add(tinyHighlight);
+
+    product.add(group);
+  }
+
+  addLens(-.225,.285,.205);
+  addLens(.225,.02,.205);
+  addLens(-.225,-.285,.205);
+
+  var flash = new THREE.Mesh(new THREE.CylinderGeometry(.083,.083,.025,32),new THREE.MeshPhysicalMaterial({
+    color:0xffe1ad,
+    emissive:0xffb45f,
+    emissiveIntensity:.32,
+    roughness:.18,
+    metalness:.05,
+    clearcoat:1
+  }));
+  flash.rotation.x = Math.PI / 2;
+  flash.position.set(cameraCenterX+.235,cameraCenterY-.335,.242);
+  product.add(flash);
+
+  var sensor = new THREE.Mesh(new THREE.CircleGeometry(.047,24),new THREE.MeshBasicMaterial({color:0x0a1714}));
+  sensor.position.set(cameraCenterX+.235,cameraCenterY+.36,.222);
+  product.add(sensor);
+
+  function addButton(x,y,height,material){
+    var button = new THREE.Mesh(new THREE.RoundedBoxGeometry(.095,height,.145,4,.04),material);
+    button.position.set(x,y,.015);
+    product.add(button);
+  }
+  addButton(W/2+.035,.58,.76,orangeMaterial);
+  addButton(-W/2-.035,.97,.47,metalMaterial);
+  addButton(-W/2-.035,.39,.47,metalMaterial);
+  addButton(W/2+.035,-.48,.30,metalMaterial);
+
+  var port = new THREE.Mesh(new THREE.RoundedBoxGeometry(.52,.035,.12,3,.025),new THREE.MeshBasicMaterial({color:0x10251f}));
+  port.position.set(0,-H/2-.034,.015);
+  product.add(port);
+  for(var holeIndex=0;holeIndex<5;holeIndex++){
+    var speakerHole = new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.025,14),new THREE.MeshBasicMaterial({color:0x172d27}));
+    speakerHole.position.set(-.83+holeIndex*.12,-H/2-.027,.02);
+    product.add(speakerHole);
+  }
+
+  product.traverse(function(object){
+    if(object.isMesh){
+      object.castShadow = true;
+      object.receiveShadow = true;
+      if(object.material && object.material.transparent && object.material.opacity < .8){
+        object.castShadow = false;
+      }
+    }
+  });
+  backPanel.castShadow = false;
+  screen.castShadow = false;
+  frontCamera.castShadow = false;
+
+  function resize(){
+    var width = Math.max(1,viewer.clientWidth);
+    var height = Math.max(1,viewer.clientHeight);
+    renderer.setSize(width,height,false);
+    needsRender = true;
+    camera.aspect = width / height;
+    camera.fov = camera.aspect < 1.05 ? 41 : 35;
+    camera.updateProjectionMatrix();
+  }
+
+  resize();
+  setDefaultViewInstant();
+
+  if(window.ResizeObserver){
+    var resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(viewer);
+  }else{
+    window.addEventListener('resize',resize);
+  }
+  if('IntersectionObserver' in window){
+    var visibilityObserver = new IntersectionObserver(function(entries){
+      viewerVisible = !!entries[0] && entries[0].isIntersecting;
+      lastFrame = performance.now();
+      needsRender = true;
+    },{threshold:.02});
+    visibilityObserver.observe(viewer);
+  }
+  document.addEventListener('fullscreenchange',function(){ resizeViewerSoon(); });
+  document.addEventListener('webkitfullscreenchange',function(){ resizeViewerSoon(); });
+
+  renderer.domElement.addEventListener('webglcontextlost',function(event){
+    event.preventDefault();
+    showFatal('3D 图形上下文已丢失，请刷新页面重新进入；提示词与复制功能仍可使用。');
+  });
+
+  var paused = false;
+  if(window.FX && typeof FX.onPause === 'function'){
+    FX.onPause(function(){ paused = true; });
+    FX.onResume(function(){ paused = false; lastInteraction = performance.now(); });
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden) paused = true;
+    else if(!window.FX || !FX.inIframe) paused = false;
+  });
+
+  var lastFrame = performance.now();
+  function animate(now){
+    requestAnimationFrame(animate);
+    if(paused || document.hidden || !viewerVisible){
+      lastFrame = now;
+      return;
+    }
+    var delta = Math.min(.05,(now-lastFrame)/1000);
+    lastFrame = now;
+
+    if(cameraTween){
+      var progress = Math.min(1,(now-cameraTween.start)/cameraTween.duration);
+      var eased = progress < .5 ? 4*progress*progress*progress : 1-Math.pow(-2*progress+2,3)/2;
+      camera.position.lerpVectors(cameraTween.fromPosition,cameraTween.toPosition,eased);
+      controls.target.lerpVectors(cameraTween.fromTarget,cameraTween.toTarget,eased);
+      camera.lookAt(controls.target);
+      needsRender = true;
+      if(progress >= 1){
+        cameraTween = null;
+        controls.update();
+      }
+    }else{
+      controls.autoRotate = autoSpin && !userInteracting && now-lastInteraction > 1400;
+      controls.autoRotateSpeed = .55;
+      if(controls.update(delta)) needsRender = true;
+    }
+
+    if(needsRender){
+      renderer.render(scene,camera);
+      needsRender = false;
+    }
+  }
+
+  loading.hidden = true;
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

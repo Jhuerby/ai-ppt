@@ -1,633 +1,503 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-themes="aurora,cyberpunk-neon,rainbow-gradient,tokyo-night,catppuccin-mocha">
+<html lang="zh-CN" data-themes="classroom-light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>让AI听你的</title>
+<title>让 AI 听你的 · 中学生 AI 创造与安全课</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23087f6d'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='white'%3EAI%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" id="theme-link" href="assets/themes/aurora.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/classroom-light.css">
 <link rel="stylesheet" href="assets/animations/animations.css">
-<link rel="stylesheet" href="style.css">
 <style>
-/* 本课专用微调：大数字、菜单网格、公式条（沿用主题 token，不写死颜色） */
-.tpl-presenter-mode-reveal .big-time{font-family:var(--font-mono,monospace);font-size:clamp(64px,8vw,120px);font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tpl-presenter-mode-reveal .formula{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:clamp(20px,2.6vw,34px);font-weight:700;color:var(--text-1);margin-top:24px}
-.tpl-presenter-mode-reveal .formula .step{padding:12px 20px;border:1px solid var(--border-strong,var(--border));border-radius:14px;background:var(--surface)}
-.tpl-presenter-mode-reveal .formula .arrow{color:var(--accent);font-weight:800}
-.tpl-presenter-mode-reveal .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
-.tpl-presenter-mode-reveal .menu-grid .card{padding:18px 20px}
-.tpl-presenter-mode-reveal .menu-grid h4{font-size:16px;margin-bottom:6px}
-.tpl-presenter-mode-reveal .menu-grid p{font-size:13px}
-.tpl-presenter-mode-reveal .vs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
-.tpl-presenter-mode-reveal .vs .card{padding:24px}
-.tpl-presenter-mode-reveal .vs .lab{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:10px}
-.tpl-presenter-mode-reveal .vs .good{color:var(--accent);font-weight:700}
-.tpl-presenter-mode-reveal .src{font-size:12px;color:var(--text-3);margin-top:14px}
-.tpl-presenter-mode-reveal .mini{font-size:14px;color:var(--text-2);line-height:1.7}
-.tpl-presenter-mode-reveal .brand-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.tpl-presenter-mode-reveal .brand{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-size:14px;color:var(--text-1);font-weight:600}
-.tpl-presenter-mode-reveal .brand img{width:26px;height:26px;object-fit:contain;filter:brightness(0) invert(1)}
-.tpl-presenter-mode-reveal .brand img.rgb,.tpl-presenter-mode-reveal .mini-logos img.rgb{filter:none}
-.tpl-presenter-mode-reveal .mini-logos{display:flex;gap:9px;align-items:center;margin-top:10px}
-.tpl-presenter-mode-reveal .mini-logos img{width:24px;height:24px;object-fit:contain;filter:brightness(0) invert(1);opacity:.92}
-.tpl-presenter-mode-reveal .fs-btn{position:absolute;right:6%;bottom:13%;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-2);color:var(--text-1);font:600 14px var(--font-sans);cursor:pointer;backdrop-filter:blur(12px);transition:transform .18s ease,background .18s ease,color .18s ease}
-.tpl-presenter-mode-reveal .fs-btn:hover{transform:translateY(-2px);background:var(--accent);color:var(--accent-ink)}
+  .tpl-presenter-mode-reveal .slide{padding:82px 96px 86px;justify-content:center}
+  .tpl-presenter-mode-reveal .kicker{font-size:17px;font-weight:800;letter-spacing:.16em;color:var(--accent);margin:0 0 16px}
+  .tpl-presenter-mode-reveal .h1{font-size:104px;line-height:1.04;letter-spacing:-.045em;margin:0 0 24px;max-width:1450px}
+  .tpl-presenter-mode-reveal .h2{font-size:56px;line-height:1.15;letter-spacing:-.025em;margin:0 0 28px;padding:0 0 18px}
+  .tpl-presenter-mode-reveal .h2::after{content:"";position:absolute;left:0;bottom:0;width:82px;height:5px;border-radius:9px;background:var(--grad)}
+  .tpl-presenter-mode-reveal .lede{font-size:27px;line-height:1.55;color:var(--text-2);margin:0}
+  .tpl-presenter-mode-reveal .mini{font-size:20px;line-height:1.55;color:var(--text-2);margin:0}
+  .tpl-presenter-mode-reveal .src{font-size:15px;line-height:1.5;color:var(--text-3);margin:14px 0 0}
+  .tpl-presenter-mode-reveal .mt-s{margin-top:12px}.tpl-presenter-mode-reveal .mt-m{margin-top:24px}.tpl-presenter-mode-reveal .mt-l{margin-top:34px}
+  .tpl-presenter-mode-reveal .grid{display:grid;gap:22px}.tpl-presenter-mode-reveal .g2{grid-template-columns:1fr 1fr}.tpl-presenter-mode-reveal .g3{grid-template-columns:repeat(3,1fr)}.tpl-presenter-mode-reveal .g4{grid-template-columns:repeat(4,1fr)}
+  .tpl-presenter-mode-reveal .card{background:#fff;border:1px solid var(--border);border-radius:22px;padding:28px 30px;box-shadow:0 10px 30px rgba(30,66,52,.055);margin:0}
+  .tpl-presenter-mode-reveal .card h3,.tpl-presenter-mode-reveal .card h4{font-size:27px;line-height:1.25;margin:0 0 12px;color:var(--text-1)}
+  .tpl-presenter-mode-reveal .card p{font-size:21px;line-height:1.55;color:var(--text-2);margin:0}
+  .tpl-presenter-mode-reveal .card .num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--grad-soft);color:var(--accent);font:900 20px var(--font-mono);margin-bottom:16px}
+  .tpl-presenter-mode-reveal .card.accent{border-top:4px solid var(--accent)}
+  .tpl-presenter-mode-reveal .card.blue{border-top:4px solid var(--accent-2)}
+  .tpl-presenter-mode-reveal .card.orange{border-top:4px solid var(--accent-3)}
+  .tpl-presenter-mode-reveal .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:17px;font-weight:700;color:var(--text-2)}
+  .tpl-presenter-mode-reveal .pill.green{color:var(--accent);background:#e7f5f0;border-color:#c6e7dc}
+  .tpl-presenter-mode-reveal .pill.orange{color:var(--accent-3);background:#fff2e9;border-color:#f4d8c4}
+  .tpl-presenter-mode-reveal .pill.red{color:var(--bad);background:#fff0f3;border-color:#f1ccd4}
+  .tpl-presenter-mode-reveal .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 24px;border-radius:13px;border:1px solid var(--border-strong);background:#fff;color:var(--text-1);font:800 19px var(--font-sans);text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+  .tpl-presenter-mode-reveal .btn:hover{transform:translateY(-2px);background:#eef7f3}
+  .tpl-presenter-mode-reveal .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tpl-presenter-mode-reveal .btn.blue{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+  .tpl-presenter-mode-reveal .fs-btn{position:absolute;right:96px;bottom:28px;z-index:30;padding:8px 15px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.85);color:var(--text-3);font:600 13px var(--font-sans);cursor:pointer}
+  .tpl-presenter-mode-reveal .deck-footer{bottom:26px;left:96px;right:220px;font-size:14px;color:var(--text-3)}
+  .tpl-presenter-mode-reveal .deck-header{top:24px;left:96px;right:96px;font-size:13px;color:var(--text-3)}
+  .tpl-presenter-mode-reveal .slide-number{font-weight:700;letter-spacing:.06em}
 
-/* ===== 版式优化：固定 1920 画布下的字号、留白与视觉层次 ===== */
-.tpl-presenter-mode-reveal .slide{padding:88px 110px}
-.tpl-presenter-mode-reveal .kicker{font-size:19px;margin-bottom:24px;letter-spacing:.18em}
-.tpl-presenter-mode-reveal .h1{font-size:116px;line-height:1.05;margin-bottom:32px;letter-spacing:-.03em}
-.tpl-presenter-mode-reveal .h2{font-size:64px;line-height:1.16;margin-bottom:42px;position:relative;padding-bottom:24px}
-.tpl-presenter-mode-reveal .h2::after{content:"";position:absolute;left:0;bottom:0;width:96px;height:5px;border-radius:3px;background:var(--grad)}
-.tpl-presenter-mode-reveal .lede{font-size:31px;line-height:1.52}
-.tpl-presenter-mode-reveal .mini{font-size:22px;line-height:1.6}
-.tpl-presenter-mode-reveal .src{font-size:18px;margin-top:22px}
-.tpl-presenter-mode-reveal .grid{gap:30px}
-.tpl-presenter-mode-reveal .mt-s{margin-top:14px}
-.tpl-presenter-mode-reveal .mt-m{margin-top:28px}
-.tpl-presenter-mode-reveal .mt-l{margin-top:46px}
-.tpl-presenter-mode-reveal .stack>*+*{margin-top:26px}
-.tpl-presenter-mode-reveal .card{padding:38px 42px;border-radius:24px}
-.tpl-presenter-mode-reveal .card h4{font-size:29px;margin-bottom:16px}
-.tpl-presenter-mode-reveal .card .dim{font-size:23px;line-height:1.55}
-.tpl-presenter-mode-reveal .card-accent{border-top:0}
-.tpl-presenter-mode-reveal .card-accent::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad);border-radius:24px 24px 0 0}
-.tpl-presenter-mode-reveal .menu-grid{gap:24px;margin-top:44px}
-.tpl-presenter-mode-reveal .menu-grid .card{padding:32px 34px}
-.tpl-presenter-mode-reveal .menu-grid h4{font-size:26px;margin-bottom:12px}
-.tpl-presenter-mode-reveal .menu-grid p{font-size:21px}
-.tpl-presenter-mode-reveal .agenda-row{grid-template-columns:80px 1fr auto;gap:26px;padding:20px 28px;margin-bottom:12px;border-radius:16px}
-.tpl-presenter-mode-reveal .agenda-row .num{font-size:30px}
-.tpl-presenter-mode-reveal .agenda-row .t{font-size:29px}
-.tpl-presenter-mode-reveal .agenda-row .d{font-size:21px;padding:8px 18px;border-radius:999px;background:var(--surface-2)}
-.tpl-presenter-mode-reveal .formula{gap:20px;margin-top:48px;font-size:40px}
-.tpl-presenter-mode-reveal .formula .step{padding:24px 34px;border-radius:22px}
-.tpl-presenter-mode-reveal .vs{gap:30px;margin-top:44px}
-.tpl-presenter-mode-reveal .vs .card{padding:44px}
-.tpl-presenter-mode-reveal .vs .lab{font-size:21px;margin-bottom:18px}
-.tpl-presenter-mode-reveal .big-time{font-size:180px}
-.tpl-presenter-mode-reveal .rule-row{grid-template-columns:76px 1fr;gap:26px;padding:26px 30px;margin-bottom:20px;border-radius:18px}
-.tpl-presenter-mode-reveal .rule-row .num{font-size:40px}
-.tpl-presenter-mode-reveal .rule-row b{font-size:27px;margin-bottom:10px}
-.tpl-presenter-mode-reveal .rule-row .dim{font-size:22px}
-.tpl-presenter-mode-reveal .code-block{font-size:22px;padding:34px 40px;border-radius:20px;line-height:1.7}
-.tpl-presenter-mode-reveal .brand-row{gap:16px;margin-top:24px}
-.tpl-presenter-mode-reveal .brand{padding:13px 20px;font-size:22px;border-radius:16px;gap:12px}
-.tpl-presenter-mode-reveal .brand img{width:40px;height:40px}
-.tpl-presenter-mode-reveal .mini-logos{gap:16px;margin-top:18px}
-.tpl-presenter-mode-reveal .mini-logos img{width:38px;height:38px}
-.tpl-presenter-mode-reveal .fs-btn{padding:15px 28px;font-size:20px;right:6%;bottom:11%}
-.tpl-presenter-mode-reveal .slide:first-child::before{content:"";position:absolute;width:980px;height:980px;right:-220px;top:-300px;border-radius:50%;background:radial-gradient(circle,rgba(94,242,198,.16),transparent 62%);pointer-events:none}
-.tpl-presenter-mode-reveal .slide:first-child .h1{font-size:132px;letter-spacing:-.04em}
-.tpl-presenter-mode-reveal .slide:first-child .lede{max-width:36ch;font-size:34px;line-height:1.5;border-left:4px solid var(--accent);padding-left:24px}
-.tpl-presenter-mode-reveal .slide:first-child::after{content:"AI";position:absolute;right:90px;top:50%;transform:translateY(-50%);font-size:460px;font-weight:800;letter-spacing:-.06em;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(232,240,255,.07);pointer-events:none;z-index:0}
-.tpl-presenter-mode-reveal .grid.g2 .card{min-height:300px;display:flex;flex-direction:column;justify-content:center}
+  /* 封面 */
+  .tpl-presenter-mode-reveal .cover{background:linear-gradient(118deg,#f8fbf9 0%,#f2f8f5 54%,#eaf2fc 100%)}
+  .tpl-presenter-mode-reveal .cover .copy{position:relative;z-index:2;width:1050px;margin-top:0}
+  .tpl-presenter-mode-reveal .cover .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+  .tpl-presenter-mode-reveal .cover .eyebrow b{font-size:18px;color:var(--accent);letter-spacing:.14em}
+  .tpl-presenter-mode-reveal .cover .eyebrow span{font-size:17px;color:var(--text-3)}
+  .tpl-presenter-mode-reveal .cover h1 span{color:var(--accent);position:relative;white-space:nowrap}
+  .tpl-presenter-mode-reveal .cover h1 span::after{content:"";position:absolute;left:4px;right:0;bottom:2px;height:13px;background:#bce7da;z-index:-1;border-radius:4px;transform:rotate(-1deg)}
+  .tpl-presenter-mode-reveal .cover .lede{max-width:900px;font-size:30px;border-left:5px solid var(--accent);padding-left:24px}
+  .tpl-presenter-mode-reveal .cover .meta{display:flex;gap:12px;margin-top:34px}
+  .tpl-presenter-mode-reveal .cover .visual{position:absolute;right:50px;top:142px;width:620px;height:620px;pointer-events:none}
+  .tpl-presenter-mode-reveal .cover .visual::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(circle,rgba(126,211,184,.24),rgba(151,190,235,.12) 48%,transparent 70%);filter:blur(10px)}
+  .tpl-presenter-mode-reveal .cover .visual::after{content:"";position:absolute;inset:3% -5%;border:1px solid rgba(43,139,116,.13);border-radius:50%;transform:rotate(-18deg)}
+  .tpl-presenter-mode-reveal .cover .logo-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:14px;width:100%;height:100%;transform:perspective(1100px) rotateY(-5deg) rotate(2deg)}
+  .tpl-presenter-mode-reveal .cover .orb{position:relative;min-width:0;min-height:0;border-radius:27px;background:rgba(255,255,255,.92);box-shadow:0 18px 42px rgba(28,69,55,.11),inset 0 1px 0 #fff;border:1px solid rgba(185,205,194,.72);display:grid;place-items:center}
+  .tpl-presenter-mode-reveal .cover .orb img{width:52px;height:52px;object-fit:contain}
+  .tpl-presenter-mode-reveal .cover .orb:nth-child(3n){transform:rotate(2.4deg)}
+  .tpl-presenter-mode-reveal .cover .orb:nth-child(3n+1){transform:rotate(-2deg)}
+  .tpl-presenter-mode-reveal .cover .orb.main{grid-column:span 2;grid-row:span 2;border-radius:46px;transform:rotate(-2deg);background:linear-gradient(145deg,#fff 10%,#e2f4ec 72%,#d8eaf7);box-shadow:0 30px 70px rgba(24,83,65,.19);border-color:rgba(139,196,174,.65)}
+  .tpl-presenter-mode-reveal .cover .orb.main::after{content:"YOUR IDEA → AI TOOL";position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#527a6b;font:800 12px var(--font-mono);letter-spacing:.12em}
+  .tpl-presenter-mode-reveal .cover .orb.main img{width:126px;height:126px}
+  .tpl-presenter-mode-reveal .cover .orb.more{display:flex;flex-direction:column;gap:5px;color:#245647;background:rgba(232,245,238,.86);font-size:17px;font-weight:800;line-height:1.25;text-align:center;transform:rotate(2deg)}
+  .tpl-presenter-mode-reveal .cover .orb.more b{font:900 31px var(--font-mono);color:var(--accent)}
+  .tpl-presenter-mode-reveal .cover .orb.more small{font-size:12px;color:#6b8579}
+  .tpl-presenter-mode-reveal .cover .path{position:absolute;right:96px;bottom:72px;font:800 18px var(--font-mono);color:var(--text-3);letter-spacing:.08em}
 
-/* ===== Vibe 特效台：九宫格总览页 / 内嵌 iframe 演示页 / 兜底打开按钮 ===== */
-.tpl-presenter-mode-reveal .fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
-.tpl-presenter-mode-reveal .fx-card{position:relative;display:block;padding:20px 24px;border-radius:18px;
-  text-decoration:none;color:var(--text-1);min-height:158px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.tpl-presenter-mode-reveal .fx-card:hover{transform:translateY(-4px);border-color:var(--border-strong);
-  box-shadow:0 18px 44px rgba(0,0,0,.45)}
-.tpl-presenter-mode-reveal .fx-card .ico{font-size:30px;line-height:1;margin-bottom:10px}
-.tpl-presenter-mode-reveal .fx-card h4{font-size:22px;margin-bottom:5px}
-.tpl-presenter-mode-reveal .fx-card p{font-size:15px;color:var(--text-2);line-height:1.45}
-.tpl-presenter-mode-reveal .fx-card .go{position:absolute;right:20px;bottom:16px;font:700 13px var(--font-mono,monospace);
-  color:var(--accent);opacity:0;transition:opacity .16s ease}
-.tpl-presenter-mode-reveal .fx-card:hover .go{opacity:1}
-.tpl-presenter-mode-reveal .fx-card .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;
-  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
-.tpl-presenter-mode-reveal .fx-card .tag.green{color:var(--accent);border-color:rgba(94,242,198,.4)}
-.tpl-presenter-mode-reveal .fx-card .tag.blue{color:var(--accent-2);border-color:rgba(122,162,255,.4)}
-.tpl-presenter-mode-reveal .fx-card .tag.purple{color:var(--accent-3);border-color:rgba(201,132,255,.4)}
-.tpl-presenter-mode-reveal .fx-card .tag.warn{color:var(--warn);border-color:rgba(255,210,122,.4)}
-.tpl-presenter-mode-reveal .fx-card .tag.bad{color:var(--bad);border-color:rgba(255,138,176,.4)}
-.tpl-presenter-mode-reveal .slide.fx-embed{justify-content:flex-start}
-.tpl-presenter-mode-reveal .fx-frame-wrap{position:absolute;left:110px;right:110px;top:296px;bottom:60px;z-index:1;
-  border-radius:20px;overflow:hidden;border:1px solid var(--border-strong);
-  box-shadow:var(--shadow-lg);background:#05071a}
-.tpl-presenter-mode-reveal iframe.fx-frame{width:100%;height:100%;border:0;display:block;background:#05071a}
-.tpl-presenter-mode-reveal .fx-open{position:absolute;right:110px;top:118px;bottom:auto;z-index:5}
-.tpl-presenter-mode-reveal .fx-go{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;margin:0 8px;
-  border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text-1);
-  font:700 18px var(--font-sans);text-decoration:none;transition:transform .15s ease,background .15s ease}
-.tpl-presenter-mode-reveal .fx-go:hover{transform:translateY(-2px);background:var(--accent);color:var(--accent-ink)}
+  /* 品牌墙 */
+  .tpl-presenter-mode-reveal .brand-wall{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:6px}
+  .tpl-presenter-mode-reveal .brand-card{height:132px;background:#fff;border:1px solid var(--border);border-radius:20px;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 8px 24px rgba(30,66,52,.045)}
+  .tpl-presenter-mode-reveal .brand-card img{width:48px;height:48px;object-fit:contain}
+  .tpl-presenter-mode-reveal .brand-card b{font-size:23px;white-space:nowrap}
+  .tpl-presenter-mode-reveal .brand-card small{display:block;font-size:14px;color:var(--text-3);margin-top:5px;font-weight:600}
+  .tpl-presenter-mode-reveal .brand-note{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:26px}
+  .tpl-presenter-mode-reveal .brand-note .quote{font-size:29px;line-height:1.45;font-weight:800;color:var(--text-1)}
+  .tpl-presenter-mode-reveal .brand-note .quote em{font-style:normal;color:var(--accent)}
 
-/* ===== AI 安全宣贯页 ===== */
-.tpl-presenter-mode-reveal .safety-slide .safety-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;margin-top:34px}
-.tpl-presenter-mode-reveal .safety-slide .safety-scenarios{display:grid;gap:18px}
-.tpl-presenter-mode-reveal .safety-slide .safety-scene{display:grid;grid-template-columns:66px 1fr;gap:20px;padding:26px 30px;border-radius:22px;
-  border:1px solid var(--border);background:var(--surface);text-decoration:none;color:var(--text-1);transition:transform .16s ease,border-color .16s ease}
-.tpl-presenter-mode-reveal .safety-slide a.safety-scene:hover{transform:translateY(-3px);border-color:var(--bad)}
-.tpl-presenter-mode-reveal .safety-slide .safety-scene .ico{width:66px;height:66px;display:grid;place-items:center;border-radius:18px;
-  background:var(--grad-soft);font-size:36px}
-.tpl-presenter-mode-reveal .safety-slide .safety-scene h3{font-size:28px;margin-bottom:8px}
-.tpl-presenter-mode-reveal .safety-slide .safety-scene p{font-size:20px;line-height:1.5;color:var(--text-2)}
-.tpl-presenter-mode-reveal .safety-slide .safety-scene .enter{display:inline-block;margin-top:10px;font-size:17px;font-weight:700;color:var(--accent)}
-.tpl-presenter-mode-reveal .safety-slide .safety-code{padding:34px 38px;border-radius:26px;border:1px solid rgba(94,242,198,.26);
-  background:linear-gradient(155deg,rgba(94,242,198,.09),rgba(122,162,255,.06));display:flex;flex-direction:column;justify-content:center}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .lab{font:700 16px var(--font-mono,monospace);letter-spacing:.14em;color:var(--accent);margin-bottom:24px}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .step{text-align:center;padding:18px 8px;border-radius:16px;background:rgba(6,10,28,.42);border:1px solid var(--border)}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .step b{display:block;font-size:38px;color:var(--accent);margin-bottom:8px}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .step strong{font-size:24px}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .rules{margin-top:24px;display:grid;gap:13px}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .rules p{font-size:21px;line-height:1.45;color:var(--text-2)}
-.tpl-presenter-mode-reveal .safety-slide .safety-code .rules strong{color:var(--text-1)}
-.tpl-presenter-mode-reveal .safety-slide .safety-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
-.tpl-presenter-mode-reveal .safety-slide .safety-actions .fx-go{font-size:19px;padding:13px 25px}
-.tpl-presenter-mode-reveal .safety-slide .safety-foot{text-align:center;margin:18px 0 0;font-size:17px;color:var(--text-3)}
+  /* 路线 */
+  .tpl-presenter-mode-reveal .route{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:30px}
+  .tpl-presenter-mode-reveal .route .step{position:relative;min-height:380px;padding:30px 28px;background:#fff;border:1px solid var(--border);border-radius:24px}
+  .tpl-presenter-mode-reveal .route .step .time{font:900 18px var(--font-mono);color:var(--accent);letter-spacing:.06em}
+  .tpl-presenter-mode-reveal .route .step .icon{font-size:52px;margin:24px 0 18px}
+  .tpl-presenter-mode-reveal .route .step h3{font-size:32px;margin-bottom:14px}
+  .tpl-presenter-mode-reveal .route .step p{font-size:21px;line-height:1.55;color:var(--text-2)}
+  .tpl-presenter-mode-reveal .route .step .pages{position:absolute;left:28px;bottom:24px;font-size:16px;color:var(--text-3)}
+  .tpl-presenter-mode-reveal .route .step:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;z-index:2;width:40px;height:40px;border-radius:50%;background:var(--text-1);color:#fff;display:grid;place-items:center;font-size:20px}
+
+  /* 演示三联 */
+  .tpl-presenter-mode-reveal .demo-card{min-height:430px;display:flex;flex-direction:column}
+  .tpl-presenter-mode-reveal .demo-card .icon{width:78px;height:78px;border-radius:22px;display:grid;place-items:center;font-size:40px;background:var(--grad-soft);margin-bottom:24px}
+  .tpl-presenter-mode-reveal .demo-card h3{font-size:31px}
+  .tpl-presenter-mode-reveal .demo-card p{font-size:22px}
+  .tpl-presenter-mode-reveal .demo-card .question{margin-top:auto;padding-top:24px;font-size:20px;font-weight:800;color:var(--accent)}
+  .tpl-presenter-mode-reveal .demo-card .tool{margin-top:14px}
+
+  /* 原理 */
+  .tpl-presenter-mode-reveal .brain{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:stretch}
+  .tpl-presenter-mode-reveal .chain{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .tpl-presenter-mode-reveal .chain span{padding:14px 20px;background:#fff;border:1px solid var(--border);border-radius:14px;font-size:23px;font-weight:700}
+  .tpl-presenter-mode-reveal .chain i{font-style:normal;color:var(--accent);font-size:26px;font-weight:900}
+  .tpl-presenter-mode-reveal .predict{font-size:36px;line-height:1.5;font-weight:800;margin:26px 0 0}
+  .tpl-presenter-mode-reveal .predict em{font-style:normal;color:var(--accent);background:#e2f4ed;padding:0 10px;border-radius:8px}
+  .tpl-presenter-mode-reveal .notice{padding:24px 28px;border-left:5px solid var(--accent-3);background:#fff7ef;border-radius:0 18px 18px 0;font-size:22px;line-height:1.6;color:var(--text-2)}
+
+  /* 公式 */
+  .tpl-presenter-mode-reveal .formula{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:22px}
+  .tpl-presenter-mode-reveal .formula .part{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px 20px;min-height:185px}
+  .tpl-presenter-mode-reveal .formula .part b{display:block;font-size:29px;color:var(--accent);margin-bottom:10px}
+  .tpl-presenter-mode-reveal .formula .part strong{display:block;font-size:24px;margin-bottom:8px}
+  .tpl-presenter-mode-reveal .formula .part span{font-size:20px;line-height:1.5;color:var(--text-2)}
+  .tpl-presenter-mode-reveal .example{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;margin-top:24px}
+  .tpl-presenter-mode-reveal .prompt{border-radius:18px;padding:24px 28px;font-size:21px;line-height:1.65;margin:0}
+  .tpl-presenter-mode-reveal .prompt.bad{background:#f3f5f4;color:var(--text-3);border:1px dashed var(--border-strong)}
+  .tpl-presenter-mode-reveal .prompt.good{background:#153b32;color:#ecfff8;border:1px solid #153b32;box-shadow:0 14px 34px rgba(21,59,50,.16)}
+  .tpl-presenter-mode-reveal .prompt .lab{display:block;font:800 15px var(--font-mono);letter-spacing:.12em;margin-bottom:10px;color:var(--text-3)}
+  .tpl-presenter-mode-reveal .prompt.good .lab{color:#7ce4c9}
+
+  /* 手机壳 */
+  .tpl-presenter-mode-reveal .product-layout{display:grid;grid-template-columns:1fr 1.35fr;gap:26px;margin-top:8px}
+  .tpl-presenter-mode-reveal .product-visual{position:relative;min-height:480px;border-radius:26px;overflow:hidden;border:1px solid #c8ddd2;background:#081d1c;display:flex;align-items:center;justify-content:center}
+  .tpl-presenter-mode-reveal .product-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%}
+  .tpl-presenter-mode-reveal .product-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,rgba(3,15,13,.48));pointer-events:none}
+  .tpl-presenter-mode-reveal .product-visual .caption{position:absolute;z-index:2;left:24px;bottom:20px;padding:9px 15px;border-radius:9px;background:rgba(4,25,22,.76);border:1px solid rgba(173,225,204,.24);backdrop-filter:blur(10px);font-size:16px;font-weight:800;color:#d9fff0}
+  .tpl-presenter-mode-reveal .product-points{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tpl-presenter-mode-reveal .product-points .p{background:#fff;border:1px solid var(--border);border-radius:16px;padding:19px 21px}
+  .tpl-presenter-mode-reveal .product-points b{display:block;font-size:22px;margin-bottom:6px}
+  .tpl-presenter-mode-reveal .product-points span{font-size:20px;line-height:1.5;color:var(--text-2)}
+  .tpl-presenter-mode-reveal .product-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+
+  /* 造物 */
+  .tpl-presenter-mode-reveal .create-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:12px}
+  .tpl-presenter-mode-reveal .create-flow .card{min-height:245px}
+  .tpl-presenter-mode-reveal .create-flow .card b{font:900 17px var(--font-mono);color:var(--accent);letter-spacing:.1em}
+  .tpl-presenter-mode-reveal .create-flow .card h3{margin-top:16px}
+  .tpl-presenter-mode-reveal .showcase{display:grid;grid-template-columns:1.28fr .72fr;gap:26px;margin-top:22px}
+  .tpl-presenter-mode-reveal .classroom-shot{min-height:408px;border-radius:24px;border:1px solid var(--border);background:#e9f0ec;position:relative;overflow:hidden}
+  .tpl-presenter-mode-reveal .classroom-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 54%}
+  .tpl-presenter-mode-reveal .classroom-shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(238,247,241,.28),transparent 24%,transparent 76%,rgba(26,57,46,.16));pointer-events:none}
+  .tpl-presenter-mode-reveal .classroom-shot .tag{position:absolute;z-index:2;top:18px;left:18px;box-shadow:0 6px 18px rgba(30,66,52,.1)}
+  .tpl-presenter-mode-reveal .create-list{display:grid;gap:12px}
+  .tpl-presenter-mode-reveal .create-list .idea{padding:18px 22px;border-radius:15px;background:#fff;border:1px solid var(--border);font-size:22px;font-weight:700}
+  .tpl-presenter-mode-reveal .create-list .idea small{display:block;font-size:17px;color:var(--text-3);font-weight:500;margin-top:5px}
+
+  /* 安全 */
+  .tpl-presenter-mode-reveal .safety-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px}
+  .tpl-presenter-mode-reveal .danger-list{display:grid;gap:14px}
+  .tpl-presenter-mode-reveal .danger{display:grid;grid-template-columns:52px 1fr;gap:17px;padding:20px 24px;background:#fff;border:1px solid var(--border);border-left:5px solid var(--bad);border-radius:16px}
+  .tpl-presenter-mode-reveal .danger .ico{font-size:30px}
+  .tpl-presenter-mode-reveal .danger b{display:block;font-size:24px;margin-bottom:5px}
+  .tpl-presenter-mode-reveal .danger p{font-size:21px;line-height:1.5;color:var(--text-2);margin:0}
+  .tpl-presenter-mode-reveal .safe-code{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .tpl-presenter-mode-reveal .safe-code .s{background:#153b32;color:#fff;border-radius:20px;padding:24px;min-height:155px}
+  .tpl-presenter-mode-reveal .safe-code .s b{display:block;font-size:42px;color:#7ce4c9;margin-bottom:8px}
+  .tpl-presenter-mode-reveal .safe-code .s strong{font-size:24px}
+  .tpl-presenter-mode-reveal .safe-code .s p{font-size:17px;line-height:1.5;color:#c8ded6;margin:7px 0 0}
+  .tpl-presenter-mode-reveal .hotline{display:flex;gap:18px;align-items:center;margin-top:18px;padding:18px 24px;border-radius:16px;background:#fff6e9;border:1px solid #efd7b7;font-size:20px;line-height:1.55;color:var(--text-2)}
+  .tpl-presenter-mode-reveal .hotline b{font:900 34px var(--font-mono);color:var(--accent-3);white-space:nowrap}
+
+  /* 收尾 */
+  .tpl-presenter-mode-reveal .closing{background:linear-gradient(125deg,#123c33,#174b48 58%,#214b78);color:#fff}
+  .tpl-presenter-mode-reveal .closing .kicker{color:#83e7cd}
+  .tpl-presenter-mode-reveal .closing .h2{color:#fff}
+  .tpl-presenter-mode-reveal .closing .h2::after{background:#83e7cd}
+  .tpl-presenter-mode-reveal .closing .lede{color:#d1e5de}
+  .tpl-presenter-mode-reveal .takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:38px}
+  .tpl-presenter-mode-reveal .takeaway{padding:28px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:22px}
+  .tpl-presenter-mode-reveal .takeaway b{display:block;font-size:34px;color:#83e7cd;margin-bottom:12px}
+  .tpl-presenter-mode-reveal .takeaway strong{display:block;font-size:27px;margin-bottom:10px}
+  .tpl-presenter-mode-reveal .takeaway p{font-size:20px;line-height:1.55;color:#d1e5de;margin:0}
+  .tpl-presenter-mode-reveal .homework{margin-top:30px;padding:25px 30px;border-radius:20px;background:#fff;color:var(--text-1);display:flex;align-items:center;gap:26px}
+  .tpl-presenter-mode-reveal .homework .label{font:900 18px var(--font-mono);color:var(--accent);white-space:nowrap}
+  .tpl-presenter-mode-reveal .homework p{font-size:24px;line-height:1.5;margin:0}
+
+  @media (max-width:1200px){.tpl-presenter-mode-reveal .cover .visual{opacity:.22;right:-80px}.tpl-presenter-mode-reveal .cover .copy{width:100%}}
 </style>
 </head>
 <body class="tpl-presenter-mode-reveal">
 <div class="deck">
 
-  <!-- ============ 1. COVER ============ -->
-  <section class="slide" data-title="让AI听你的">
-    <h1 class="h1 anim-fade-up" data-anim="fade-up">让<span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">AI</span>听你的</h1>
-    <p class="lede mt-m">AI 听不听话，取决于你会不会提问——<strong>把话说清楚，就是你的超能力。</strong></p>
-    <button id="fsBtn" class="fs-btn" type="button" onclick="toggleFs()" title="全屏 / 退出全屏（快捷键 F）">⛶ 全屏</button>
-    <div class="deck-footer">
-      <span class="slide-number" data-current="1" data-total="19"></span>
+  <!-- 01 封面 -->
+  <section class="slide cover is-active" data-title="让 AI 听你的">
+    <div class="copy">
+      <div class="eyebrow"><b>AI 创造与安全课</b><span>/ 中学生 · 40 分钟</span></div>
+      <h1 class="h1">让 AI 听你的，<br>而不是<span>只会“哇”。</span></h1>
+      <p class="lede">从“帮我做个东西”到“说清楚要什么”，<br>再到守住验证码、屏幕共享和转账的底线。</p>
+      <div class="meta"><span class="pill green">看得见</span><span class="pill blue">学得会</span><span class="pill orange">能上手</span><span class="pill">不充钱也能开始</span></div>
     </div>
-    <aside class="notes">
-      <p>上台第一句话最重要，先<strong>把压力卸掉</strong>："这堂课不考试、不提问、不点名。"学生听到这句会明显松一口气，注意力反而会回来。</p>
-      <p>我是班主任家属，不是来上课的老师，也不是什么专家——就是个<strong>平时写代码的人</strong>，今天来给他们开眼界。这个身份<em>只口播，不投屏</em>，自然带出来，不要端着。</p>
-      <p>接着抛出钩子："接下来 40 分钟，我给你们看点好东西。"<em>不要解释是什么</em>，留悬念，直接进第一张地图。</p>
-      <p>如果现场有人起哄"是不是要考试"，就笑着重复一遍"不考试"，全场笑一下就过去了。记住，这场秀<strong>兴趣优先</strong>，不是公开课。</p>
-      <p>规则 15 秒说完："不讲原理、不全员动手、不追求环节完整；要'哇'声、要举手、要有人下课追着问。"最后一句<em>大声说</em>："你们只负责看热闹、喊需求、哇出声。"说完立刻翻页。</p>
-      <p>快捷键：<strong>S</strong> 演讲者视图 · <strong>T</strong> 换主题 · <strong>← →</strong> 翻页 · <strong>F</strong> 全屏 · <strong>O</strong> 总览 · <strong>R</strong> 重置计时。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 2. AGENDA ============ -->
-  <section class="slide" data-title="42分钟 · 七个节目">
-    <p class="kicker">// 今日节目单</p>
-    <h2 class="h2">42 分钟 · 七个节目</h2>
-    <div class="stack mt-l">
-      <div class="agenda-row"><span class="num">01</span><span class="t">AI 世界地图：主流模型＋常用 App</span><span class="d">4'</span></div>
-      <div class="agenda-row"><span class="num">02</span><span class="t">开场魔法：拍照 10 秒变动漫</span><span class="d">3'</span></div>
-      <div class="agenda-row"><span class="num">03</span><span class="t">快闪三连：商品图 / 笔记 / 英文邮件</span><span class="d">5'</span></div>
-      <div class="agenda-row"><span class="num">04</span><span class="t">解密时间：AI 怎么"听懂"的</span><span class="d">6'</span></div>
-      <div class="agenda-row"><span class="num">05</span><span class="t">压轴：提示词改造王</span><span class="d">7'</span></div>
-      <div class="agenda-row"><span class="num">06</span><span class="t">Vibe Coding 点单台：用嘴造软件</span><span class="d">11'</span></div>
-      <div class="agenda-row"><span class="num">07</span><span class="t">AI 安全演练＋收尾：带走公式</span><span class="d">6'</span></div>
-    </div>
-    <aside class="notes">
-      <p>这一页<strong>只念标题和时间</strong>，30 秒搞定，学生知道今天有多热闹就行。</p>
-      <p>重点强调最后两个：<strong>改造王 + Vibe Coding 合计 18 分钟</strong>，是两个高潮，压在后半程。前面都是开胃菜。</p>
-      <p>如果时间紧，节目③快闪三连可以砍掉"笔记整理"，保留商品图和英文邮件——一个贴专业，一个够惊艳。</p>
-      <p>讲者心里要有数：<em>节目①超时就砍国外模型部分，节目⑥超时就少造一个单</em>。总之演示不动，其他都可压缩。</p>
-      <p>还有个提醒：开场这页<strong>不要停留太久</strong>，学生看节目单只会越看越急。报完就翻，直接进入第一张地图。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 4. AI MAP: MODELS ============ -->
-  <section class="slide" data-title="主流AI模型">
-    <p class="kicker">// AI 世界地图</p>
-    <h2 class="h2">主流 AI 模型，认个脸熟</h2>
-    <div class="grid g2 mt-l">
-      <div class="card card-accent">
-        <h4>国外三巨头</h4>
-        <div class="brand-row">
-          <span class="brand"><img src="assets/logos/openai.svg" alt="">ChatGPT</span>
-          <span class="brand"><img src="assets/logos/claude.svg" alt="">Claude</span>
-          <span class="brand"><img src="assets/logos/googlegemini.svg" alt="">Gemini</span>
-        </div>
-        <p class="mini mt-s">刷短视频时你大概率见过它们。</p>
-      </div>
-      <div class="card card-accent">
-        <h4>国产第一梯队</h4>
-        <div class="brand-row">
-          <span class="brand"><img class="rgb" src="assets/logos/doubao.png" alt="">豆包</span>
-          <span class="brand"><img src="assets/logos/qwen.svg" alt="">通义千问</span>
-          <span class="brand"><img src="assets/logos/deepseek.svg" alt="">DeepSeek</span>
-        </div>
-        <p class="dim mt-s">3.82 亿 · 1.67 亿 · 1.30 亿（月活）</p>
-        <p class="mini mt-s">三款都是亿级。</p>
+    <div class="visual" aria-hidden="true">
+      <div class="logo-grid">
+        <div class="orb main"><img src="assets/logos/trae.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/doubao.png" alt=""></div>
+        <div class="orb"><img src="assets/logos/deepseek.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/qwen.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/kimi.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/jimeng.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/kling.png" alt=""></div>
+        <div class="orb"><img src="assets/logos/openai.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/googlegemini.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/claude.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/cursor.svg" alt=""></div>
+        <div class="orb"><img src="assets/logos/capcut.svg" alt=""></div>
+        <div class="orb more"><b>12+</b><span>AI 工具</span><small>先分类，再选择</small></div>
       </div>
     </div>
-    <p class="lede mt-m">第二梯队：智谱 · 文心一言 · 腾讯元宝 · Kimi …… 记不住没关系，<strong>记住三个就够</strong>。</p>
-    <p class="src">数据来源：QuestMobile / 方正证券，2026 年 6 月，中国独立 AI 应用 MAU</p>
+    <div class="path">看见能力 → 学会表达 → 动手创造 → 安全使用</div>
     <aside class="notes">
-      <p>开场白："看好戏之前，先花一分钟发张地图——不然你们待会儿只会喊'哇'，不知道哇的是什么。"</p>
-      <p>语速要<strong>快</strong>，像报菜名一样，不要展开任何一个模型。国外三巨头一笔带过；国产这三个要<em>报数字</em>——"光豆包一个就有三亿多人在用"，这个数字比任何形容词都有说服力。</p>
-      <p>第二梯队快速划过，然后给一个台阶："记不住没关系，<strong>记住三个就够：豆包、通义千问、DeepSeek。</strong>"学生听到"只要记三个"会松一口气。</p>
-      <p>数据口径要如实：<em>这是 2026 年 6 月独立 AI 应用的月活</em>，不是全球总用户数。有学生较真就照实说，别含糊。</p>
-      <p>页面上的 Logo 是各品牌官方标识（矢量图标库／官网图标），<em>只用来认脸，不代表排名或推荐</em>。有学生问"哪个最好"，照实说"各有各的强项，看你干什么用"。</p>
-      <p>过渡："这些 App 背后都是同一类东西。它们都能干嘛？接着看。"</p>
+      <p><strong>开场 1 分钟。</strong>不要先讲模型历史，也不要说“今天给大家准备了很多 demo”。直接问：“你有没有对 AI 说过‘帮我写一个’，结果它给的东西很一般？”</p>
+      <p>停顿后接：“今天只解决一件事——<strong>怎样让 AI 更懂你</strong>。最后还会教大家识别一种专门冒充亲人的骗局。”</p>
+      <p>说明约定：“不考试、不点名回答；愿意上台的举手。所有演示都有备用录屏和截图，网络卡也不影响。”</p>
     </aside>
   </section>
 
-  <!-- ============ 5. APP MAP ============ -->
-  <section class="slide" data-title="常用AI软件四类">
-    <p class="kicker">// 常用 AI 分类</p>
-    <h2 class="h2">常用 AI，四类就够</h2>
-    <div class="menu-grid">
-      <div class="card"><h4>💬 会聊天的</h4><p class="dim">豆包 · Kimi · DeepSeek<br>有啥不懂直接问</p><div class="mini-logos"><img class="rgb" src="assets/logos/doubao.png" alt=""><img src="assets/logos/kimi.svg" alt=""><img src="assets/logos/deepseek.svg" alt=""></div></div>
-      <div class="card"><h4>🎨 会画图的</h4><p class="dim">即梦 · 通义万相<br>做海报、做商品图</p><div class="mini-logos"><img src="assets/logos/bytedance.svg" alt=""><img src="assets/logos/qwen.svg" alt=""></div></div>
-      <div class="card"><h4>🎬 会做视频的</h4><p class="dim">可灵 · Sora<br>文字直接变短片</p><div class="mini-logos"><img class="rgb" src="assets/logos/kling.png" alt=""><img src="assets/logos/openai.svg" alt=""></div></div>
-      <div class="card"><h4>💻 会写代码的</h4><p class="dim">Cursor · Trae<br>说人话就能写软件</p><div class="mini-logos"><img src="assets/logos/cursor.svg" alt=""><img src="assets/logos/trae.svg" alt=""></div></div>
-      <div class="card"><h4>📝 会听写的</h4><p class="dim">讯飞听见<br>上课走神也不怕</p></div>
-      <div class="card"><h4>🎭 会整活的</h4><p class="dim">换脸 · 变声<br>眼见不一定为实</p></div>
+  <!-- 02 工具地图 -->
+  <section class="slide" data-title="AI 工具地图：认工具不认排名">
+    <p class="kicker">// 01 看见 AI · 2 分钟</p>
+    <h2 class="h2">这么多 AI，先认清“能干什么”</h2>
+    <div class="brand-wall">
+      <div class="brand-card"><img src="assets/logos/doubao.png" alt="豆包"><span><b>豆包</b><small>问答 / 学习</small></span></div>
+      <div class="brand-card"><img src="assets/logos/deepseek.svg" alt="DeepSeek"><span><b>DeepSeek</b><small>推理 / 写作</small></span></div>
+      <div class="brand-card"><img src="assets/logos/qwen.svg" alt="通义千问"><span><b>通义</b><small>问答 / 文档</small></span></div>
+      <div class="brand-card"><img src="assets/logos/kimi.svg" alt="Kimi"><span><b>Kimi</b><small>长文 / 总结</small></span></div>
+      <div class="brand-card"><img src="assets/logos/jimeng.svg" alt="即梦"><span><b>即梦</b><small>图片 / 视频</small></span></div>
+      <div class="brand-card"><img src="assets/logos/kling.png" alt="可灵"><span><b>可灵</b><small>视频创作</small></span></div>
+      <div class="brand-card"><img src="assets/logos/openai.svg" alt="ChatGPT"><span><b>ChatGPT</b><small>对话 / 创作</small></span></div>
+      <div class="brand-card"><img src="assets/logos/googlegemini.svg" alt="Gemini"><span><b>Gemini</b><small>多模态问答</small></span></div>
+      <div class="brand-card"><img src="assets/logos/claude.svg" alt="Claude"><span><b>Claude</b><small>写作 / 编程</small></span></div>
+      <div class="brand-card"><img src="assets/logos/cursor.svg" alt="Cursor"><span><b>Cursor</b><small>写软件</small></span></div>
+      <div class="brand-card"><img src="assets/logos/trae.svg" alt="Trae"><span><b>Trae</b><small>说人话做工具</small></span></div>
+      <div class="brand-card"><img src="assets/logos/capcut.svg" alt="剪映"><span><b>剪映</b><small>剪辑 / 表达</small></span></div>
     </div>
-    <p class="lede mt-m tc">App 是<strong>店面</strong>，模型是<strong>后厨</strong>——很多店共用一个后厨。</p>
-    <aside class="notes">
-      <p>"再给你们个省事版的分类，手机上照这个找——"然后<strong>一类一类快速点名</strong>，每类只说一个用途。</p>
-      <p>"会写代码的"这一类要<em>故意卖关子</em>："先不说干嘛的，下半场现场造一个给你们看。"这是给节目⑥埋钩子。</p>
-      <p>"会整活的"同样留悬念，只说"结尾揭晓"，不细讲。</p>
-      <p>金句要慢一点说：<strong>"App 是店面，模型是后厨——很多店共用一个后厨。"</strong>这句话帮学生建立"模型 vs 软件"的直觉，比讲技术定义有用得多。</p>
-      <p>补一句现实提醒："这些都有<strong>免费版</strong>，日常够用，别急着充钱。"（豆包、通义 2026 年都出了付费会员，说"都有免费版"比"全都免费"准确。）</p>
-      <p>图标说明：豆包／Kimi／DeepSeek／Cursor／Trae 是产品标识，即梦、通义万相用的是<em>所属公司系列标识</em>，只帮学生建立印象，不做精确对应。</p>
-      <p>过渡："这些 App 背后全是同一个东西：大模型。它怎么工作的？第四个节目 6 分钟让你们看明白。"</p>
-    </aside>
-  </section>
-
-  <!-- ============ 6. MAGIC ============ -->
-  <section class="slide" data-title="开场魔法 · 10秒变动漫">
-    <p class="kicker">// 开场魔法</p>
-    <p class="big-time anim-fade-up" data-anim="fade-up">10″</p>
-    <h2 class="h2 mt-s">把你变成动漫人物</h2>
-    <p class="lede mt-m">谁愿意上台？——站好，看摄像头，3、2、1，别动。</p>
-    <aside class="notes">
-      <p>这是全场第一个"哇"点，<strong>必须稳</strong>。提前跟班主任约好 2–3 名自愿上台的学生，别现场抓人。</p>
-      <p>请学生上台："站好，看摄像头——3、2、1，别动。"让他自己报风格更好："古装？动漫？赛博？"有参与感。</p>
-      <p>出图的 10 秒<strong>全场会安静</strong>，这是最珍贵的 10 秒，不要说话，让画面自己说话。</p>
-      <p>出图后追问两句："这是 PS 的吗？""猜猜用了多久？"然后揭晓："10 秒，AI 干的。它不是加滤镜，它<em>认出了你是谁，然后重新画了一遍</em>。"</p>
-      <p>兜底：网络卡就直接放提前录好的视频；学生怯场就拿自己的照片先跑一张，说"先拿我祭天，效果不好我承担"。<strong>这页的现场演示课前至少试跑 3 次。</strong></p>
-    </aside>
-  </section>
-
-  <!-- ============ 7. FLASH TRIO ============ -->
-  <section class="slide" data-title="快闪三连">
-    <p class="kicker">// 快闪三连</p>
-    <h2 class="h2">60 秒 × 3，看三个"有用"的</h2>
-    <div class="grid g3 mt-l">
-      <div class="card card-accent"><h4>🖼️ 文生商品图</h4><p class="dim">喊一个商品，30 秒出主图</p><p class="mini mt-s">"上新品不用等美工了"</p></div>
-      <div class="card card-accent"><h4>📝 笔记整理</h4><p class="dim">说一段话，实时转写＋压成三句</p><p class="mini mt-s">"走神了也能补回来"</p></div>
-      <div class="card card-accent"><h4>✉️ 英文客服邮件</h4><p class="dim">中文说需求，30 秒出英文</p><p class="mini mt-s">跨境电商常用</p></div>
+    <div class="brand-note">
+      <p class="quote">不用记住所有名字，<em>先分清：聊天、画图、做视频、写工具。</em></p>
+      <p class="mini">工具会更新，排名会变化。今天不比较谁“最强”，只看它能不能解决你的问题。标识仅用于课堂识别，不代表官方推荐。</p>
     </div>
-    <p class="lede mt-m tc">每个演示只问一句：<strong>这对你有啥用？</strong></p>
     <aside class="notes">
-      <p>三个演示<strong>各 80 秒</strong>，节奏按短视频来，<em>不解释原理</em>。每个演示讲完立刻加一句"这对你有啥用"，把 AI 扽回他们的日常。</p>
-      <p>第一个"文生商品图"喊学生报商品，"国风手机壳"这类最好出效果。台词："以后你们店里上新品，主图不用等美工了。"</p>
-      <p>第二个"笔记整理"用正常语速说一段"选品三要素"，说完转写＋总结已经出来。台词："上课走神了？让它帮你记。这不是抄笔记，是帮你压成三句话。"</p>
-      <p>第三个"英文客服邮件"贴专业最紧：学生喊"客户说包裹三天没到怎么写"，30 秒出英文。台词："以后回客户邮件，先让它写，你改两句。"</p>
-      <p>兜底原则：<strong>哪个卡住直接切下一个</strong>，不救场、不解释；三个都卡就放兜底视频合集。</p>
+      <p><strong>2 分钟，只认类别，不念参数。</strong>“这些工具不是十二个完全不同的物种，主要就是四类：帮你想、帮你画、帮你做视频、帮你做工具。”</p>
+      <p>不要报月活数字，不要展开国外工具能否访问。学生问哪个最好：“没有永远的第一，先选一个你能正常打开、愿意反复试的。”</p>
+      <p>过渡：“先看三个和你们有关的用法，不是看谁更炫，而是看它能帮你省下哪一步。”</p>
     </aside>
   </section>
 
-  <!-- ============ 8. DECODE ============ -->
-  <section class="slide" data-title="解密 · 接龙高手">
-    <p class="kicker">// 解密时间</p>
-    <h2 class="h2">AI 是个<span class="accent">"接龙高手"</span></h2>
-    <div class="stack mt-l">
-      <div class="rule-row"><span class="num blue">→</span><div><b>你说上半句，它接下半句</b><p class="dim">它没见过世界，但它"读过全网"；接得越准，显得越聪明。</p></div></div>
-      <div class="rule-row"><span class="num red">?</span><div><b>为什么有时候接得很烂？</b><p class="dim">因为你上半句就没说清楚——它再聪明，也只能猜。</p></div></div>
+  <!-- 03 路线 -->
+  <section class="slide" data-title="40 分钟路线">
+    <p class="kicker">// 今天的路线</p>
+    <h2 class="h2">40 分钟，只走四步</h2>
+    <div class="route">
+      <div class="step"><span class="time">01 / 11 MIN</span><div class="icon">👀</div><h3>看见能力</h3><p>拍照变动漫、商品图、整理笔记和英文表达。</p><span class="pages">P04 · P05</span></div>
+      <div class="step"><span class="time">02 / 12 MIN</span><div class="icon">🎯</div><h3>学会提问</h3><p>从“随便做做”到五段式提示词，看懂手机壳大片。</p><span class="pages">P06 · P07 · P08</span></div>
+      <div class="step"><span class="time">03 / 09 MIN</span><div class="icon">🛠️</div><h3>动手创造</h3><p>用自然语言生成一个 3D 班级教室，再看一个学生需求。</p><span class="pages">P09 · P10</span></div>
+      <div class="step"><span class="time">04 / 08 MIN</span><div class="icon">🛡️</div><h3>安全带走</h3><p>识别熟人视频和声音伪造，守住验证码与屏幕共享。</p><span class="pages">P11 · P12 · P13</span></div>
     </div>
-    <p class="lede mt-m tc">所以，问题不在它，<strong>在你怎么问。</strong></p>
     <aside class="notes">
-      <p>这是全课唯一讲"原理"的 6 分钟，但<strong>一个术语都不说</strong>——不说神经网络、不说参数、不说训练。</p>
-      <p>核心类比就一句："AI 这家伙没见过世界，但它读过全网——它是个<em>接龙高手</em>。你说上半句，它接下半句。"</p>
-      <p>然后抛问题："那为什么有时候它接得很烂？"<strong>停一下，等学生说</strong>。不管他们说什么，都接回："因为你上半句就没说清楚。它再聪明，也只能猜。"</p>
-      <p>这句话是全课的<strong>认知转折点</strong>——把"AI 不行"改成"我没问好"，学生从旁观者变成责任人，后面改造王才有动力。</p>
-      <p>过渡："那怎么问才算说清楚？给你们一个顺口溜，全课唯一要背的东西。"</p>
+      <p>这页给学生一个路线图，<strong>1 分钟内讲完</strong>。强调“中间会有一次上台和全班判断，不是一直坐着看”。</p>
+      <p>时间是控场上限：看见能力 11 分钟、学会提问 12 分钟、创造 9 分钟、安全与收尾 8 分钟。若前面超时，压缩 P04 的现场演示和 P05 的互动，不要砍掉 P11 安全和 P13 行动作业。</p>
     </aside>
   </section>
 
-  <!-- ============ 9. FORMULA ============ -->
+  <!-- 04 拍照 + 三个实用场景 -->
+  <section class="slide" data-title="AI 能帮我做什么">
+    <p class="kicker">// 01 看见 AI · 5 分钟</p>
+    <h2 class="h2">先看效果，再问“这和我有什么关系”</h2>
+    <div class="grid g3">
+      <article class="card demo-card accent"><div class="icon">📸</div><h3>拍照变动漫</h3><p>不是简单加滤镜，而是理解人物特征后重新生成。可请 1 位自愿学生上台，用教师自己的照片兜底。</p><div class="question">“它保留了什么？改变了什么？”</div><span class="pill tool">现场 60 秒 / 录屏兜底</span></article>
+      <article class="card demo-card blue"><div class="icon">🛍️</div><h3>一句话做商品图</h3><p>班级文创、手机壳、水杯、海报，都可以先出草图。重点看：主体清不清楚、背景干不干净、像不像能用的图。</p><div class="question">“这张图还缺什么要求？”</div><span class="pill tool">只演示 1 个，不等待多次抽卡</span></article>
+      <article class="card demo-card orange"><div class="icon">📝</div><h3>笔记与英文表达</h3><p>把一段课堂录音整理成三条重点；把“包裹晚到、想询问进度”写成清楚的英文邮件。AI 起草，人来核对事实和语气。</p><div class="question">“哪一句必须自己检查？”</div><span class="pill tool">笔记 60 秒 / 邮件 45 秒</span></article>
+    </div>
+    <p class="notice mt-m"><strong>演示纪律：</strong>每个只跑一次，失败立刻切截图或录屏，不现场救场、不连续抽卡。AI 会写错事实，日期、姓名、数字和承诺必须人工确认。</p>
+    <aside class="notes">
+      <p><strong>本页总计 5 分钟。</strong>不要把三个实用场景拆成三页，也不要每个都长时间等待；拍照约 60 秒，商品图只跑一次，笔记与邮件用“现场短演示＋前后对照”控制在两分钟内。</p>
+      <p>拍照环节提前约好 1–2 名自愿学生，不现场抓拍、不收集学生照片。最好用教师自己的照片或现成素材。若使用学生照片，需征得本人和学校允许，课后不擅自公开。</p>
+      <p>商品图选“班级文创”或“手机壳”，与下一页提示词衔接。笔记演示现场念一小段今天的课程要点，让 AI 压缩成三条，<strong>故意检查一处事实</strong>，引出“AI 也会错”。</p>
+      <p>英文邮件改成中学生能理解的“询问运动会活动安排／社团设备借用／包裹进度”，不要讲跨境电商客服流程。若时间不足，邮件只展示修改前后文本，不现场生成。</p>
+      <p>兜底：提前准备 3 张成功截图和 1 段 60 秒录屏，放在本机。网络不好直接说“我们看课前跑好的结果”，不要反复刷新。</p>
+    </aside>
+  </section>
+
+  <!-- 05 原理 -->
+  <section class="slide" data-title="AI 不是魔法，是超级接龙">
+    <p class="kicker">// 01 看见 AI · 2 分钟</p>
+    <h2 class="h2">它不是“懂所有事”，而是在预测下一句</h2>
+    <div class="brain">
+      <div class="card">
+        <h3>你给它一段开头，它接着往下写</h3>
+        <p>“今天天气很好，我们……”它会根据上下文，选择更可能出现的后续词语。图片、视频也可以理解为在学习大量样本后生成新的组合。</p>
+        <div class="chain"><span>你的输入</span><i>→</i><span>上下文与规律</span><i>→</i><span>生成回答</span></div>
+        <p class="predict">所以，输入越清楚，<em>越容易得到想要的结果。</em></p>
+      </div>
+      <div class="notice">
+        <strong>两个必须记住的边界</strong><br><br>
+        1. 它可能生成看似合理、其实错误的内容。<br><br>
+        2. 它不等于搜索引擎，也不能替你做最终决定。<br><br>
+        学习、就医、钱和个人信息，要查官方来源或问可信的大人。
+      </div>
+    </div>
+    <aside class="notes">
+      <p><strong>2 分钟，不用讲神经网络参数。</strong>可以用“超级接龙”类比：“它读了很多文字，擅长根据上下文猜下一句。但猜得像，不代表一定是真的。”</p>
+      <p>不要说“AI 有自己的思想”或“它什么都知道”。这页为后面的安全和事实核查埋伏笔。</p>
+      <p>互动 20–30 秒：让全班一起接“下课铃一响，同学们……”。然后说：“你们会根据校园生活接，AI 会根据它学到的规律接。你给的背景不同，结果就不同。”时间不足时只保留类比和两条边界。</p>
+    </aside>
+  </section>
+
+  <!-- 06 提示词公式 -->
   <section class="slide" data-title="万能提问公式">
-    <p class="kicker">// 万能提问公式</p>
-    <h2 class="h2">万能提问公式</h2>
-    <div class="formula anim-fade-up" data-anim="fade-up">
-      <span class="step">我是谁</span><span class="arrow">→</span>
-      <span class="step">我要什么</span><span class="arrow">→</span>
-      <span class="step">要成什么样</span><span class="arrow">→</span>
-      <span class="step">举个例子</span>
-    </div>
-    <aside class="notes">
-      <p>这页只做一件事：<strong>让全班把公式念出来</strong>。念出来和看过，记忆强度完全不同。</p>
-      <p>第一遍正常带读："我是谁 → 我要什么 → 要成什么样 → 举个例子。"</p>
-      <p>第二遍加速＋煽动："再来一遍，运动会方阵那种气势！"——这一句能点燃气氛，别不好意思喊。</p>
-      <p>快速示范一次改造：<em>"写个加油稿"</em> 用公式改成 "你是班长，给校运会写一篇 50 字加油稿，要有口号，比如'友谊第一'"。<strong>30 秒带过，不展开</strong>，把悬念留给改造王。</p>
-      <p>记住：这是全课<strong>唯一要求背诵</strong>的内容。收尾还要再齐背一遍，首尾呼应。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 10. CHALLENGE ============ -->
-  <section class="slide" data-title="提示词改造任务">
-    <p class="kicker">// 提示词改造</p>
-    <h2 class="h2">同一句话，两个结果</h2>
-    <div class="card card-accent mt-l">
-      <h4>任务：给一款防摔手机壳写带货短标题</h4>
-      <p class="dim">30 字以内 · 要抓眼球 · 适合北美市场</p>
-    </div>
-    <div class="grid g2 mt-l">
-      <div class="card"><h4>第一轮：随口问</h4><p class="dim">请一名学生用平时说话的方式提要求</p></div>
-      <div class="card"><h4>结果：平庸</h4><p class="dim">没画面、没卖点，谁都能写</p></div>
-    </div>
-    <aside class="notes">
-      <p>压轴开场先<strong>设计一次失败</strong>：请一名学生用平时说话的方式提要求，比如"写个手机壳标题"，把他的话原样复述给 AI。</p>
-      <p>输出<strong>大概率平庸</strong>——这正是我们要的。过渡话术要保护好学生面子："AI 尽力了，但它还没听懂你。来，咱们一起改造它。"<em>把失败归因给工具</em>，不要说"你问得不好"。</p>
-      <p>如果第一轮输出意外地好，就自己加一句"再给我一个更普通的版本"，把它压回平庸。</p>
-      <p>这个"失败—改造"的结构是全场<strong>最强的认知冲击</strong>，比任何讲解都管用。翻页后带全班用公式逐项填充。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 11. BEFORE / AFTER ============ -->
-  <section class="slide" data-title="双屏对比">
-    <p class="kicker">// 双屏对比</p>
-    <h2 class="h2">差别不在 AI，<span class="accent">在你</span></h2>
-    <div class="vs">
-      <div class="card"><p class="lab">随口问</p><p class="dim">"写个防摔手机壳的标题"</p><p class="mini mt-m">→ 平庸、没画面、谁都能写</p></div>
-      <div class="card card-accent"><p class="lab">公式问</p><p class="mini">你是 3 年经验的跨境电商运营 → 写 30 字带货标题 → 突出防摔、有画面、北美市场 → 比如 "Drop-proof. Style-proof."</p><p class="good mt-m">→ 精准、有卖点、能直接用</p></div>
-    </div>
-    <p class="lede mt-m tc">同一个 AI，<strong>差别在你。</strong></p>
-    <aside class="notes">
-      <p>带全班<strong>齐念公式</strong>，边念边填，投屏展示四行内容。这是全课的高潮，语速放慢，让每个字都落地。</p>
-      <p>四行填完，重新跑一次，输出惊艳。然后<strong>双屏并排</strong>展示两轮结果——这是视觉锤，值得课前专门调好。</p>
-      <p>点题句要稳稳地说："<strong>同一个 AI，差别不在它，在你。</strong>"然后掌声就来了，别抢。</p>
-      <p>最后举手投票评"改造王"，口头颁奖即可，有小奖品更好。<em>30 秒结束</em>，立刻进 Vibe Coding，别让高潮冷下来。</p>
-      <p>兜底：第二轮仍平庸就启用备选任务（生日祝福/社团招新文案）；冷场就自己先"自嘲式随口问"示范一轮。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 12. VIBE MENU ============ -->
-  <section class="slide" data-title="Vibe Coding 项目菜单">
-    <p class="kicker">// Vibe Coding</p>
-    <h2 class="h2">用嘴编程：点单，现场造</h2>
-    <p class="lede">你说人话，它接代码——国外大佬管这叫"氛围编程"，翻译成人话：<strong>用嘴编程。</strong></p>
-    <div class="menu-grid">
-      <div class="card"><h4>🎮 全班互动游戏</h4><p class="dim">抢答PK · 投票器</p></div>
-      <div class="card"><h4>🎰 抽奖幸运类</h4><p class="dim">大转盘 · 砸金蛋</p></div>
-      <div class="card"><h4>✋ 手势交互类</h4><p class="dim">挥手换特效 · 隔空抓娃娃</p></div>
-      <div class="card"><h4>🏫 现场造景类</h4><p class="dim">教室3D漫游 · 拍照特效</p></div>
-      <div class="card"><h4>📚 学习工具类</h4><p class="dim">错题整理App · 知识图谱</p></div>
-      <div class="card"><h4>🎭 整活工具类</h4><p class="dim">换脸 · 变声 · AI写真</p></div>
-    </div>
-    <aside class="notes">
-      <p>前导一句承接上一节目："代码对它也是接龙——你说人话，它接代码。"然后报出 Vibe Coding 这个名字，<strong>翻译成"用嘴编程"</strong>，学生一下就懂了。</p>
-      <p>亮出六大类菜单，<strong>每类只念一句效果</strong>："抢答PK——以后课堂游戏归我班出品""错题App——错题本从此自己长腿"。让眼睛在菜单上扫一遍，现场就热起来了。</p>
-      <p>"我是程序员大厨，你们点单，我现场炒菜"这句要说得<em>松弛、带点自嘲</em>，学生会起哄，起哄就是参与。</p>
-      <p>讲者心里要清楚策略：<strong>广度靠菜单＋视频，深度靠 2–3 个真造</strong>。菜单六类全覆盖，但现场只真造几个，其余用预录视频快闪。</p>
-      <p>兜底（只在 notes 里）：需求真输，但展示运行的一定是提前跑通的同款；四个同款（3D教室/抢答PK/错题App/抽奖器）放桌面，生成超 3 分钟直接切换。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 12b. FX WALL ============ -->
-  <section class="slide" data-title="Vibe 特效台">
-    <p class="kicker">// Vibe Coding · 成品柜台</p>
-    <h2 class="h2">特效点单台：点哪个，开哪个</h2>
-    <div class="fx-grid">
-      <a class="card fx-card" href="effects/gacha.html" target="_blank" rel="noopener">
-        <div class="ico">🎴</div><h4>十连抽卡 <span class="tag warn">HOT</span></h4><p>抖音同款，SSR 金光冲天＋震屏音效，十连保底</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/redpack.html" target="_blank" rel="noopener">
-        <div class="ico">🧧</div><h4>红包雨点名 <span class="tag warn">HOT</span></h4><p>满屏红包点中爆开，可切点名模式藏名字</p><span class="tag blue">课堂互动</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/scratch.html" target="_blank" rel="noopener">
-        <div class="ico">🪙</div><h4>刮刮乐 <span class="tag warn">HOT</span></h4><p>金属涂层刮开，六成见奖自动开奖</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/wheel.html" target="_blank" rel="noopener">
-        <div class="ico">🎡</div><h4>幸运大转盘</h4><p>奖品名单现场改，一转定输赢</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/egg.html" target="_blank" rel="noopener">
-        <div class="ico">🥚</div><h4>砸金蛋</h4><p>锤子跟着鼠标走，一锤金花四溅</p><span class="tag green">抽奖幸运</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/buzzer.html" target="_blank" rel="noopener">
-        <div class="ico">🎯</div><h4>抢答 PK</h4><p>四队大按钮，先拍先锁，自动记分</p><span class="tag blue">课堂互动</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/vote.html" target="_blank" rel="noopener">
-        <div class="ico">📊</div><h4>实时投票器</h4><p>问题选项自己定，柱状图实时增长</p><span class="tag blue">课堂互动</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/mistakes.html" target="_blank" rel="noopener">
-        <div class="ico">📕</div><h4>错题整理 App</h4><p>录入、分类、翻面复习卡，本机保存</p><span class="tag purple">学习工具</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/graph.html" target="_blank" rel="noopener">
-        <div class="ico">🕸️</div><h4>知识图谱</h4><p>节点拖着走，双击空白就能加点</p><span class="tag purple">学习工具</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/classroom3d.html" target="_blank" rel="noopener">
-        <div class="ico">🏫</div><h4>3D 小教室</h4><p>课桌椅黑板讲台，拖动 360° 参观</p><span class="tag warn">现场造景</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/fireworks.html" target="_blank" rel="noopener">
-        <div class="ico">🎆</div><h4>烟花粒子秀</h4><p>点哪儿炸哪儿，三种粒子模式</p><span class="tag warn">视觉特效</span><span class="go">打开 →</span>
-      </a>
-      <a class="card fx-card" href="effects/photo.html" target="_blank" rel="noopener">
-        <div class="ico">📸</div><h4>拍照特效棚</h4><p>六种滤镜，3 秒倒计时，拍完下载</p><span class="tag bad">需摄像头</span><span class="go">打开 →</span>
-      </a>
-    </div>
-    <p class="src" style="text-align:center;margin-top:18px">点击卡片 → 新窗口全屏演示，⌘/Alt-Tab 返回 · 全部纯 HTML，断网也能跑</p>
-    <aside class="notes">
-      <p>这是全场的<strong>成品柜台</strong>，也是 Vibe Coding 的兜底弹药库：12 个课件入口特效提前全部跑通，菜单六大类全覆盖。前三个🔥是抖音爆款复刻（十连抽卡还做了内嵌页）。特效台另含 AI 反诈演练室等扩展作品。</p>
-      <p>用法：学生点单，能现场造就现场造（节目 13、14）；网络卡、超时、冷场，直接点对应卡片<strong>新窗口全屏</strong>放同款，台词"它今天有点害羞，我提前炒好一盘"。</p>
-      <p>每个特效都是独立 HTML 文件（effects 文件夹里），<strong>不联网、不装库、双击就跑</strong>——讲完可以当场打开文件夹给学生看："代码就是这么几个文件，回去你们也能让 AI 照着做。"</p>
-      <p>后面三页把十连抽卡、大转盘、抢答 PK 直接嵌进了幻灯片，翻到就能玩，不用切窗口；其余特效点卡片开新窗口。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 12c. WHEEL EMBED ============ -->
-  <section class="slide fx-embed" data-title="内嵌演示 · 幸运大转盘">
-    <p class="kicker">// Vibe Coding · 内嵌演示</p>
-    <h2 class="h2">幸运大转盘，现在就转一把</h2>
-    <a class="fs-btn fx-open" href="effects/wheel.html" target="_blank" rel="noopener" type="button">⛶ 全屏打开</a>
-    <div class="fx-frame-wrap">
-      <iframe class="fx-frame" data-src="effects/wheel.html" allowfullscreen title="幸运大转盘"></iframe>
-    </div>
-    <aside class="notes">
-      <p>这页的转盘是<strong>活的</strong>，不用切窗口，直接点"开转"。奖品名单在右侧面板现场改——让学生喊奖品，打进去立刻生效，这是最强的"用嘴编程"瞬间。</p>
-      <p>焦点在嵌入区域里时，方向键翻页仍然有效（已做桥接）；点右上"全屏打开"可独立全屏，⌘-Tab 返回。</p>
-      <p>兜底：若 iframe 异常，点"全屏打开"或回特效台总览页。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 12d. BUZZER EMBED ============ -->
-  <section class="slide fx-embed" data-title="内嵌演示 · 抢答PK">
-    <p class="kicker">// Vibe Coding · 内嵌演示</p>
-    <h2 class="h2">抢答 PK：全班四队，先拍先赢</h2>
-    <a class="fs-btn fx-open" href="effects/buzzer.html" target="_blank" rel="noopener" type="button">⛶ 全屏打开</a>
-    <div class="fx-frame-wrap">
-      <iframe class="fx-frame" data-src="effects/buzzer.html" allowfullscreen title="抢答 PK"></iframe>
-    </div>
-    <aside class="notes">
-      <p>点"开始抢答"（或空格键），四队按 1/2/3/4 抢拍，先按的锁定并开始答题倒计时，答对现场 +10/+5。</p>
-      <p>队名可以点"改名"改成自己班的小组名；"比分清零"开始新一轮。</p>
-      <p>建议玩法：拿提示词公式出两道题，<strong>用抢答器收尾</strong>——全班一起背"我是谁、我要什么、要成什么样、举个例子"，谁先背完谁拍。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 12e. GACHA EMBED ============ -->
-  <section class="slide fx-embed" data-title="内嵌演示 · 十连抽卡">
-    <p class="kicker">// Vibe Coding · 抖音爆款复刻</p>
-    <h2>十连抽卡：把抖音同款搬到课堂</h2>
-    <a class="fs-btn fx-open" href="effects/gacha.html" target="_blank" rel="noopener" type="button">⛶ 全屏打开</a>
-    <div class="fx-frame-wrap">
-      <iframe class="fx-frame" data-src="effects/gacha.html" allowfullscreen title="十连抽卡"></iframe>
-    </div>
-    <aside class="notes">
-      <p>这页是<strong>抖音爆款复刻</strong>：原生 HTML 写的十连抽卡，单抽 / 十连、N/SR/SSR 稀有度、十连保底、30 抽大保底，数据都在本机。</p>
-      <p>直接点"十连抽"，注意 SSR 的<strong>金光柱、震屏、粒子、合成音效</strong>——没用任何库和图片，全部 Canvas + WebAudio 现场算出来的。这页最适合回应"网页还能做成游戏？"。</p>
-      <p>奖池在右侧面板现场改成自己班的奖品；红包雨点名、刮刮乐在特效墙上，需要时新窗口打开。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 13. 3D CLASSROOM ============ -->
-  <section class="slide" data-title="现场造 · 3D教室">
-    <p class="kicker">// 现场造物示范</p>
-    <h2 class="h2">把咱们教室，搬进电脑里</h2>
-    <div class="code-block mt-m">
-<span class="comment"># 我在输入框里打的，就是人话：</span>
-<span class="cmd">"我要一个3D小教室：有课桌椅、黑板、讲台，
-可以用鼠标转着看，能缩放，界面好看点。"</span>
-    </div>
-    <p class="lede mt-m tc">从想法到能跑的 3D 场景——<strong>两三分钟。</strong></p>
-    <p class="tc" style="margin-top:18px">
-      <a class="fx-go" href="effects/classroom3d.html" target="_blank" rel="noopener">▶ 打开提前跑通的同款 3D 教室（兜底）</a>
-    </p>
-    <aside class="notes">
-      <p>这是 Vibe Coding 的教师示范，<strong>现场"用嘴"造一个 3D 教室</strong>。课前工具必须登录好、项目建好，上课直接开演。</p>
-      <p>输入需求时<strong>故意念出来</strong>给学生听："我要一个 3D 小教室……"让他们看到"说人话"就是这么直白，没有任何代码。</p>
-      <p>生成期间解说："它在写代码。不用看，反正它写它的——以前这个活要学三年，现在会提需求就行。"这句<em>对比感最强</em>，要说得像随口一提。</p>
-      <p>跑起来之后当场转视角、Zoom 进教室："来，看看谁坐第几排。"全班会喊"这是咱们班！"——这是这个节目的爆点。</p>
-      <p>兜底：超过 3 分钟直接打开桌面同款 3D 教室，说"它今天有点害羞，我提前做好了"。<strong>这个示范课前至少试跑 3 次。</strong></p>
-    </aside>
-  </section>
-
-  <!-- ============ 14. STUDENT ORDERS ============ -->
-  <section class="slide" data-title="学生点单">
-    <p class="kicker">// 学生点单</p>
-    <h2 class="h2">该你们点单了！</h2>
-    <div class="grid g3 mt-l">
-      <div class="card card-accent"><h4>🎯 抢答PK</h4><p class="dim">大按钮＋全班记分榜</p></div>
-      <div class="card card-accent"><h4>📕 错题整理App</h4><p class="dim">输入错题→自动分类→复习卡</p></div>
-      <div class="card card-accent"><h4>🖐️ 手势抓娃娃</h4><p class="dim">摄像头挥手，隔空抓</p></div>
-    </div>
-    <p class="lede mt-m tc">不会代码没关系——<strong>会提需求就行。</strong></p>
-    <p class="tc" style="margin-top:18px">
-      <a class="fx-go" href="effects/buzzer.html" target="_blank" rel="noopener">▶ 抢答 PK 同款备用</a>
-      <a class="fx-go" href="effects/mistakes.html" target="_blank" rel="noopener">▶ 错题 App 同款备用</a>
-    </p>
-    <aside class="notes">
-      <p>点单环节<strong>5 分钟</strong>，每单 2–3 分钟，挑简单、效果直观的造。三个备选已经列在页面上了，学生没主意就引导从这里挑。</p>
-      <p>"抢答PK"贴班级活动，"错题整理App"贴学习，"手势抓娃娃"纯好玩——三单覆盖<strong>实用＋有趣</strong>两端。</p>
-      <p>控场：每单结束问一句"还点啥？<strong>最后一单，绝杀。</strong>"有人起哄复杂需求就说"这个得十分钟，降级，换小的"。</p>
-      <p>菜单其余四项（抽奖转盘、知识图谱、拍照特效、AI 换脸拟声）可用预录视频或特效台快闪，每个配一句"这些今天不炒了，菜单给你们，回去自己点"。其中换脸拟声不展示真人冒充教程，转到下一页做安全判断。</p>
-      <p>金句收尾："<strong>你们现在也是程序员了——不会代码没关系，会提需求就行。</strong>"这句说完，节目⑥结束。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 14b. AI SAFETY ============ -->
-  <section class="slide safety-slide" data-title="AI 反诈 · 眼见不一定为实">
-    <p class="kicker">// AI 安全必修课 · 3 分钟互动演练</p>
-    <h2 class="h2">脸和声音都能伪造，核验不能靠感觉</h2>
-    <div class="safety-layout">
-      <div class="safety-scenarios">
-        <a class="safety-scene" href="effects/safety.html?view=video" target="_blank" rel="noopener">
-          <span class="ico" aria-hidden="true">🎭</span>
-          <div><h3>第一幕：“舅舅”的视频电话</h3><p>熟悉的脸、急迫的求助，还要验证码和屏幕共享。你会怎么选？</p><span class="enter">进入换脸风险模拟 →</span></div>
-        </a>
-        <a class="safety-scene" href="effects/safety.html?view=voice" target="_blank" rel="noopener">
-          <span class="ico" aria-hidden="true">🔊</span>
-          <div><h3>第二幕：“妈妈”的急事</h3><p>声音很像，却让你点陌生链接、装会议软件、念出验证码。</p><span class="enter">进入拟声风险模拟 →</span></div>
-        </a>
-      </div>
-      <div class="safety-code">
-        <p class="lab">// 记住四步，比“找破绽”更可靠</p>
-        <div class="steps">
-          <div class="step"><b>停</b><strong>停一下</strong></div>
-          <div class="step"><b>挂</b><strong>先挂断</strong></div>
-          <div class="step"><b>核</b><strong>原渠道核实</strong></div>
-          <div class="step"><b>告</b><strong>告诉大人</strong></div>
-        </div>
-        <div class="rules">
-          <p><strong>验证码、密码、屏幕共享：</strong>不给、不开、不照做。</p>
-          <p><strong>姓名、学校、眨眼转头：</strong>都不能单独证明是本人。</p>
-          <p><strong>已经操作：</strong>马上告诉家长老师，保留证据；紧急情况拨打 110。</p>
-        </div>
-      </div>
-    </div>
-    <div class="safety-actions">
-      <a class="fx-go" href="effects/safety.html" target="_blank" rel="noopener">▶ 打开完整演练室</a>
-      <a class="fx-go" href="effects/safety.html?view=quiz" target="_blank" rel="noopener">✓ 全班五道快判</a>
-      <a class="fx-go" href="effects/safety.html?view=help" target="_blank" rel="noopener">🧭 万一已经操作</a>
-    </div>
-    <p class="safety-foot">虚构人物 · 模拟配音 · 不采集人脸和声音 · 不要求输入真实信息</p>
-    <aside class="notes">
-      <p><strong>建议 3 分钟，不展开成法律课。</strong>先问一句：“如果视频里是你熟悉的亲人，还叫得出你的名字，能不能直接相信？”让学生举手，再点开第一幕。</p>
-      <p>第一幕请学生先选，再播放或口述字幕。有人选“眨眼转头”时接住：“这是很多人的直觉，但伪造动作不等于核验身份。”正确动作是<strong>停止提供验证码和屏幕共享，挂断后用原号码或找家长当面核实</strong>。</p>
-      <p>第二幕可快速问：“声音像不像重要，还是接下来要你做什么更重要？”点出<strong>保密、催促、陌生链接、验证码</strong>都是危险信号。时间紧可只做一幕，另一幕和五道快判留给班会。</p>
-      <p>最后带全班念“停、挂、核、告”，补一句：“如果已经点了、转了、把验证码说出去了，<strong>不要因为害怕被骂而隐瞒</strong>，马上告诉家长和老师，保留聊天和转账证据。”96110 是反诈预警劝阻专线，来电要接听；已经被骗或情况紧急由大人拨打 110。</p>
-      <p>真实素材（如有）必须由教师确认授权、内容适龄，在“教师提示 / 本地素材”中选择；不要使用针对本班学生或家长制作的冒充内容。现场无声音时直接用字幕，不影响互动。</p>
-    </aside>
-  </section>
-
-  <!-- ============ 15. CLOSING ============ -->
-  <section class="slide" data-title="带走一个公式">
-    <p class="kicker">// 带走一个公式</p>
-    <h2 class="h2">带走一个公式，就够了</h2>
+    <p class="kicker">// 02 学会提问 · 4 分钟</p>
+    <h2 class="h2">别只说“帮我做”，把这 5 件事说清楚</h2>
     <div class="formula">
-      <span class="step">我是谁</span><span class="arrow">→</span>
-      <span class="step">我要什么</span><span class="arrow">→</span>
-      <span class="step">要成什么样</span><span class="arrow">→</span>
-      <span class="step">举个例子</span>
+      <div class="part"><b>01</b><strong>角色 / 任务</strong><span>你要它做什么？</span></div>
+      <div class="part"><b>02</b><strong>背景 / 对象</strong><span>给谁用？发生了什么？</span></div>
+      <div class="part"><b>03</b><strong>要求 / 细节</strong><span>内容、材质、风格、限制。</span></div>
+      <div class="part"><b>04</b><strong>格式 / 长度</strong><span>三条？表格？海报？9:16？</span></div>
+      <div class="part"><b>05</b><strong>检查 / 迭代</strong><span>先核对，再让它改一版。</span></div>
     </div>
-    <div class="grid g2 mt-l">
-      <div class="card"><h4>回去能做的</h4><p class="dim">豆包 / 通义千问 / DeepSeek / 即梦 / Cursor——都有免费版，别急着充钱。</p></div>
-      <div class="card"><h4>顺带一句</h4><p class="dim">AI 能换脸、能变声、还能做软件——脸和声音都可能伪造。涉及转账、验证码、屏幕共享，先挂断并通过原渠道核实；拿不准就问家长老师。</p></div>
+    <div class="example">
+      <p class="prompt bad"><span class="lab">普通说法</span>帮我写一份班级活动通知，快点。</p>
+      <p class="prompt good"><span class="lab">清楚说法</span>你是班主任助手。请为“周五下午班级篮球友谊赛”写一则 150 字以内通知，对象是全班同学；包含集合时间、地点、自备水杯和安全注意事项，语气活泼但不夸张，最后列出需要确认的 2 个信息。</p>
     </div>
-    <p class="lede mt-m tc">作业：回去让 AI 帮你做一件事。胆子大的，<strong>自己用嘴做个工具。</strong></p>
-    <div class="deck-footer">
-      <span class="slide-number" data-current="19" data-total="19"></span>
-    </div>
+    <p class="src">公式不是固定咒语：简单问题不必五项全写；信息不足时，让 AI 先问你三个问题。</p>
     <aside class="notes">
-      <p>全班<strong>齐背公式最后一遍</strong>（跟节目④首尾呼应）："我是谁、我要什么、要成什么样、举个例子——会这个，AI 就归你管。"</p>
-      <p>报工具名要<strong>具体、可搜、免费</strong>："今天地图上画的都是真东西，回去自己搜，别急着充钱。"有学生追着问用的什么，实话实说，这就是最好的效果。</p>
-      <p>承接上一页的安全演练，这里只用一句话收束："以后网上看到的脸、听到的声音不一定是真的，来路不明的小软件别乱装；涉及钱和验证码，先停一下，找家长老师核实。"不再重复展开剧情。</p>
-      <p>最后布置作业："回去让 AI 帮你做一件事；胆子大的，自己试试用嘴做个工具——错题 App、抽奖器都行。明天告诉你们班主任好不好？"这句会引来一片笑和起哄，<strong>在笑声里收场</strong>。</p>
-      <p>讲者复盘提醒（不念）：这场秀最大的风险不是设计不好，而是<strong>没被验证过</strong>——改造王和 3D 教室课前各试跑 3 次，所有现场演示必须有录屏兜底。</p>
+      <p><strong>4 分钟，重点不是背五个名词，而是形成“补充信息”的习惯。</strong>带全班读一遍五段即可，不安排背诵。</p>
+      <p>对照例子追问：“如果不写周五、地点和字数，AI 可能怎么做？”学生回答后指出：“它可能自己编一个时间地点，所以最后还要让它列出缺失信息。”</p>
+      <p>现场可把“篮球友谊赛”换成学生熟悉的运动会、社团招新或班会。强调：<strong>AI 起草，人来核实和拍板</strong>。</p>
+      <p>过渡：“写通知比较容易看明白。接下来看一个更直观的——同样是手机壳，为什么有的图像地摊随手拍，有的像耳机发布会？”</p>
     </aside>
   </section>
 
+  <!-- 07 手机壳 -->
+  <section class="slide" data-title="手机壳发布会级提示词">
+    <p class="kicker">// 02 学会提问 · 5 分钟</p>
+    <h2 class="h2">“酷一点、高级一点”，AI 真的听不懂</h2>
+    <div class="product-layout">
+      <div class="product-visual">
+        <img src="assets/images/product-case-3d.jpg" alt="青橙渐变手机壳的实时三维演示截图，展示磨砂背板、三摄开孔和影棚布光">
+        <span class="caption">实时 3D 示意 · 非某一 AI 工具生成结果</span>
+      </div>
+      <div>
+        <div class="product-points">
+          <div class="p"><b>① 主体</b><span>手机型号、磨砂透明材质、青橙渐变、三摄开孔。</span></div>
+          <div class="p"><b>② 场景</b><span>深色发布会舞台、极简展台、悬浮角度、柔和倒影。</span></div>
+          <div class="p"><b>③ 光影</b><span>柔光箱、轮廓光、玻璃高光、真实接触阴影。</span></div>
+          <div class="p"><b>④ 镜头</b><span>85mm 产品镜头感、三分之四侧面、浅景深。</span></div>
+        </div>
+        <p class="mini mt-m">再加画幅、用途和负面约束：不要文字、不要品牌 Logo、不要变形、不要低清和过曝。生成后继续改“反光弱一点 / 镜头更近 / 背景更干净”。</p>
+        <div class="product-actions">
+          <a class="btn primary" href="effects/product-prompt.html" target="_blank" rel="noopener">▶ 打开可旋转 3D 对比与完整提示词</a>
+          <a class="btn" href="effects/product-prompt.html#prompt" target="_blank" rel="noopener">一键复制版</a>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p><strong>5 分钟，本页是“会问”的高潮。</strong>先让学生判断：“‘高级’是颜色、光线、背景，还是拍摄角度？”然后打开右侧完整演示页。</p>
+      <p>在演示页先展示普通提示词和灰色模型，再切换到高级模型，拖动旋转，让学生看到材质和轮廓光。说明：“这是网页实时 3D 示意，不是声称某张图由 AI 一次生成；它用来拆解发布会级画面由哪些要素构成。”</p>
+      <p>点击“图片提示词”和“视频提示词”，展示可复制模板。视频版包含运镜与节奏，但不同工具支持程度不同，不要承诺一次生成 8 秒广告。</p>
+      <p>现场演示建议：复制提示词 → 粘贴到教师常用的图片工具 → 只改手机壳颜色/图案 → 生成一次。若网络或账号受限，直接使用本页和 3D 演示，不等待排队。</p>
+      <p>审美提醒：不要堆砌“8K、大师、顶级”。具体的光线、镜头、材质和限制，比十个形容词更有用。</p>
+    </aside>
+  </section>
+
+  <!-- 08 迭代 -->
+  <section class="slide" data-title="好结果是改出来的">
+    <p class="kicker">// 02 学会提问 · 3 分钟</p>
+    <h2 class="h2">第一版不好，不是结束；会改才是水平</h2>
+    <div class="grid g3">
+      <article class="card"><span class="num">1</span><h3>指出具体问题</h3><p>不要只说“不好看”。说清楚：“背景太乱、主体太小、字太多、颜色太暗。”</p></article>
+      <article class="card"><span class="num">2</span><h3>一次只改一类</h3><p>先改构图，再改颜色，最后改细节。这样你知道是哪句话起了作用。</p></article>
+      <article class="card"><span class="num">3</span><h3>保留人的判断</h3><p>检查错别字、事实、版权和隐私。AI 给的是草稿，不是可以直接发布的成品。</p></article>
+    </div>
+    <p class="notice mt-m"><strong>课堂小练习：</strong>把“帮我做一张班会海报”改成一段完整需求，必须说清<strong>活动、对象、风格、文字、尺寸</strong>。同桌互相挑一个“还不够具体”的地方。</p>
+    <aside class="notes">
+      <p><strong>3 分钟。</strong>这一页可以作为同桌练习，也可以口头快速完成，取决于前面用时。不要另开一个长时间学生展示。</p>
+      <p>请 1 名学生说出自己的版本，教师只追问：“海报上必须出现哪些字？贴在哪里？横版还是竖版？”让全班看到需求是怎样补全的。</p>
+      <p>提醒版权：不要把网上找到的摄影师作品、动漫角色或同学照片直接当作自己的商用素材；学习展示也要注明来源、取得授权。</p>
+    </aside>
+  </section>
+
+  <!-- 09 造物流程 -->
+  <section class="slide" data-title="用嘴做一个工具">
+    <p class="kicker">// 03 动手创造 · 3 分钟</p>
+    <h2 class="h2">不会写代码，也能把需求变成网页</h2>
+    <div class="create-flow">
+      <article class="card"><b>STEP 01</b><h3>说清想要什么</h3><p>“做一个能旋转的 3D 教室，有黑板、课桌和 30 个座位，可以上传班级照片。”</p></article>
+      <article class="card"><b>STEP 02</b><h3>让 AI 做第一版</h3><p>它生成页面和交互。人继续检查：能不能点、照片放哪、字够不够大、手机能不能用。</p></article>
+      <article class="card"><b>STEP 03</b><h3>试用、反馈、修改</h3><p>“桌子太暗”“座位看不清”“加一个清除按钮”。把问题描述具体，而不是直接放弃。</p></article>
+    </div>
+    <p class="notice mt-m"><strong>关键不是“一句话全自动”，而是你能描述问题、测试结果并提出修改。</strong>AI 可以写代码，人仍要对内容、隐私和最终使用负责。</p>
+    <aside class="notes">
+      <p><strong>3 分钟，为 3D 教室演示做铺垫。</strong>不要现场从头生成整个项目，等待和报错会拖垮节奏。直接展示已经完成、并经过测试的版本。</p>
+      <p>可以告诉学生：“这个教室最初也不是现在这样，我们改了空间、灯光、座位和照片上传。你们看到的是反复试用后的版本。”</p>
+      <p>不展开编程语法，不讲“人人都不需要学习”。基础逻辑、审美和表达能力，反而更重要。</p>
+    </aside>
+  </section>
+
+  <!-- 10 3D教室 + 学生需求 -->
+  <section class="slide" data-title="3D 班级教室与学生点单">
+    <p class="kicker">// 03 动手创造 · 6 分钟</p>
+    <h2 class="h2">把“我们班”放进去，再做一个小工具</h2>
+    <div class="showcase">
+      <div class="classroom-shot">
+        <img src="assets/images/classroom-3d.jpg" alt="3D 班级教室截图，包含黑板、讲台、三十个课桌椅、窗户和绿植">
+        <span class="pill green tag">真实 Three.js 3D · 可上传照片</span>
+      </div>
+      <div class="create-list">
+        <div class="idea">🏫 3D 班级教室<small>多张照片分配到座位、点击改名、环视/俯视/重置。照片只在当前页面处理，不上传。</small></div>
+        <div class="idea">📚 错题整理卡<small>输入题目和错因，生成复习清单；事实和答案必须核对。</small></div>
+        <div class="idea">🔤 英语单词卡<small>按单元生成正面单词、背面例句，再做一次自测。</small></div>
+        <div class="idea">🎨 班会海报 / 抽签器<small>只选 1 个学生需求，现场说清规则，用已有页面或录屏兜底。</small></div>
+      </div>
+    </div>
+    <div class="product-actions">
+      <a class="btn primary" href="effects/classroom3d.html" target="_blank" rel="noopener">▶ 打开 3D 教室</a>
+      <a class="btn" href="effects/christmas.html" target="_blank" rel="noopener">可选：圣诞树手势实验</a>
+      <a class="btn" href="effects/index.html" target="_blank" rel="noopener">课后自由探索</a>
+    </div>
+    <aside class="notes">
+      <p><strong>6 分钟：3D 教室 3 分钟，学生需求 3 分钟。</strong>先打开教室，拖动旋转、切换俯视，再选择 2–3 张自愿提供的测试照片演示分配。不要现场收集全班真实照片；正式使用前由教师取得授权。</p>
+      <p>真实照片到位后，可按文件名批量命名座位。当前版本刷新会清除照片和姓名，避免误留存；这不是学籍系统，不要上传敏感信息。</p>
+      <p>圣诞树只是课后可选实验，<strong>不是主讲必演</strong>。若学生对手势感兴趣，可简短展示“摄像头权限—加载模型—识别手势”的状态；光线、设备和浏览器都会影响识别，失败不要反复调试。</p>
+      <p>学生点单只选一个能在 3 分钟内说明白的小需求，如错题卡或单词卡。不要打开整个特效台让学生随机点游戏，也不要承诺现场做出复杂游戏。</p>
+    </aside>
+  </section>
+
+  <!-- 11 安全 -->
+  <section class="slide" data-title="眼见耳听都不一定为实">
+    <p class="kicker">// 04 安全使用 · 3 分钟</p>
+    <h2 class="h2">视频里的“亲人”，也可能是假的</h2>
+    <div class="safety-grid">
+      <div class="danger-list">
+        <div class="danger"><span class="ico">🎭</span><div><b>AI 换脸、拟声：熟悉不等于本人</b><p>姓名、学校、照片和声音都可能被伪造。眨眼、转头、声音像，不能单独作为身份证明。</p></div></div>
+        <div class="danger"><span class="ico">🔢</span><div><b>验证码、密码：谁要都不给</b><p>验证码可能对应登录、支付或改密。对方能报出你的信息，也不代表可信。</p></div></div>
+        <div class="danger"><span class="ico">📱</span><div><b>屏幕共享、远程控制：立即停止</b><p>陌生链接、会议软件、“客服”引导可能看到隐私或操控手机。不按对方要求继续操作。</p></div></div>
+      </div>
+      <div>
+        <div class="safe-code">
+          <div class="s"><b>停</b><strong>先停下</strong><p>不被“很急、保密、别告诉家长”带着走。</p></div>
+          <div class="s"><b>挂</b><strong>挂断退出</strong><p>停止共享和远程控制，不再点陌生链接。</p></div>
+          <div class="s"><b>核</b><strong>原渠道核实</strong><p>用原号码、官方 App 或当面找家长老师；不用对方给的新号码。</p></div>
+          <div class="s"><b>告</b><strong>告诉可信大人</strong><p>已经操作也不要隐瞒，保留聊天、链接和转账凭证。</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="hotline"><b>96110</b><span>反诈预警劝阻专线，来电要及时接听。</span><b>110</b><span>已经被骗、正在被操控或情况紧急时，由家长或老师及时报警。</span></div>
+    <aside class="notes">
+      <p><strong>3 分钟，语气要稳定，不制造恐慌。</strong>先问：“如果视频里是舅舅或妈妈，还叫得出你的名字，能不能直接按他说的做？”让学生举手，再公布答案。</p>
+      <p>明确：“今天不教大家做换脸或克隆声音，也不会使用真实同学、家长的人脸和声音。我们要学的是遇到这种情况怎么保护自己。”</p>
+      <p>带全班读“停、挂、核、告”。核验必须走自己已知的原号码、官方渠道或当面确认，不能用来电者提供的新号码、新链接。</p>
+      <p>如果已经泄露验证码或转账：不责怪、不隐瞒，马上告诉家长老师；停止进一步操作，保留证据，由大人联系银行、平台或报警。不要承诺“按某一步操作就一定能追回”。</p>
+    </aside>
+  </section>
+
+  <!-- 12 互动演练 -->
+  <section class="slide" data-title="两幕演练与官方案例">
+    <p class="kicker">// 04 安全使用 · 4 分钟</p>
+    <h2 class="h2">先做判断，再看后果：你会怎么选？</h2>
+    <div class="grid g3">
+      <article class="card accent"><span class="num">01</span><h3>“舅舅”的视频电话</h3><p>陌生号码、熟悉的脸，要验证码并让你打开屏幕共享。四个选项，选错可以重试。</p><a class="btn primary mt-m" href="effects/safety.html?view=video" target="_blank" rel="noopener">开始第一幕 →</a></article>
+      <article class="card blue"><span class="num">02</span><h3>“妈妈”的急事</h3><p>声音很像却要求保密、点链接、装会议软件。注意：声音相似也不是身份证明。</p><a class="btn blue mt-m" href="effects/safety.html?view=voice" target="_blank" rel="noopener">开始第二幕 →</a></article>
+      <article class="card orange"><span class="num">03</span><h3>五题快判 + 应急清单</h3><p>全班举手或触屏作答，检验“眨眼转头、个人信息、96110、原渠道核验”是否掌握。</p><a class="btn mt-m" href="effects/safety.html?view=quiz" target="_blank" rel="noopener">进入课堂快判 →</a></article>
+    </div>
+    <p class="notice mt-m">官方科普案例（需联网，教师课前可下载/授权播放）：<a href="https://news.cctv.com/2025/04/08/ARTIJomEuaxQZyBD8j1fn307250408.shtml" target="_blank" rel="noopener">AI 换脸变声防范</a> · <a href="https://news.cctv.com/2024/10/27/ARTIKliRTsSD2brpqC2BVFfo241027.shtml" target="_blank" rel="noopener">学生屏幕共享诈骗</a> · <a href="https://news.cctv.com/2025/07/17/ARTIGP7f28oeaY7b2snewjxH250717.shtml" target="_blank" rel="noopener">游戏皮肤与远程控制案例</a>。不搬运未授权抖音视频。</p>
+    <aside class="notes">
+      <p><strong>4 分钟：两幕各约 1 分钟，快判可只做 2 题。</strong>先让学生选择，再点选项看反馈，不要直接念答案。无声音时使用字幕，不影响互动。</p>
+      <p>官方链接是教师备选，不是必须现场逐条打开。若播放视频，提前确认版权、适龄和网络，最好使用官方页面或已获授权的本地素材；不要把未授权视频打包进公开仓库。</p>
+      <p>远程控制补充：“屏幕共享不等于一定被远程控制，但会暴露信息；如果还安装了对方指定的 App 并授权无障碍/远程控制，风险更高。发现后立即退出并告诉大人。”不要演示具体诈骗操作步骤。</p>
+      <p>时间紧时只保留第一幕和快判第 3、4 题。应急清单始终可在“万一已经操作”中查看。</p>
+    </aside>
+  </section>
+
+  <!-- 13 收尾 -->
+  <section class="slide closing" data-title="带走三句话和一个行动">
+    <p class="kicker">// 最后 1 分钟</p>
+    <h2 class="h2">今天不要求你记住所有工具</h2>
+    <p class="lede">记住：会说清楚、会检查、会求助，比“会点一个按钮”更重要。</p>
+    <div class="takeaways">
+      <div class="takeaway"><b>01</b><strong>把需求说具体</strong><p>对象、场景、风格、格式、限制；第一版不好，就指出问题再改。</p></div>
+      <div class="takeaway"><b>02</b><strong>AI 草稿要人核对</strong><p>事实、数字、隐私、版权和语气，发布前自己检查一遍。</p></div>
+      <div class="takeaway"><b>03</b><strong>钱和验证码先停下</strong><p>脸和声音都可能伪造；挂断、原渠道核实、告诉家长老师。</p></div>
+    </div>
+    <div class="homework"><span class="label">今晚行动 / 任选一个</span><p>用 AI 做一份班会通知、整理三道错题，或为一个班级文创产品写三段产品提示词。写下你改了哪一句，让结果变得更好。</p></div>
+    <aside class="notes">
+      <p><strong>最后 1 分钟，在行动任务中结束，不再打开新 demo。</strong>请全班一起说：“说具体、多检查、不轻信。”</p>
+      <p>作业不要求充值，不要求上传同学照片，也不要求把个人账号信息交给 AI。下节课可请 1–2 名学生展示“修改前后的一句话”，重点看迭代过程，而不是谁的成品最炫。</p>
+      <p>教师复盘：课前在实际教室电脑上完整彩排一次，测试投影比例、网络、账号、音量和 3D 性能；准备截图/录屏兜底。班级照片需取得授权，圣诞树摄像头建议使用 localhost 或 HTTPS。</p>
+    </aside>
+  </section>
+
+  <div class="deck-header"><span>AI 创造与安全课</span><span>看见 · 会问 · 能造 · 安全用</span></div>
+  <div class="deck-footer"><span>中学生 AI 素养分享 · 40 分钟</span><span class="slide-number" data-current="1" data-total="13"></span></div>
+  <button id="fsBtn" class="fs-btn" type="button" onclick="toggleFs()" title="全屏 / 退出全屏（快捷键 F）">⛶ 全屏</button>
 </div>
-
-
 <script src="assets/runtime.js"></script>
 <script>
   function toggleFs(){
     var el=document.documentElement;
-    if(!document.fullscreenElement){ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }
-    else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); }
+    if(!document.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}
+    else{(document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document);}
   }
   document.addEventListener('fullscreenchange',function(){
     var b=document.getElementById('fsBtn');
-    if(b) b.textContent = document.fullscreenElement ? '⛶ 退出全屏' : '⛶ 全屏';
+    if(b)b.textContent=document.fullscreenElement?'⛶ 退出全屏':'⛶ 全屏';
   });
-
-  /* ===== effects/ 特效台桥接：iframe 内翻页键转发 + iframe 懒加载/暂停 ===== */
-  (function(){
-    // 特效页内按方向键 → 合成给 runtime 的键盘事件，实现无缝翻页
-    window.addEventListener('message',function(e){
-      var d=e.data;
-      if(d && d.type==='deck-nav'){
-        document.dispatchEvent(new KeyboardEvent('keydown',{key:d.dir>0?'ArrowRight':'ArrowLeft',bubbles:true}));
-      }
-    });
-    // 只在 slide 激活时加载 iframe[data-src]，切走时通知特效暂停 RAF/计时器
-    function bindFx(){
-      Array.prototype.forEach.call(document.querySelectorAll('.deck .slide'),function(s){
-        if(s.__fxBound) return; s.__fxBound=true;
-        new MutationObserver(function(){
-          var on=s.classList.contains('is-active');
-          Array.prototype.forEach.call(s.querySelectorAll('iframe[data-src]'),function(f){
-            if(on && !f.getAttribute('src')) f.src=f.getAttribute('data-src');
-            try{ f.contentWindow.postMessage({type:on?'fx-resume':'fx-pause'},'*'); }catch(_){}
-          });
-        }).observe(s,{attributes:true,attributeFilter:['class']});
-      });
-    }
-    bindFx();
-    document.addEventListener('DOMContentLoaded',bindFx);
-  })();
 </script>
 </body>
 </html>

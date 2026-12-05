@@ -3,161 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vibe Coding 特效台 · 项目集</title>
+<title>AI 课堂实验台 · 主讲精选与课后探索</title>
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="../assets/themes/classroom-light.css">
 <link rel="stylesheet" href="_shared.css">
 <style>
-  body{overflow:auto;height:auto}
-  .home{max-width:1280px;margin:0 auto;padding:56px 40px 70px}
+  body{overflow:auto;height:auto;background:radial-gradient(55% 45% at 95% 0%,#e3edfb,transparent 70%),#f4f8f6}
+  .home{max-width:1280px;margin:0 auto;padding:82px 40px 60px}
   .home-top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
-  .home-top .fx-back{position:static}
-  .hero{margin:18px 0 40px}
-  .hero .kick{font:700 13px var(--font-mono);letter-spacing:.24em;color:var(--accent);margin-bottom:14px}
-  .hero h1{font-size:clamp(38px,5.4vw,68px);font-weight:900;letter-spacing:-.02em;line-height:1.08}
-  .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{margin-top:16px;font-size:19px;color:var(--text-2);max-width:60ch;line-height:1.65}
-  .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .demo{
-    position:relative;display:block;text-decoration:none;color:var(--text-1);
-    background:var(--surface);border:1px solid var(--border);
-    border-radius:22px;padding:26px 26px 24px;overflow:hidden;
-    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
-    min-height:188px;display:flex;flex-direction:column;
-  }
-  .demo::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;
-    background:var(--grad);opacity:0;transition:opacity .18s ease}
-  .demo:hover{transform:translateY(-5px);border-color:var(--border-strong);
-    box-shadow:0 22px 50px rgba(0,0,0,.45)}
-  .demo:hover::before{opacity:1}
-  .demo .ico{font-size:42px;line-height:1;margin-bottom:14px}
-  .demo h3{font-size:23px;font-weight:800;margin-bottom:7px}
-  .demo p{font-size:15px;color:var(--text-2);line-height:1.55;flex:1}
-  .demo .meta{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
-  .demo .go{font:700 13px var(--font-mono);color:var(--accent);opacity:0;transform:translateX(-6px);transition:.18s ease}
-  .demo:hover .go{opacity:1;transform:none}
-  .home-foot{margin-top:44px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--text-3);font-size:14px}
-  .home-foot .dot{width:4px;height:4px;border-radius:50%;background:var(--text-3)}
-  @media (max-width:960px){ .grid9{grid-template-columns:repeat(2,1fr)} .home{padding:40px 20px 50px} }
-  @media (max-width:600px){ .grid9{grid-template-columns:1fr} }
+  .home-top .fx-back{position:static;color:var(--text-2)}
+  .fx-badge{color:var(--accent)!important;background:#e4f3ed!important;border-color:#c8e5da!important}
+  .hero{margin:18px 0 34px}
+  .hero .kick{font:800 13px var(--font-mono);letter-spacing:.2em;color:var(--accent);margin-bottom:14px}
+  .hero h1{font-size:clamp(38px,5vw,64px);font-weight:900;letter-spacing:-.035em;line-height:1.08;color:var(--text-1)}
+  .hero h1 span{color:var(--accent)}
+  .hero p{margin-top:16px;font-size:19px;color:var(--text-2);max-width:72ch;line-height:1.7}
+  .section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:34px 0 18px}
+  .section-title h2{font-size:28px;color:var(--text-1)}
+  .section-title p{font-size:15px;color:var(--text-3)}
+  .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .demo{position:relative;display:flex;flex-direction:column;min-height:228px;text-decoration:none;color:var(--text-1);
+    background:#fff;border:1px solid var(--border);border-radius:22px;padding:25px 26px;overflow:hidden;
+    box-shadow:0 10px 28px rgba(30,66,52,.05);transition:transform .18s,border-color .18s,box-shadow .18s}
+  .demo.featured{border-top:4px solid var(--accent);min-height:255px}
+  .demo:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 20px 44px rgba(30,66,52,.11)}
+  .demo .ico{font-size:40px;line-height:1;margin-bottom:18px}
+  .demo h3{font-size:23px;font-weight:800;margin-bottom:10px;line-height:1.3}
+  .demo p{font-size:16px;color:var(--text-2);line-height:1.65;flex:1}
+  .demo .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}
+  .demo .go{font:800 14px var(--font-sans);color:var(--accent);white-space:nowrap}
+  .tag{font-size:11px!important;padding:4px 8px!important}
+  .note{margin-top:34px;padding:20px 24px;border-radius:16px;background:#fff7ed;border:1px solid #efdac2;color:var(--text-2);font-size:15px;line-height:1.7}
+  .home-foot{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;color:var(--text-3);font-size:14px}
+  @media(max-width:960px){.grid9{grid-template-columns:repeat(2,1fr)}.home{padding:76px 20px 45px}}
+  @media(max-width:600px){.grid9{grid-template-columns:1fr}.section-title{display:block}.section-title p{margin-top:8px}}
 </style>
 </head>
 <body>
 <div class="home">
   <div class="home-top">
-    <a class="fx-back" href="../index.html">← 返回 PPT</a>
-    <span class="fx-badge">16 个作品 · 零依赖 · 双击即跑</span>
+    <a class="fx-back" href="../index.html">← 返回 40 分钟课件</a>
+    <span class="fx-badge">主讲精选 4 项 · 课后探索 6 项</span>
   </div>
   <div class="hero">
-    <p class="kick">// VIBE CODING · 特效项目集</p>
-    <h1>说人话，造<span>好玩意儿</span></h1>
-    <p>每个特效都是一个独立 HTML 文件，不装库、不联网、不用打包——双击就能跑，上课直接全屏。这就是"用嘴编程"的成品柜台。</p>
+    <p class="kick">// AI CLASSROOM LAB</p>
+    <h1>先把一个问题讲透，<span>再自由探索。</span></h1>
+    <p>这里不是“越多个越好”的作品堆叠。主讲只使用服务学习、创造与安全目标的项目；其余适合课后体验，不占课堂时间。照片和文件默认只在本机处理。</p>
   </div>
 
+  <div class="section-title"><h2>主讲精选</h2><p>与 13 页课件一一对应，建议提前彩排并准备离线兜底</p></div>
   <div class="grid9">
-    <a class="demo" href="safety.html" style="border-color:rgba(255,138,176,.52);box-shadow:0 0 44px rgba(255,138,176,.14)">
-      <div class="ico">🛡️</div>
-      <h3>AI 反诈演练室 <span class="tag bad" style="vertical-align:middle;margin-left:6px">安全必修</span></h3>
-      <p>换脸视频、拟声电话两幕互动：先判断再揭示后果，附五道课堂快判、补救清单和教师本地授权素材位。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag bad">AI 换脸拟声</span><span class="tag green">全屏可演示</span></span><span class="go">打开 →</span></div>
+    <a class="demo featured" href="product-prompt.html">
+      <div class="ico">📱</div><h3>手机壳发布会级提示词</h3>
+      <p>普通与结构化提示词对照，可旋转的实时 3D 手机壳，图片/视频两版完整模板与一键复制。</p>
+      <div class="meta"><span class="tag green">学会提问</span><span class="go">打开演示 →</span></div>
     </a>
-    <a class="demo" href="christmas.html" style="border-color:rgba(122,240,200,.5);box-shadow:0 0 44px rgba(122,240,200,.16)">
-      <div class="ico">🎄</div>
-      <h3>极光星光圣诞树 <span class="tag green" style="vertical-align:middle;margin-left:6px">圣诞限定</span></h3>
-      <p>极光雪山下粒子凝聚成星光圣诞树，拖动旋转、滚轮双指缩放；点击照片球查看上传的照片，支持摄像头手势，音乐盒音效。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag warn">视觉特效</span></span><span class="go">打开 →</span></div>
+    <a class="demo featured" href="classroom3d.html">
+      <div class="ico">🏫</div><h3>3D 班级教室</h3>
+      <p>真正的 Three.js 空间、光影和课桌椅；支持 30 个座位、多张照片分配、姓名编辑和视角切换。</p>
+      <div class="meta"><span class="tag green">动手创造</span><span class="go">打开教室 →</span></div>
     </a>
-    <a class="demo" href="duel.html" style="border-color:rgba(106,168,255,.5);box-shadow:0 0 44px rgba(106,168,255,.16)">
-      <div class="ico">⚔️</div>
-      <h3>单词双人 PK <span class="tag blue" style="vertical-align:middle;margin-left:6px">2P 对战</span></h3>
-      <p>蓝方 VS 红方同屏对决：25 位真英雄匹配选将，答对就放技能轰对方水晶，抢答/消消乐/拼写/听力四题型，破水晶 VICTORY，也能打电脑。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag blue">单词对战</span></span><span class="go">打开 →</span></div>
+    <a class="demo featured" href="safety.html">
+      <div class="ico">🛡️</div><h3>AI 反诈演练室</h3>
+      <p>换脸视频、拟声电话两幕判断，五题快判、应急清单与官方科普案例；不采集人脸或声音。</p>
+      <div class="meta"><span class="tag bad">安全必修</span><span class="go">开始演练 →</span></div>
     </a>
-    <a class="demo" href="words.html" style="border-color:rgba(255,140,90,.5);box-shadow:0 0 44px rgba(255,140,90,.16)">
-      <div class="ico">👑</div>
-      <h3>单词荣耀 <span class="tag warn" style="vertical-align:middle;margin-left:6px">🔥 王者PK</span></h3>
-      <p>王者荣耀版 Kill Words：选分路、选英雄皮肤，敲对单词就是普攻，1/2/3 放真实技能，出装守水晶打主宰。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag blue">单词对战</span></span><span class="go">打开 →</span></div>
+    <a class="demo featured" href="mistakes.html">
+      <div class="ico">📕</div><h3>错题整理卡</h3>
+      <p>输入错题、错因和复习标签，生成翻面复习卡。可作为“学生提需求—AI 做工具”的参考。</p>
+      <div class="meta"><span class="tag purple">学习场景</span><span class="go">打开工具 →</span></div>
     </a>
-    <a class="demo" href="gacha.html" style="border-color:rgba(255,210,122,.45);box-shadow:0 0 40px rgba(255,210,122,.12)">
-      <div class="ico">🎴</div>
-      <h3>十连抽卡 <span class="tag warn" style="vertical-align:middle;margin-left:6px">🔥 HOT</span></h3>
-      <p>全息拆包台：拖动撕开铝箔封条（松手回弹）、摇包验货、横扫连翻、虹彩全息卡面 3D 检视，SSR 金光觉醒，暗房/白昼双舞台。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag green">抽奖幸运</span></span><span class="go">打开 →</span></div>
+  </div>
+
+  <div class="section-title"><h2>课后自由探索</h2><p>不作为 40 分钟主讲必演；教师可按班级兴趣选用</p></div>
+  <div class="grid9">
+    <a class="demo" href="christmas.html">
+      <div class="ico">🎄</div><h3>雪景圣诞树与手势</h3>
+      <p>分层松枝、玻璃彩球、灯串和礼物盒；支持鼠标/触控，摄像头手势模型已本地化。手势需 localhost 或 HTTPS。</p>
+      <div class="meta"><span class="tag warn">视觉实验</span><span class="go">课后体验 →</span></div>
     </a>
-    <a class="demo" href="redpack.html" style="border-color:rgba(255,210,122,.45);box-shadow:0 0 40px rgba(255,210,122,.12)">
-      <div class="ico">🧧</div>
-      <h3>红包雨点名 <span class="tag warn" style="vertical-align:middle;margin-left:6px">🔥 HOT</span></h3>
-      <p>红包福袋满屏落，点中爆开金光；切点名模式，红包里藏着全班名字。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag blue">课堂互动</span></span><span class="go">打开 →</span></div>
+    <a class="demo" href="words.html">
+      <div class="ico">👑</div><h3>单词荣耀</h3>
+      <p>选英雄、敲单词、放技能的复习游戏。适合特定英语课堂，不作为通用分享主线。</p>
+      <div class="meta"><span class="tag blue">英语练习</span><span class="go">打开 →</span></div>
     </a>
-    <a class="demo" href="scratch.html" style="border-color:rgba(255,210,122,.45);box-shadow:0 0 40px rgba(255,210,122,.12)">
-      <div class="ico">🪙</div>
-      <h3>刮刮乐 <span class="tag warn" style="vertical-align:middle;margin-left:6px">🔥 HOT</span></h3>
-      <p>金属磨砂涂层手感刮开，进度条实时显示，刮开六成自动开奖撒花。</p>
-      <div class="meta"><span style="display:inline-flex;gap:6px"><span class="tag green">抽奖幸运</span></span><span class="go">打开 →</span></div>
-    </a>
-    <a class="demo" href="wheel.html">
-      <div class="ico">🎡</div>
-      <h3>幸运大转盘</h3>
-      <p>奖品名单现场改，转盘 5 秒定输赢，中奖自动撒花。</p>
-      <div class="meta"><span class="tag green">抽奖幸运</span><span class="go">打开 →</span></div>
-    </a>
-    <a class="demo" href="egg.html">
-      <div class="ico">🥚</div>
-      <h3>砸金蛋</h3>
-      <p>锤子跟随鼠标，一锤下去蛋壳炸裂、金花四溅。</p>
-      <div class="meta"><span class="tag green">抽奖幸运</span><span class="go">打开 →</span></div>
-    </a>
-    <a class="demo" href="buzzer.html">
-      <div class="ico">🎯</div>
-      <h3>抢答 PK</h3>
-      <p>四队彩色大按钮，先拍先锁，记分榜＋倒计时。</p>
-      <div class="meta"><span class="tag blue">课堂互动</span><span class="go">打开 →</span></div>
-    </a>
-    <a class="demo" href="vote.html">
-      <div class="ico">📊</div>
-      <h3>实时投票器</h3>
-      <p>问题选项自己定，投完柱状图实时增长显百分比。</p>
-      <div class="meta"><span class="tag blue">课堂互动</span><span class="go">打开 →</span></div>
-    </a>
-    <a class="demo" href="mistakes.html">
-      <div class="ico">📕</div>
-      <h3>错题整理 App</h3>
-      <p>录错题、自动贴标签、翻面复习卡，数据本机保存。</p>
-      <div class="meta"><span class="tag purple">学习工具</span><span class="go">打开 →</span></div>
+    <a class="demo" href="duel.html">
+      <div class="ico">⚔️</div><h3>单词双人 PK</h3>
+      <p>同屏答题对战，包含多种题型。仅在教师明确组织竞赛时使用。</p>
+      <div class="meta"><span class="tag blue">英语练习</span><span class="go">打开 →</span></div>
     </a>
     <a class="demo" href="graph.html">
-      <div class="ico">🕸️</div>
-      <h3>知识图谱</h3>
-      <p>力导向网络图，节点拖着走，双击空白还能加节点。</p>
+      <div class="ico">🕸️</div><h3>知识图谱</h3>
+      <p>可拖动节点、添加概念，用来观察知识点之间的联系。</p>
       <div class="meta"><span class="tag purple">学习工具</span><span class="go">打开 →</span></div>
     </a>
-    <a class="demo" href="classroom3d.html">
-      <div class="ico">🏫</div>
-      <h3>3D 小教室</h3>
-      <p>课桌椅、黑板、讲台全景建模，拖动鼠标 360° 参观。</p>
-      <div class="meta"><span class="tag warn">现场造景</span><span class="go">打开 →</span></div>
-    </a>
-    <a class="demo" href="fireworks.html">
-      <div class="ico">🎆</div>
-      <h3>烟花粒子秀</h3>
-      <p>点哪儿炸哪儿，三种粒子模式，压轴气氛组担当。</p>
-      <div class="meta"><span class="tag warn">视觉特效</span><span class="go">打开 →</span></div>
+    <a class="demo" href="vote.html">
+      <div class="ico">📊</div><h3>课堂投票器</h3>
+      <p>自定义选项并实时显示比例，可用于复习课的全班判断。</p>
+      <div class="meta"><span class="tag blue">课堂互动</span><span class="go">打开 →</span></div>
     </a>
     <a class="demo" href="photo.html">
-      <div class="ico">📸</div>
-      <h3>拍照特效棚</h3>
-      <p>调用摄像头，漫画 / 赛博 / 复古六种滤镜，一键拍照下载。</p>
+      <div class="ico">📸</div><h3>拍照风格实验</h3>
+      <p>摄像头与六种风格滤镜。须征得学生同意，不擅自保存、传播照片。</p>
       <div class="meta"><span class="tag bad">需摄像头</span><span class="go">打开 →</span></div>
     </a>
   </div>
 
-  <div class="home-foot">
-    <span>纯 HTML + CSS + JavaScript</span><span class="dot"></span>
-    <span>每个文件可单独拷走</span><span class="dot"></span>
-    <span>课堂演示建议 Chrome / Edge 全屏</span>
-  </div>
+  <div class="note"><strong>已从主讲入口撤下：</strong>抽奖转盘、砸金蛋、红包雨、刮刮乐、十连抽卡、烟花和抢答 PK 等。源文件仍保留在项目中，供有明确课堂活动设计时使用，但不再占据分享时间。</div>
+  <div class="home-foot"><span>静态 HTML / CSS / JavaScript</span><span>·</span><span>Three.js 与 MediaPipe 本地资源</span><span>·</span><span>建议 Chrome / Edge 全屏彩排</span></div>
 </div>
 <script src="_shared.js"></script>
 </body>
