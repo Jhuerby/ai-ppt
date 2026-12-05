@@ -113,6 +113,31 @@
   border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text-1);
   font:700 18px var(--font-sans);text-decoration:none;transition:transform .15s ease,background .15s ease}
 .tpl-presenter-mode-reveal .fx-go:hover{transform:translateY(-2px);background:var(--accent);color:var(--accent-ink)}
+
+/* ===== AI 安全宣贯页 ===== */
+.tpl-presenter-mode-reveal .safety-slide .safety-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;margin-top:34px}
+.tpl-presenter-mode-reveal .safety-slide .safety-scenarios{display:grid;gap:18px}
+.tpl-presenter-mode-reveal .safety-slide .safety-scene{display:grid;grid-template-columns:66px 1fr;gap:20px;padding:26px 30px;border-radius:22px;
+  border:1px solid var(--border);background:var(--surface);text-decoration:none;color:var(--text-1);transition:transform .16s ease,border-color .16s ease}
+.tpl-presenter-mode-reveal .safety-slide a.safety-scene:hover{transform:translateY(-3px);border-color:var(--bad)}
+.tpl-presenter-mode-reveal .safety-slide .safety-scene .ico{width:66px;height:66px;display:grid;place-items:center;border-radius:18px;
+  background:var(--grad-soft);font-size:36px}
+.tpl-presenter-mode-reveal .safety-slide .safety-scene h3{font-size:28px;margin-bottom:8px}
+.tpl-presenter-mode-reveal .safety-slide .safety-scene p{font-size:20px;line-height:1.5;color:var(--text-2)}
+.tpl-presenter-mode-reveal .safety-slide .safety-scene .enter{display:inline-block;margin-top:10px;font-size:17px;font-weight:700;color:var(--accent)}
+.tpl-presenter-mode-reveal .safety-slide .safety-code{padding:34px 38px;border-radius:26px;border:1px solid rgba(94,242,198,.26);
+  background:linear-gradient(155deg,rgba(94,242,198,.09),rgba(122,162,255,.06));display:flex;flex-direction:column;justify-content:center}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .lab{font:700 16px var(--font-mono,monospace);letter-spacing:.14em;color:var(--accent);margin-bottom:24px}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .step{text-align:center;padding:18px 8px;border-radius:16px;background:rgba(6,10,28,.42);border:1px solid var(--border)}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .step b{display:block;font-size:38px;color:var(--accent);margin-bottom:8px}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .step strong{font-size:24px}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .rules{margin-top:24px;display:grid;gap:13px}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .rules p{font-size:21px;line-height:1.45;color:var(--text-2)}
+.tpl-presenter-mode-reveal .safety-slide .safety-code .rules strong{color:var(--text-1)}
+.tpl-presenter-mode-reveal .safety-slide .safety-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.tpl-presenter-mode-reveal .safety-slide .safety-actions .fx-go{font-size:19px;padding:13px 25px}
+.tpl-presenter-mode-reveal .safety-slide .safety-foot{text-align:center;margin:18px 0 0;font-size:17px;color:var(--text-3)}
 </style>
 </head>
 <body class="tpl-presenter-mode-reveal">
@@ -124,7 +149,7 @@
     <p class="lede mt-m">AI 听不听话，取决于你会不会提问——<strong>把话说清楚，就是你的超能力。</strong></p>
     <button id="fsBtn" class="fs-btn" type="button" onclick="toggleFs()" title="全屏 / 退出全屏（快捷键 F）">⛶ 全屏</button>
     <div class="deck-footer">
-      <span class="slide-number" data-current="1" data-total="18"></span>
+      <span class="slide-number" data-current="1" data-total="19"></span>
     </div>
     <aside class="notes">
       <p>上台第一句话最重要，先<strong>把压力卸掉</strong>："这堂课不考试、不提问、不点名。"学生听到这句会明显松一口气，注意力反而会回来。</p>
@@ -137,9 +162,9 @@
   </section>
 
   <!-- ============ 2. AGENDA ============ -->
-  <section class="slide" data-title="40分钟 · 七个节目">
+  <section class="slide" data-title="42分钟 · 七个节目">
     <p class="kicker">// 今日节目单</p>
-    <h2 class="h2">40 分钟 · 七个节目</h2>
+    <h2 class="h2">42 分钟 · 七个节目</h2>
     <div class="stack mt-l">
       <div class="agenda-row"><span class="num">01</span><span class="t">AI 世界地图：主流模型＋常用 App</span><span class="d">4'</span></div>
       <div class="agenda-row"><span class="num">02</span><span class="t">开场魔法：拍照 10 秒变动漫</span><span class="d">3'</span></div>
@@ -147,7 +172,7 @@
       <div class="agenda-row"><span class="num">04</span><span class="t">解密时间：AI 怎么"听懂"的</span><span class="d">6'</span></div>
       <div class="agenda-row"><span class="num">05</span><span class="t">压轴：提示词改造王</span><span class="d">7'</span></div>
       <div class="agenda-row"><span class="num">06</span><span class="t">Vibe Coding 点单台：用嘴造软件</span><span class="d">11'</span></div>
-      <div class="agenda-row"><span class="num">07</span><span class="t">收尾：带走一个公式</span><span class="d">4'</span></div>
+      <div class="agenda-row"><span class="num">07</span><span class="t">AI 安全演练＋收尾：带走公式</span><span class="d">6'</span></div>
     </div>
     <aside class="notes">
       <p>这一页<strong>只念标题和时间</strong>，30 秒搞定，学生知道今天有多热闹就行。</p>
@@ -394,7 +419,7 @@
     </div>
     <p class="src" style="text-align:center;margin-top:18px">点击卡片 → 新窗口全屏演示，⌘/Alt-Tab 返回 · 全部纯 HTML，断网也能跑</p>
     <aside class="notes">
-      <p>这是全场的<strong>成品柜台</strong>，也是 Vibe Coding 的兜底弹药库：12 个特效提前全部跑通，菜单六大类全覆盖。前三个🔥是抖音爆款复刻（十连抽卡还做了内嵌页）。</p>
+      <p>这是全场的<strong>成品柜台</strong>，也是 Vibe Coding 的兜底弹药库：12 个课件入口特效提前全部跑通，菜单六大类全覆盖。前三个🔥是抖音爆款复刻（十连抽卡还做了内嵌页）。特效台另含 AI 反诈演练室等扩展作品。</p>
       <p>用法：学生点单，能现场造就现场造（节目 13、14）；网络卡、超时、冷场，直接点对应卡片<strong>新窗口全屏</strong>放同款，台词"它今天有点害羞，我提前炒好一盘"。</p>
       <p>每个特效都是独立 HTML 文件（effects 文件夹里），<strong>不联网、不装库、双击就跑</strong>——讲完可以当场打开文件夹给学生看："代码就是这么几个文件，回去你们也能让 AI 照着做。"</p>
       <p>后面三页把十连抽卡、大转盘、抢答 PK 直接嵌进了幻灯片，翻到就能玩，不用切窗口；其余特效点卡片开新窗口。</p>
@@ -486,8 +511,53 @@
       <p>点单环节<strong>5 分钟</strong>，每单 2–3 分钟，挑简单、效果直观的造。三个备选已经列在页面上了，学生没主意就引导从这里挑。</p>
       <p>"抢答PK"贴班级活动，"错题整理App"贴学习，"手势抓娃娃"纯好玩——三单覆盖<strong>实用＋有趣</strong>两端。</p>
       <p>控场：每单结束问一句"还点啥？<strong>最后一单，绝杀。</strong>"有人起哄复杂需求就说"这个得十分钟，降级，换小的"。</p>
-      <p>菜单其余四项（抽奖转盘、知识图谱、拍照特效、换脸变声）放 1.5 分钟预录视频快闪，每个配一句"这些今天不炒了，菜单给你们，回去自己点"。</p>
+      <p>菜单其余四项（抽奖转盘、知识图谱、拍照特效、AI 换脸拟声）可用预录视频或特效台快闪，每个配一句"这些今天不炒了，菜单给你们，回去自己点"。其中换脸拟声不展示真人冒充教程，转到下一页做安全判断。</p>
       <p>金句收尾："<strong>你们现在也是程序员了——不会代码没关系，会提需求就行。</strong>"这句说完，节目⑥结束。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 14b. AI SAFETY ============ -->
+  <section class="slide safety-slide" data-title="AI 反诈 · 眼见不一定为实">
+    <p class="kicker">// AI 安全必修课 · 3 分钟互动演练</p>
+    <h2 class="h2">脸和声音都能伪造，核验不能靠感觉</h2>
+    <div class="safety-layout">
+      <div class="safety-scenarios">
+        <a class="safety-scene" href="effects/safety.html?view=video" target="_blank" rel="noopener">
+          <span class="ico" aria-hidden="true">🎭</span>
+          <div><h3>第一幕：“舅舅”的视频电话</h3><p>熟悉的脸、急迫的求助，还要验证码和屏幕共享。你会怎么选？</p><span class="enter">进入换脸风险模拟 →</span></div>
+        </a>
+        <a class="safety-scene" href="effects/safety.html?view=voice" target="_blank" rel="noopener">
+          <span class="ico" aria-hidden="true">🔊</span>
+          <div><h3>第二幕：“妈妈”的急事</h3><p>声音很像，却让你点陌生链接、装会议软件、念出验证码。</p><span class="enter">进入拟声风险模拟 →</span></div>
+        </a>
+      </div>
+      <div class="safety-code">
+        <p class="lab">// 记住四步，比“找破绽”更可靠</p>
+        <div class="steps">
+          <div class="step"><b>停</b><strong>停一下</strong></div>
+          <div class="step"><b>挂</b><strong>先挂断</strong></div>
+          <div class="step"><b>核</b><strong>原渠道核实</strong></div>
+          <div class="step"><b>告</b><strong>告诉大人</strong></div>
+        </div>
+        <div class="rules">
+          <p><strong>验证码、密码、屏幕共享：</strong>不给、不开、不照做。</p>
+          <p><strong>姓名、学校、眨眼转头：</strong>都不能单独证明是本人。</p>
+          <p><strong>已经操作：</strong>马上告诉家长老师，保留证据；紧急情况拨打 110。</p>
+        </div>
+      </div>
+    </div>
+    <div class="safety-actions">
+      <a class="fx-go" href="effects/safety.html" target="_blank" rel="noopener">▶ 打开完整演练室</a>
+      <a class="fx-go" href="effects/safety.html?view=quiz" target="_blank" rel="noopener">✓ 全班五道快判</a>
+      <a class="fx-go" href="effects/safety.html?view=help" target="_blank" rel="noopener">🧭 万一已经操作</a>
+    </div>
+    <p class="safety-foot">虚构人物 · 模拟配音 · 不采集人脸和声音 · 不要求输入真实信息</p>
+    <aside class="notes">
+      <p><strong>建议 3 分钟，不展开成法律课。</strong>先问一句：“如果视频里是你熟悉的亲人，还叫得出你的名字，能不能直接相信？”让学生举手，再点开第一幕。</p>
+      <p>第一幕请学生先选，再播放或口述字幕。有人选“眨眼转头”时接住：“这是很多人的直觉，但伪造动作不等于核验身份。”正确动作是<strong>停止提供验证码和屏幕共享，挂断后用原号码或找家长当面核实</strong>。</p>
+      <p>第二幕可快速问：“声音像不像重要，还是接下来要你做什么更重要？”点出<strong>保密、催促、陌生链接、验证码</strong>都是危险信号。时间紧可只做一幕，另一幕和五道快判留给班会。</p>
+      <p>最后带全班念“停、挂、核、告”，补一句：“如果已经点了、转了、把验证码说出去了，<strong>不要因为害怕被骂而隐瞒</strong>，马上告诉家长和老师，保留聊天和转账证据。”96110 是反诈预警劝阻专线，来电要接听；已经被骗或情况紧急由大人拨打 110。</p>
+      <p>真实素材（如有）必须由教师确认授权、内容适龄，在“教师提示 / 本地素材”中选择；不要使用针对本班学生或家长制作的冒充内容。现场无声音时直接用字幕，不影响互动。</p>
     </aside>
   </section>
 
@@ -503,16 +573,16 @@
     </div>
     <div class="grid g2 mt-l">
       <div class="card"><h4>回去能做的</h4><p class="dim">豆包 / 通义千问 / DeepSeek / 即梦 / Cursor——都有免费版，别急着充钱。</p></div>
-      <div class="card"><h4>顺带一句</h4><p class="dim">AI 能换脸、能变声、还能做软件——看到的脸、听到的声音不一定是真的，拿不准就问家长问老师。</p></div>
+      <div class="card"><h4>顺带一句</h4><p class="dim">AI 能换脸、能变声、还能做软件——脸和声音都可能伪造。涉及转账、验证码、屏幕共享，先挂断并通过原渠道核实；拿不准就问家长老师。</p></div>
     </div>
     <p class="lede mt-m tc">作业：回去让 AI 帮你做一件事。胆子大的，<strong>自己用嘴做个工具。</strong></p>
     <div class="deck-footer">
-      <span class="slide-number" data-current="18" data-total="18"></span>
+      <span class="slide-number" data-current="19" data-total="19"></span>
     </div>
     <aside class="notes">
       <p>全班<strong>齐背公式最后一遍</strong>（跟节目④首尾呼应）："我是谁、我要什么、要成什么样、举个例子——会这个，AI 就归你管。"</p>
       <p>报工具名要<strong>具体、可搜、免费</strong>："今天地图上画的都是真东西，回去自己搜，别急着充钱。"有学生追着问用的什么，实话实说，这就是最好的效果。</p>
-      <p>防诈只<strong>一句带过，不展开</strong>——这是其中一个环节，不是主线。"以后网上看到的脸、听到的声音不一定是真的，来路不明的小软件也别乱装。"</p>
+      <p>承接上一页的安全演练，这里只用一句话收束："以后网上看到的脸、听到的声音不一定是真的，来路不明的小软件别乱装；涉及钱和验证码，先停一下，找家长老师核实。"不再重复展开剧情。</p>
       <p>最后布置作业："回去让 AI 帮你做一件事；胆子大的，自己试试用嘴做个工具——错题 App、抽奖器都行。明天告诉你们班主任好不好？"这句会引来一片笑和起哄，<strong>在笑声里收场</strong>。</p>
       <p>讲者复盘提醒（不念）：这场秀最大的风险不是设计不好，而是<strong>没被验证过</strong>——改造王和 3D 教室课前各试跑 3 次，所有现场演示必须有录屏兜底。</p>
     </aside>
