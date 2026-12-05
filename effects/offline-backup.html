@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AI 实用场景 · 离线备料台</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/classroom-light.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:radial-gradient(60% 55% at 92% 0%,#dfeef8,transparent 70%),#f4f8f6;color:var(--text-1);font-family:var(--font-sans)}
+  button,a,input{font:inherit}
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(15,118,103,.32);outline-offset:3px}
+  .top{display:flex;align-items:center;gap:16px;max-width:1440px;margin:0 auto;padding:24px 38px 0}
+  .back{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid #d2dfd6;border-radius:11px;color:#315e50;background:rgba(255,255,255,.76);font-size:13px;font-weight:800;text-decoration:none}
+  .badge{padding:7px 11px;border:1px solid #c9e3d7;border-radius:999px;color:#0f7667;background:#e7f4ed;font-size:12px;font-weight:800}
+  .privacy{margin-left:auto;color:#6b8276;font-size:12px;text-align:right}
+  main{max-width:1440px;margin:0 auto;padding:22px 38px 34px}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:20px}
+  .kicker{margin:0 0 8px;color:var(--accent);font:800 12px var(--font-mono);letter-spacing:.16em}
+  h1{margin:0;font-size:clamp(30px,3vw,44px);line-height:1.15;letter-spacing:-.035em}
+  .hero p{max-width:740px;margin:10px 0 0;color:#60776b;font-size:15px;line-height:1.65}
+  .timer{flex:none;padding:13px 17px;border:1px solid #d7e3da;border-radius:15px;background:#fff;color:#5c7468;font-size:12px;line-height:1.6}
+  .timer b{display:block;color:#173f34;font-size:18px}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .tab{display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 16px;border:1px solid #d4e0d7;border-radius:15px;background:rgba(255,255,255,.72);color:#526c60;text-align:left;cursor:pointer;transition:.16s}
+  .tab .num{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#e7f0ea;color:#668073;font:900 13px var(--font-mono)}
+  .tab b{display:block;font-size:15px;color:#284e40}
+  .tab small{display:block;margin-top:3px;font-size:11px;color:#7a8f83}
+  .tab[aria-selected="true"]{border-color:#7db7a2;background:#fff;box-shadow:0 8px 24px rgba(30,75,57,.08)}
+  .tab[aria-selected="true"] .num{color:#fff;background:#0f7667}
+  .panel{display:grid;grid-template-columns:.78fr 1.22fr;gap:18px;min-height:490px}
+  .panel[hidden]{display:none}
+  .steps{display:flex;flex-direction:column;padding:26px 28px;border:1px solid #d6e2d9;border-radius:22px;background:#fff}
+  .eyebrow{margin:0 0 8px;color:#0f7667;font-size:11px;font-weight:900;letter-spacing:.12em}
+  h2{margin:0 0 10px;font-size:28px;line-height:1.25;color:#173f34}
+  .lead{margin:0 0 20px;color:#6a8175;font-size:14px;line-height:1.7}
+  .step{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 0;border-top:1px solid #e6ede7}
+  .step i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e6f3ec;color:#0f7667;font:normal 900 12px var(--font-mono)}
+  .step b{display:block;margin-bottom:5px;color:#244d3e;font-size:15px}
+  .step p{margin:0;color:#6a8075;font-size:13px;line-height:1.65}
+  .question{margin-top:auto;padding:15px 17px;border-left:4px solid #e8a45f;border-radius:0 12px 12px 0;background:#fff7ed;color:#765137;font-size:13px;line-height:1.65}
+  .question b{color:#8b542b}
+  .stage{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #d6e2d9;border-radius:22px;background:#fff}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 21px;border-bottom:1px solid #e4ece6}
+  .stage-head b{color:#284e40;font-size:14px}
+  .stage-head span{color:#819489;font-size:11px}
+  .media{position:relative;display:grid;place-items:center;flex:1;min-height:350px;padding:22px;background:linear-gradient(145deg,#f3f8f4,#eaf1ed)}
+  .drop{width:100%;max-width:580px;padding:34px 26px;border:2px dashed #b9cfc0;border-radius:18px;background:rgba(255,255,255,.62);text-align:center}
+  .drop .icon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 15px;border-radius:16px;background:#e0efe6;color:#0f7667}
+  .drop .icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .drop h3{margin:0 0 8px;color:#315b4b;font-size:18px}
+  .drop p{margin:0 auto 18px;max-width:44ch;color:#748a7e;font-size:13px;line-height:1.7}
+  .file-btn,.clear-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border:0;border-radius:11px;background:#0f7667;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+  .file-btn:hover{background:#0b6256}
+  .clear-btn{border:1px solid #d5dfd7;background:#fff;color:#5d7468}
+  .file-name{display:block;margin-top:12px;color:#819489;font-size:11px;overflow-wrap:anywhere}
+  .viewer{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:#10251f}
+  .viewer[hidden]{display:none}
+  .viewer img,.viewer video{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+  .viewer video{width:100%;height:100%}
+  .viewer-bar{position:absolute;right:14px;top:14px;display:flex;gap:8px}
+  .viewer-bar button{min-height:36px;padding:7px 12px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(5,24,20,.76);color:#e4fff3;font-size:12px;cursor:pointer}
+  .example{flex:1;padding:22px 25px;overflow:auto}
+  .example-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .paper{padding:18px 19px;border:1px solid #e0e9e2;border-radius:15px;background:#fbfdfb}
+  .paper.good{border-color:#c6e2d4;background:#f2faf5}
+  .paper h3{margin:0 0 12px;color:#315b4b;font-size:14px}
+  .paper p,.paper li{color:#4f6b5d;font-size:13px;line-height:1.8}
+  .paper ol,.paper ul{margin:0;padding-left:20px}
+  .paper .mail-subject{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #dce9e0;font-weight:800;color:#244d3e}
+  .checkline{display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff7ed;color:#79553a;font-size:12px;line-height:1.65}
+  .checkline b{flex:none;color:#9a5b2d}
+  .checklist{display:flex;align-items:center;gap:16px;margin-top:16px;padding:15px 19px;border:1px solid #d9e5dc;border-radius:15px;background:rgba(255,255,255,.72);color:#60776b;font-size:12px;line-height:1.6}
+  .checklist b{flex:none;color:#284e40}
+  .checklist span{margin-right:14px}
+  .checklist i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px;border:1px solid #8da99a;vertical-align:-1px}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:20;transform:translate(-50%,16px);padding:11px 17px;border-radius:11px;background:#173f34;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:980px){.panel{grid-template-columns:1fr}.steps{min-height:auto}.question{margin-top:18px}.top,main{padding-left:20px;padding-right:20px}.privacy{display:none}.tabs{grid-template-columns:repeat(2,1fr)}.timer{display:none}.media{min-height:330px}}
+  @media(max-width:600px){.top{padding-top:15px}.badge{font-size:10px}.hero{display:block}h1{font-size:29px}.tabs{gap:7px}.tab{min-height:60px;padding:9px 10px;gap:8px}.tab .num{width:28px;height:28px}.tab b{font-size:13px}.tab small{display:none}.steps{padding:20px}.example-grid{grid-template-columns:1fr}.example{padding:17px}.checklist{display:block}.checklist b{display:block;margin-bottom:7px}.checklist span{display:block;margin:4px 0}.stage-head span{display:none}}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html#/4">← 返回 P04</a>
+  <span class="badge">离线流程卡 · 非 AI 实时结果</span>
+  <span class="privacy">本地图片/视频仅在当前页面预览<br>不上传、不保存、不进入课件仓库</span>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="kicker">// NO NETWORK, STILL CAN TEACH</p>
+      <h1>网络不稳，也能把“怎么用”讲清楚</h1>
+      <p>笔记和邮件提供可直接讲授的编写示例；拍照与商品图可选择教师课前准备的授权截图或录屏。没有素材时，就用流程卡和观察问题，不把示例或占位内容冒充 AI 生成结果。</p>
+    </div>
+    <div class="timer"><b>5 分钟</b>拍照约 60 秒 · 商品图 1 次<br>笔记 60 秒 · 邮件只讲前后差异</div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="实用场景">
+    <button class="tab" id="tab-photo" role="tab" aria-selected="true" aria-controls="panel-photo" data-tab="photo"><span class="num">01</span><span><b>拍照变动漫</b><small>保留特征 / 改变风格</small></span></button>
+    <button class="tab" id="tab-product" role="tab" aria-selected="false" aria-controls="panel-product" data-tab="product"><span class="num">02</span><span><b>班级商品图</b><small>主体 / 场景 / 布光</small></span></button>
+    <button class="tab" id="tab-notes" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes"><span class="num">03</span><span><b>课堂笔记</b><small>输入 / 压缩 / 核查</small></span></button>
+    <button class="tab" id="tab-email" role="tab" aria-selected="false" aria-controls="panel-email" data-tab="email"><span class="num">04</span><span><b>英文邮件</b><small>对象 / 目的 / 语气</small></span></button>
+  </div>
+
+  <section class="panel" id="panel-photo" role="tabpanel" aria-labelledby="tab-photo">
+    <div class="steps">
+      <p class="eyebrow">PHOTO STYLE</p><h2>不是“换滤镜”，而是重新生成</h2>
+      <p class="lead">优先使用教师本人照片或已获授权的素材，不现场抓拍、不收集全班照片。</p>
+      <div class="step"><i>1</i><div><b>先约定保留什么</b><p>人物特征、姿势、衣服和背景，哪些必须保留？</p></div></div>
+      <div class="step"><i>2</i><div><b>只生成一次</b><p>选择一个明确风格，例如“手绘动画、柔和色彩、保留五官特征”，不连续抽卡。</p></div></div>
+      <div class="step"><i>3</i><div><b>对照并核查</b><p>哪里变了？有没有多余手指、错误文字或不像本人的地方？</p></div></div>
+      <div class="question"><b>课堂追问：</b>“它保留了什么、改变了什么？如果用于公开展示，需要谁同意？”</div>
+    </div>
+    <div class="stage">
+      <div class="stage-head"><b>课前截图 / 录屏播放位</b><span>支持 JPG、PNG、WebP、MP4、WebM</span></div>
+      <div class="media" id="media-photo">
+        <div class="drop">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 2-2 5 4"/></svg></div>
+          <h3>放入你课前准备的真实结果</h3>
+          <p>这里不内置虚假的“AI 前后对比图”。选择本机授权素材后即可离线展示；未选择时，按左侧三步和追问讲授。</p>
+          <label class="file-btn" for="file-photo">选择图片或录屏</label>
+          <input id="file-photo" type="file" accept="image/*,video/*" hidden>
+          <span class="file-name" id="name-photo">尚未选择文件</span>
+        </div>
+        <div class="viewer" id="viewer-photo" hidden>
+          <div id="preview-photo"></div>
+          <div class="viewer-bar"><button type="button" data-clear="photo">移除并重新选择</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-product" role="tabpanel" aria-labelledby="tab-product" hidden>
+    <div class="steps">
+      <p class="eyebrow">PRODUCT IMAGE</p><h2>把“高级”拆成能执行的要求</h2>
+      <p class="lead">用班级文创、水杯或手机壳都可以。重点不是等待“抽中一张神图”，而是看出还缺什么要求。</p>
+      <div class="step"><i>1</i><div><b>说清主体与用途</b><p>什么产品、什么颜色、是否需要文字、横版还是竖版？</p></div></div>
+      <div class="step"><i>2</i><div><b>补全场景与光线</b><p>深色棚拍还是浅色桌面？柔光、轮廓光、展台和倒影分别是什么？</p></div></div>
+      <div class="step"><i>3</i><div><b>检查缺陷并迭代</b><p>镜头孔位、品牌文字、边缘和倒影是否合理？一次只改一类问题。</p></div></div>
+      <div class="question"><b>衔接下一页：</b>“手机壳发布会级提示词”会把主体、场景、灯光、镜头、构图和负面约束写完整。</div>
+    </div>
+    <div class="stage">
+      <div class="stage-head"><b>课前商品图结果</b><span>建议准备一张成功图和一张失败图</span></div>
+      <div class="media" id="media-product">
+        <div class="drop">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
+          <h3>用真实生成结果做对照</h3>
+          <p>选择课前生成并确认可展示的图片或录屏。若没有素材，可打开“手机壳提示词”页的本地实时 3D 示意，并明确它不是 AI 生成成品。</p>
+          <label class="file-btn" for="file-product">选择图片或录屏</label>
+          <input id="file-product" type="file" accept="image/*,video/*" hidden>
+          <a class="clear-btn" href="product-prompt.html" style="margin-left:8px;text-decoration:none">打开 3D 提示词页</a>
+          <span class="file-name" id="name-product">文件不会上传，刷新即移除</span>
+        </div>
+        <div class="viewer" id="viewer-product" hidden>
+          <div id="preview-product"></div>
+          <div class="viewer-bar"><button type="button" data-clear="product">移除并重新选择</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <div class="steps">
+      <p class="eyebrow">STUDY NOTES</p><h2>AI 起草，人来核对事实</h2>
+      <p class="lead">下面是教师编写的输入/输出示例，用来说明“压缩”和“核查”，不是某次 AI 现场生成的截图。</p>
+      <div class="step"><i>1</i><div><b>给原始内容和格式</b><p>一段课堂录音转写，要求压缩成三条，每条不超过 30 字。</p></div></div>
+      <div class="step"><i>2</i><div><b>保留不确定信息</b><p>听不清的词标出来，不允许补写没有听到的作业、日期或数字。</p></div></div>
+      <div class="step"><i>3</i><div><b>回到原文核对</b><p>姓名、日期、公式、任务要求，必须由学生对照原文或老师确认。</p></div></div>
+      <div class="question"><b>故意追问：</b>“如果转写里没有‘周五’，AI 却写出了‘周五交’，该怎么办？”</div>
+    </div>
+    <div class="stage">
+      <div class="stage-head"><b>离线文本示例</b><span>可直接朗读或投影</span></div>
+      <div class="example">
+        <div class="example-grid">
+          <article class="paper"><h3>输入：课堂转写（教师编写）</h3><p>“……刚才说的是光合作用，植物利用光能，把二氧化碳和水转化成储存能量的有机物，并释放氧气。实验部分，我们把叶片遮光处理，后面用碘液检验淀粉。注意，下周一要交实验报告，不是周五。还有一组的水浴加热要注意安全。”</p></article>
+          <article class="paper good"><h3>输出：三条笔记 + 待确认</h3><ol><li><b>光合作用：</b>利用光能，将二氧化碳和水转化为有机物并释放氧气。</li><li><b>实验：</b>叶片遮光后用碘液检验淀粉；水浴加热注意安全。</li><li><b>作业：</b>实验报告下周一提交。</li></ol><p><b>需核对：</b>实验报告格式、分组名单和碘液操作步骤，原文没有完整说明。</p></article>
+        </div>
+        <div class="checkline"><b>人工核查</b><span>“下周一”不能写成“周五”；“释放氧气”不能漏掉；没有听到的内容不能让 AI 自行补齐。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+    <div class="steps">
+      <p class="eyebrow">ENGLISH EMAIL</p><h2>不是写得越复杂越好</h2>
+      <p class="lead">同一件事，先说明对象和目的，再补充时间、问题和希望对方做什么。</p>
+      <div class="step"><i>1</i><div><b>确定对象与目的</b><p>写给老师、社团负责人还是客服？是询问、请假还是确认安排？</p></div></div>
+      <div class="step"><i>2</i><div><b>给足事实和语气</b><p>时间、地点、订单或事项经过；礼貌、简短，不夸大数据。</p></div></div>
+      <div class="step"><i>3</i><div><b>检查承诺与附件</b><p>日期、姓名、称呼、语气和附件是否正确；发送前由本人确认。</p></div></div>
+      <div class="question"><b>课堂追问：</b>“哪一句必须自己检查？AI 能不能替你承诺‘明天一定送到’？”</div>
+    </div>
+    <div class="stage">
+      <div class="stage-head"><b>离线文本示例</b><span>中学生可理解的社团设备借用场景</span></div>
+      <div class="example">
+        <div class="example-grid">
+          <article class="paper"><h3>普通中文需求</h3><p>“帮我写封英文邮件，问社团能不能借两台相机，快点。”</p><p><b>缺少：</b>给谁、什么时候用、用多久、在哪里取、是否需要附件、希望何时回复。</p></article>
+          <article class="paper good"><h3>清楚版本（教师编写示例）</h3><p class="mail-subject">Subject: Request to Borrow Two Cameras for the Photography Club</p><p>Dear Ms. Li,</p><p>I am writing to ask whether the photography club can lend us two cameras for our exhibition next Friday, from 3:00 p.m. to 5:00 p.m. We will use them to take photos of student works in Room 204.</p><p>Could you please let me know if this is possible and where we should pick them up? We will return the cameras after the activity.</p><p>Thank you for your help.<br>Best regards,<br>Li Ming</p></article>
+        </div>
+        <div class="checkline"><b>发送前检查</b><span>收件人、日期、时间、地点、设备数量和姓名必须按真实情况修改；不要把示例中的“李老师 / 李明”直接发送。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="checklist"><b>课前 10 分钟备料</b><span><i></i>账号已登录</span><span><i></i>授权截图 / 录屏可打开</span><span><i></i>关闭无关通知</span><span><i></i>确认计时与兜底页</span></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  'use strict';
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var toast=document.getElementById('toast'),toastTimer;
+  function notify(text){toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show')},2600)}
+  function activate(name,focus){
+    tabs.forEach(function(tab){
+      var selected=tab.dataset.tab===name;
+      tab.setAttribute('aria-selected',String(selected));
+      tab.tabIndex=selected?0:-1;
+      document.getElementById('panel-'+tab.dataset.tab).hidden=!selected;
+      if(selected&&focus)tab.focus();
+    });
+  }
+  tabs.forEach(function(tab,index){
+    tab.addEventListener('click',function(){activate(tab.dataset.tab,false)});
+    tab.addEventListener('keydown',function(e){
+      var next=null;
+      if(e.key==='ArrowRight')next=(index+1)%tabs.length;
+      if(e.key==='ArrowLeft')next=(index-1+tabs.length)%tabs.length;
+      if(e.key==='Home')next=0;
+      if(e.key==='End')next=tabs.length-1;
+      if(next!==null){e.preventDefault();activate(tabs[next].dataset.tab,true)}
+    });
+  });
+  var objectUrls={};
+  function clearMedia(name){
+    if(objectUrls[name]){URL.revokeObjectURL(objectUrls[name]);delete objectUrls[name]}
+    var input=document.getElementById('file-'+name);if(input)input.value='';
+    var preview=document.getElementById('preview-'+name);preview.replaceChildren();
+    document.getElementById('viewer-'+name).hidden=true;
+    document.querySelector('#media-'+name+' .drop').hidden=false;
+    document.getElementById('name-'+name).textContent='尚未选择文件';
+  }
+  ['photo','product'].forEach(function(name){
+    document.getElementById('file-'+name).addEventListener('change',function(e){
+      var file=e.target.files&&e.target.files[0];if(!file)return;
+      if(!/^image\//.test(file.type)&&!/^video\//.test(file.type)){notify('请选择图片或视频文件');return}
+      clearMedia(name);
+      var url=URL.createObjectURL(file);objectUrls[name]=url;
+      var media=/^video\//.test(file.type)?document.createElement('video'):document.createElement('img');
+      if(media.tagName==='VIDEO'){media.controls=true;media.autoplay=false;media.playsInline=true;media.src=url}
+      else{media.src=url;media.alt='教师选择的本地授权素材：'+file.name}
+      var preview=document.getElementById('preview-'+name);preview.appendChild(media);
+      document.querySelector('#media-'+name+' .drop').hidden=true;
+      document.getElementById('viewer-'+name).hidden=false;
+      document.getElementById('name-'+name).textContent='已选择：'+file.name+'（仅当前页面预览）';
+      notify('素材已载入，不会上传');
+    });
+    document.querySelector('[data-clear="'+name+'"]').addEventListener('click',function(){clearMedia(name);notify('已移除本地预览')});
+  });
+  window.addEventListener('pagehide',function(){Object.keys(objectUrls).forEach(function(name){URL.revokeObjectURL(objectUrls[name])})});
+  var initial=location.hash.replace('#','');
+  if(['photo','product','notes','email'].indexOf(initial)>=0)activate(initial,false);
+})();
+</script>
+</body>
+</html>
