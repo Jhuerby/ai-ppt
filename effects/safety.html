@@ -235,6 +235,13 @@
     .rule-strip{grid-template-columns:1fr 1fr}
     .drill-head{display:block}
   }
+  @media (max-width:600px){
+    .fx-topbar{gap:9px;padding:10px 12px}
+    .fx-topbar .fx-back,.fx-topbar .fx-iconbtn{flex:none;min-width:42px;min-height:42px;justify-content:center;padding:10px 12px;white-space:nowrap}
+    .fx-topbar .fx-title{flex:1;min-width:0;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fx-topbar .fx-title small,.fx-topbar .fx-badge{display:none}
+    .safety-shell{padding-top:72px}
+  }
   @media (max-width:480px){
     .rule-strip{grid-template-columns:1fr}
     .choice-grid{grid-template-columns:1fr}
@@ -242,7 +249,7 @@
     .home-hero p{font-size:16px}
     .hotline{display:block}
     .hotline b{display:block;font-size:32px;margin-bottom:6px}
-    .teaching-banner{font-size:12px}
+    .teaching-banner{font-size:12px;line-height:1.55;padding:9px 12px}
   }
   @media (max-height:800px) and (min-width:821px){
     .safety-shell{padding-top:66px;gap:11px}
