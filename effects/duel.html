@@ -259,6 +259,13 @@
       <div class="opt sel" data-v="p"><div class="big">小学</div><div class="small">基础高频词</div></div>
       <div class="opt" data-v="m"><div class="big">中考</div><div class="small">进阶词汇</div></div>
       <div class="opt" data-v="h"><div class="big">高考</div><div class="small">学霸对抗</div></div>
+      <div class="opt" data-v="c2"><div class="big">专科二年级</div><div class="small">U1-U3 · 可选单元</div></div>
+    </div>
+    <div class="opt-row" id="unitRow" style="display:none;margin-top:12px">
+      <div class="opt sel" data-u="0"><div class="big" style="font-size:18px">混合出题</div><div class="small">三个单元随机</div></div>
+      <div class="opt" data-u="1"><div class="big" style="font-size:18px">Unit 1</div><div class="small">个性与家庭 · 36 词</div></div>
+      <div class="opt" data-u="2"><div class="big" style="font-size:18px">Unit 2</div><div class="small">时间管理 · 33 词</div></div>
+      <div class="opt" data-u="3"><div class="big" style="font-size:18px">Unit 3</div><div class="small">健康与急救 · 50 词</div></div>
     </div>
   </div>
   <div style="margin-top:24px;display:flex">
@@ -267,7 +274,7 @@
   </div>
   <p class="sub" style="margin-top:14px;font-size:12.5px">
     键位：蓝方抢答 <b style="color:#8ab4ff">1 2 3 4</b>，红方 <b style="color:#ff9080">7 8 9 0</b>；
-    拼写蓝方 <b style="color:#8ab4ff">QWERT</b>、红方 <b style="color:#ff9080">YUIOP</b>；
+    拼写蓝方 <b style="color:#8ab4ff">QWERT(Z)</b>、红方 <b style="color:#ff9080">YUIOP(H)</b>；
     消消乐蓝方 <b style="color:#8ab4ff">WASD+F</b>、红方 <b style="color:#ff9080">方向键+回车</b>。
   </p>
 </div>
@@ -443,7 +450,52 @@ var BANK_H=[
  ['relevant','相关的'],['resolve','解决'],['restrict','限制'],['sophisticated','复杂的'],['substantial','大量的'],
  ['sufficient','充足的'],['sustain','维持'],['temporary','暂时的'],['transform','转变'],['ultimate','最终的']
 ];
-var BANKS={p:BANK_P,m:BANK_M,h:BANK_H};
+/* ===== 专科二年级 Unit 1：个性与家庭 ===== */
+var BANK_C2_U1=[
+ ['appearance','外表'],['slim','苗条的'],['narrow','窄的'],['broad','宽的'],
+ ['character','个性'],['cheerful','乐观的'],['take after','与长辈相像'],
+ ['humour','幽默感'],['nephew','侄子/外甥'],['niece','侄女/外甥女'],
+ ['good-looking','好看的'],['naughty','淘气的'],['put up','搭建'],
+ ['tent','帐篷'],['well-built','健壮的'],['barbecue','烧烤野餐'],
+ ['annoying','讨厌的'],['graduate','毕业'],['boarding school','寄宿学校'],
+ ['freedom','自由'],['chore','家庭杂务'],['tender','慈爱的'],
+ ['move','打动'],['in return','作为回报'],['independent','自立的'],
+ ['summery','适合夏季的'],['tanned','晒黑的'],['resort','度假胜地'],
+ ['quite a bit','许多'],['put on weight','体重增加'],['social network','社交网络'],
+ ['post','帖子/发布'],['interviewee','被采访者'],['look after','照顾'],
+ ['independence','独立'],['kindergarten','幼儿园']
+];
+/* ===== 专科二年级 Unit 2：时间管理 ===== */
+var BANK_C2_U2=[
+ ['schedule','计划表'],['management','管理'],['matrix','矩阵'],['nap','小睡'],
+ ['set aside','留出'],['appointment','约会'],['organised','有条理的'],['stressed','焦虑的'],
+ ['tick','打钩'],['tick off','打钩完成'],['assignment','作业'],['item','一项'],
+ ['motivated','积极的'],['manageable','易处理的'],['depend on','取决于'],['deadline','截止时间'],
+ ['lecture','讲课'],['frequent','经常的'],['prioritise','排优先级'],['category','类别'],
+ ['urgent','紧急的'],['parcel','包裹'],['TV series','电视剧'],['chat','聊天'],
+ ['surf the Internet','网上冲浪'],['career','职业'],['senior','高级的'],['latest','最新的'],
+ ['tea break','茶歇'],['participant','参加者'],['select','挑选'],['salesman','推销员'],
+ ['conference','会议']
+];
+/* ===== 专科二年级 Unit 3：健康与急救 ===== */
+var BANK_C2_U3=[
+ ['symptom','症状'],['first aid','急救'],['backache','背痛'],['stay up','熬夜'],
+ ['receptionist','接待员'],['available','有空的'],['register','登记'],['sore','疼痛的'],
+ ['throat','喉咙'],['appetite','食欲'],['flu','流感'],['tablet','药片'],
+ ['treatment','治疗'],['diagnosis','诊断'],['guideline','指导原则'],['insect','昆虫'],
+ ['bite','伤口'],['bleeding','流血'],['alcohol','酒精'],['cotton wool','药棉'],
+ ['plaster','创可贴'],['bandage','绷带'],['ice pack','冰袋'],['cushion','垫子'],
+ ['movement','动作'],['soap','肥皂'],['itchy','发痒的'],['cool down','冷却'],
+ ['minor','轻微的'],['remove','脱掉'],['painkiller','止痛药'],['rubber','橡胶'],
+ ['thermometer','体温计'],['sick leave','病假'],['professor','教授'],['absence','缺席'],
+ ['brief','简明的'],['virus','病毒'],['vary','多变'],['mask','口罩'],
+ ['disinfect','消毒'],['switch','开关'],['sink','洗脸盆'],['maintain','保持'],
+ ['social distancing','社交距离'],['caution','警告'],['dose','一次剂量'],['pill','药片'],
+ ['swallow','咽下'],['dizzy','头晕的']
+];
+var BANK_C2_MIX=BANK_C2_U1.concat(BANK_C2_U2,BANK_C2_U3);
+var BANKS={p:BANK_P,m:BANK_M,h:BANK_H,
+  c2:{0:BANK_C2_MIX,1:BANK_C2_U1,2:BANK_C2_U2,3:BANK_C2_U3}};
 
 /* ================= 英雄（25 位 · 官方数据） ================= */
 var CDN='https://game.gtimg.cn/images/yxzj/img201606/';
@@ -494,7 +546,7 @@ var TYPES={
 };
 
 /* ================= 设置 ================= */
-var cfg={format:3,mode:'2p',bank:'p'};
+var cfg={format:3,mode:'2p',bank:'p',unit:0};
 function bindOpts(id,key){
   document.getElementById(id).addEventListener('click',function(e){
     var o=e.target.closest('.opt');if(!o)return;
@@ -503,7 +555,20 @@ function bindOpts(id,key){
     cfg[key]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;
   });
 }
-bindOpts('optFormat','format');bindOpts('optMode','mode');bindOpts('optBank','bank');
+bindOpts('optFormat','format');bindOpts('optMode','mode');
+/* 词库：专科二年级时展开单元选择 */
+document.getElementById('optBank').addEventListener('click',function(e){
+  var o=e.target.closest('.opt');if(!o)return;
+  cfg.bank=o.dataset.v;
+  this.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===o);});
+  document.getElementById('unitRow').style.display=cfg.bank==='c2'?'flex':'none';
+});
+document.getElementById('unitRow').addEventListener('click',function(e){
+  var o=e.target.closest('.opt');if(!o)return;
+  cfg.unit=+o.dataset.u;
+  this.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===o);});
+});
+function bank(){return cfg.bank==='c2'?BANKS.c2[cfg.unit]:BANKS[cfg.bank];}
 function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('show',s.id===id);});}
 document.getElementById('toPick').addEventListener('click',function(){
   enterPick(); show('scrPick');
@@ -1043,7 +1108,7 @@ function createChoice(listen){
   }
   function next(){
     if(M.cur.ended)return;
-    var pool=BANKS[cfg.bank];
+    var pool=bank();
     var item=pool[Math.floor(Math.random()*pool.length)];
     var options=shuffle([item].concat(pickN(pool,3,item)));
     cs={item:item,options:options,winner:-1,lockUntil:[0,0]};
@@ -1097,15 +1162,17 @@ function createChoice(listen){
 
 /* ---- 拼写 ---- */
 function createSpell(){
-  var stt=null;var KEYS=['QWERT','YUIOP'];
+  var stt=null;
+  var KEYS=['QWERTZ','YUIOPH']; // 专科二年级词更长，各加第 6 键 Z / H
   function words(){
-    var p=BANKS[cfg.bank].filter(function(w){var n=w[0].length;return n>=3&&n<=5;});
+    var max=cfg.bank==='c2'?6:5;
+    var p=bank().filter(function(w){var n=w[0];return n.indexOf(' ')<0&&n.length>=3&&n.length<=max;});
     if(p.length<8)p=BANK_P.filter(function(w){return w[0].length<=5;});
     return p;
   }
   function buildStage(side){
     halves[side].innerHTML='<div class="side-flash"></div><div class="q-stage">'+
-      '<div class="q-prompt">看中文，按字母键拼出单词（'+(side===0?'Q W E R T':'Y U I O P')+'）</div>'+
+      '<div class="q-prompt">看中文，按字母键拼出单词（'+(side===0?'Q W E R T'+(cfg.bank==="c2"?' Z':''):'Y U I O P'+(cfg.bank==="c2"?' H':''))+'）</div>'+
       '<div class="q-word" data-cn style="font-size:clamp(22px,2.6vw,36px)"></div>'+
       '<div class="spell-ans"><span data-ans></span></div>'+
       '<div class="spell-tiles" data-tiles></div>'+
@@ -1206,7 +1273,7 @@ function createMatch(){
       '<div class="mem"></div><div class="mem-hint">已消除 <b data-done>0</b> / 6 对</div></div>';
   }
   function start(){
-    var pairs=pickN(BANKS[cfg.bank],6);
+    var pairs=pickN(bank(),6);
     buildStage(0);buildStage(1);
     mt={grids:[],sel:[null,null],lock:[false,false],cleared:[0,0]};
     [0,1].forEach(function(side){
@@ -1315,8 +1382,8 @@ function createMatch(){
 /* ================= 键盘 ================= */
 var BLUE_CHOICE={Digit1:0,Digit2:1,Digit3:2,Digit4:3};
 var RED_CHOICE={Digit7:0,Digit8:1,Digit9:2,Digit0:3};
-var BLUE_SPELL={KeyQ:0,KeyW:1,KeyE:2,KeyR:3,KeyT:4};
-var RED_SPELL={KeyY:0,KeyU:1,KeyI:2,KeyO:3,KeyP:4};
+var BLUE_SPELL={KeyQ:0,KeyW:1,KeyE:2,KeyR:3,KeyT:4,KeyZ:5};
+var RED_SPELL={KeyY:0,KeyU:1,KeyI:2,KeyO:3,KeyP:4,KeyH:5};
 var BLUE_MOVE={KeyW:[-1,0],KeyS:[1,0],KeyA:[0,-1],KeyD:[0,1]};
 var RED_MOVE={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
 window.addEventListener('keydown',function(e){
@@ -1371,6 +1438,7 @@ document.getElementById('rematchHeroBtn').addEventListener('click',function(){
 });
 if(/#debug/.test(location.hash))window.__D={
   get M(){return M;},cfg:cfg,picked:picked,
+  bankEn:function(){return bank().map(function(w){return w[0];});},
   enterPick:enterPick,matchStart:matchStart,times:ROUND_TIME,
   forceOrder:function(o){window.__forceOrder=o;},
   correct:function(side){M.engine&&M.engine._correct&&M.engine._correct(side);},
