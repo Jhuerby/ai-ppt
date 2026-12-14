@@ -153,16 +153,24 @@
     font:800 13px var(--font-mono);color:var(--text-3);z-index:2}
   .side-score b{font-size:22px;color:var(--text-1)}
   .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(440px,96%);margin:4px auto 0}
-  .mem-card{aspect-ratio:1.35;border-radius:12px;perspective:600px;cursor:pointer}
-  .mem-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}
-  .mem-card.up .mem-in{transform:rotateY(180deg)}
-  .mem-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;
-    padding:6px;font-weight:800;line-height:1.2}
+  /* 兼容教学一体机：不用 backface-visibility 双面翻转（部分国产 WebView 会镜像/双面叠加），
+     改为正反两面各自半转 + 透明度/层级切换，翻开后文字永远正向 */
+  .mem-card{aspect-ratio:1.35;border-radius:12px;perspective:700px;cursor:pointer}
+  .mem-in{position:relative;width:100%;height:100%}
+  .mem-face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:6px;font-weight:800;line-height:1.2;
+    -webkit-transition:opacity .2s ease,-webkit-transform .34s cubic-bezier(.4,0,.2,1);
+    transition:opacity .2s ease,transform .34s cubic-bezier(.4,0,.2,1);transform-origin:center}
   .mem-back{background:linear-gradient(150deg,#1d2a5e,#0d1336);border:1px solid var(--border-strong);
-    font:900 22px var(--font-mono);color:rgba(255,255,255,.35)}
-  .mem-front{transform:rotateY(180deg);background:rgba(14,22,54,.95);border:1px solid var(--border-strong);
-    font-size:clamp(12px,1.3vw,16px)}
+    font:900 22px var(--font-mono);color:rgba(255,255,255,.35);z-index:2;opacity:1;
+    -webkit-transform:rotateY(0);transform:rotateY(0)}
+  .mem-front{background:rgba(14,22,54,.98);border:1px solid var(--border-strong);
+    font-size:clamp(12px,1.3vw,16px);z-index:1;opacity:0;pointer-events:none;
+    -webkit-transform:rotateY(86deg);transform:rotateY(86deg)}
+  .mem-card.up .mem-back{z-index:1;opacity:0;pointer-events:none;
+    -webkit-transform:rotateY(-86deg);transform:rotateY(-86deg)}
+  .mem-card.up .mem-front{z-index:2;opacity:1;pointer-events:auto;
+    -webkit-transform:rotateY(0);transform:rotateY(0)}
   .mem-card.done .mem-face{opacity:.16}
   .mem-card.sel .mem-back{box-shadow:0 0 0 2px var(--warn)}
   .mem-hint{margin-top:12px;font-size:12px;color:var(--text-3);text-align:center}

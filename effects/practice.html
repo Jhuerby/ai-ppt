@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课后单词练习 · 排行榜</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/themes/aurora.css">
+<link rel="stylesheet" href="_shared.css">
+<style>
+  html,body{background:#070b1e}
+  .pg{position:fixed;inset:0;display:none;flex-direction:column;padding:64px 24px 20px;overflow:auto}
+  .pg.show{display:flex}
+  .kick{font:700 12px var(--font-mono);letter-spacing:.24em;color:var(--warn);margin-bottom:10px}
+  h1{font-size:clamp(26px,3.6vw,44px);font-weight:900;margin:0}
+  h1 b{background:linear-gradient(135deg,#5ef2c6,#7aa2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--text-2);font-size:14.5px;margin:8px 0 18px}
+
+  .home-wrap{display:grid;grid-template-columns:380px 1fr;gap:22px;max-width:1180px;margin:0 auto;width:100%}
+  .panel2{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px}
+  .panel2 h3{font-size:16px;margin:0 0 14px}
+  /* 玩家卡 */
+  .player-card{display:flex;align-items:center;gap:13px}
+  .p-ava{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;
+    background:radial-gradient(circle at 35% 30%,#2a4ab0,#0d1436);border:1.5px solid #6aa8ff;box-shadow:0 0 20px rgba(106,168,255,.4)}
+  .p-name{font-size:19px;font-weight:900}
+  .p-no{font-size:12px;color:var(--text-3);margin-top:2px}
+  .p-edit{margin-left:auto;background:none;border:0;color:var(--accent-2);cursor:pointer;font-size:13px}
+  .p-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .pst{text-align:center;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:13px;padding:11px 4px}
+  .pst .v{font:900 21px var(--font-mono);color:var(--warn)}
+  .pst .t{font-size:11px;color:var(--text-3);margin-top:2px}
+
+  .bank-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .bopt{flex:1;min-width:70px;text-align:center;padding:10px 6px;border-radius:11px;border:1px solid var(--border);
+    background:rgba(8,12,32,.5);cursor:pointer;font-size:13px;font-weight:800;transition:.13s}
+  .bopt.sel{border-color:var(--warn);background:rgba(255,210,122,.12);color:var(--warn)}
+  .unit-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .uopt{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(8,12,32,.5);
+    cursor:pointer;font-size:12px;font-weight:700;color:var(--text-2)}
+  .uopt.sel{border-color:#5ef2c6;color:var(--accent)}
+  .start-btn{width:100%;margin-top:18px;padding:17px;font-size:19px}
+  .cloud-tip{margin-top:12px;font-size:11.5px;color:var(--text-3);line-height:1.6;text-align:center}
+  .cloud-tip b{color:var(--accent)}
+
+  /* 榜单 */
+  .rank-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .rank-head h3{margin:0;flex:1}
+  .rtab{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text-2);
+    font-size:12.5px;font-weight:800;cursor:pointer}
+  .rtab.sel{border-color:var(--warn);color:var(--warn);background:rgba(255,210,122,.1)}
+  .rank-mode{font-size:11.5px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+  .rank-mode .dot{width:8px;height:8px;border-radius:50%}
+  .rank-mode .dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .rank-mode .dot.off{background:#888}
+  .rank-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding-right:4px}
+  .rank-row{display:grid;grid-template-columns:44px 1fr auto auto;gap:12px;align-items:center;
+    padding:10px 14px;border-radius:13px;border:1px solid var(--border);background:rgba(255,255,255,.025)}
+  .rank-row.me{border-color:var(--accent);background:rgba(94,242,198,.08)}
+  .rank-row.top1{background:linear-gradient(90deg,rgba(255,210,122,.16),transparent)}
+  .rank-row.top2{background:linear-gradient(90deg,rgba(210,220,255,.13),transparent)}
+  .rank-row.top3{background:linear-gradient(90deg,rgba(255,160,110,.13),transparent)}
+  .rank-no{font:900 18px var(--font-mono);text-align:center;color:var(--text-3)}
+  .rank-row.top1 .rank-no{color:#ffd27a}.rank-row.top2 .rank-no{color:#cdd8f0}.rank-row.top3 .rank-no{color:#ffb078}
+  .rank-who{display:flex;align-items:center;gap:10px;min-width:0}
+  .rank-who .ra{font-size:20px}
+  .rank-who .rn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank-who .rno{font-size:11px;color:var(--text-3)}
+  .rank-val{font:900 19px var(--font-mono);color:var(--warn)}
+  .rank-sub{font-size:11px;color:var(--text-3);text-align:right;white-space:nowrap}
+  .rank-empty{text-align:center;color:var(--text-3);font-size:13px;padding:50px 0}
+
+  /* ============ 游戏 ============ */
+  #pGame{padding:0}
+  .g-hud{position:absolute;top:0;left:0;right:0;z-index:8;display:grid;grid-template-columns:1fr auto 1fr;
+    padding:14px 24px;align-items:center;background:linear-gradient(180deg,rgba(6,9,28,.9),transparent)}
+  .g-left{display:flex;align-items:center;gap:14px}
+  .g-lives{font-size:20px;letter-spacing:2px}
+  .g-score{font:900 26px var(--font-mono);color:var(--warn);line-height:1}
+  .g-combo{font-size:12.5px;color:var(--accent);font-weight:800;min-height:17px}
+  .g-mid{text-align:center}
+  .g-qno{font:800 12px var(--font-mono);letter-spacing:.16em;color:var(--text-3)}
+  .timebar{width:220px;height:8px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
+  .timefill{height:100%;border-radius:99px;background:linear-gradient(90deg,#5ef2c6,#ffe066,#ff6a6a);transition:width .2s linear;width:100%}
+  .g-right{text-align:right;font-weight:800}
+  .g-quit{background:none;border:1px solid var(--border-strong);color:var(--text-2);border-radius:10px;padding:7px 14px;cursor:pointer;font-size:13px}
+  .g-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:100px 20px 30px}
+  .qcard{width:min(640px,94vw);text-align:center}
+  .qtype{font:800 12px var(--font-mono);letter-spacing:.2em;color:var(--accent-2);margin-bottom:10px}
+  .qword{font:900 clamp(32px,5vw,54px)/1.1 var(--font-sans);margin-bottom:6px}
+  .qcn{font-size:17px;color:var(--text-2);min-height:24px}
+  .speak-btn{margin-top:10px;font-size:13px;color:var(--accent-2);cursor:pointer;border:1px solid rgba(122,162,255,.4);
+    border-radius:999px;padding:6px 16px;background:rgba(122,162,255,.08)}
+  .g-opts{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:26px}
+  .g-opt{position:relative;padding:20px 14px;border-radius:15px;border:1.5px solid var(--border-strong);
+    background:rgba(10,16,42,.82);font:700 19px var(--font-sans);cursor:pointer;transition:.12s}
+  .g-opt:hover{transform:translateY(-2px);border-color:var(--accent-2)}
+  .g-opt .kb{position:absolute;top:7px;left:11px;font:800 12px var(--font-mono);color:var(--text-3)}
+  .g-opt.hit{border-color:#5ef2c6;background:rgba(94,242,198,.15);color:var(--accent)}
+  .g-opt.miss{border-color:#ff5a5a;background:rgba(255,90,90,.13);color:#ff9a9a}
+  .g-opt.dim{opacity:.35}
+  /* 拼写 */
+  .g-tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 12px}
+  .gtile{width:64px;height:64px;border-radius:14px;border:1.5px solid var(--border-strong);background:rgba(10,16,42,.85);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 26px var(--font-sans);
+    position:relative;cursor:pointer;transition:.12s}
+  .gtile .tk{position:absolute;top:3px;left:7px;font:800 10px var(--font-mono);color:var(--text-3)}
+  .gtile.used{opacity:.25;pointer-events:none}
+  .g-ans{font:900 34px var(--font-mono);letter-spacing:6px;min-height:42px}
+  .qfx{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+  .float-pop{position:fixed;z-index:9;font:900 30px var(--font-mono);pointer-events:none;transform:translate(-50%,-50%);
+    animation:popup .9s forwards}
+  @keyframes popup{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-55%) scale(1.1)}
+    100%{opacity:0;transform:translate(-50%,-130%) scale(1)}}
+
+  /* 结算 */
+  .gm-mask{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(4,7,20,.78);backdrop-filter:blur(8px)}
+  .gm-mask.show{display:flex}
+  .gm-card{width:min(460px,92vw);text-align:center;padding:36px 38px}
+  .gm-grade{font:900 64px/1 var(--font-mono);margin-bottom:4px}
+  .gm-card h2{font-size:28px;margin:6px 0}
+  .gm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+  .gm-stats .pst .v{font-size:24px}
+  .sync-line{font-size:12.5px;color:var(--text-3);min-height:20px;margin-bottom:14px}
+  .sync-line.ok{color:var(--accent)}
+  .sync-line.err{color:#ffb0a0}
+
+  /* 登录/设置弹窗 */
+  .lm-mask{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,7,20,.84);backdrop-filter:blur(8px)}
+  .lm-mask.show{display:flex}
+  .lm-card{width:min(440px,92vw);padding:30px 32px}
+  .lm-card label{display:block;font-size:12.5px;color:var(--text-3);margin:14px 0 6px;text-align:left}
+  .lm-card input,.lm-card textarea{width:100%;box-sizing:border-box;border-radius:12px;background:rgba(6,10,28,.7);
+    border:1px solid var(--border-strong);color:var(--text-1);padding:12px 14px;font:15px var(--font-sans)}
+  .lm-card textarea{height:120px;font:12px var(--font-mono);line-height:1.6}
+  .avatars{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .av{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);font-size:22px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;background:rgba(8,12,32,.5)}
+  .av.sel{border-color:var(--warn);box-shadow:0 0 14px rgba(255,190,90,.5)}
+  details.setup{margin-top:16px;text-align:left;border-top:1px solid var(--border);padding-top:12px}
+  details.setup summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--warn);outline:none}
+  details.setup .code{background:#05081a;border:1px solid var(--border);border-radius:10px;padding:10px;font:11px var(--font-mono);
+    color:#9db6d8;white-space:pre-wrap;max-height:200px;overflow:auto;margin:8px 0;line-height:1.5}
+  details.setup ol{font-size:12px;color:var(--text-2);padding-left:18px;line-height:1.8}
+  @media(max-width:900px){.home-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-fx-title="📖 课后单词练习" data-fx-sub="刷题闯关 · 连击得分 · 全班排行榜">
+
+<!-- 首页 -->
+<div class="pg show" id="pHome">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <div class="kick">AFTER-CLASS PRACTICE · 课后练习</div>
+    <h1><b>单词闯关</b> · 练习榜</h1>
+    <div class="sub">课后自己练，答对越多连击越高；成绩自动计入排行榜，老师能看到谁练得最多。</div>
+  </div>
+  <div class="home-wrap">
+    <div>
+      <div class="panel2">
+        <div class="player-card">
+          <div class="p-ava" id="pAva">🦊</div>
+          <div>
+            <div class="p-name" id="pName">未登录</div>
+            <div class="p-no" id="pNo">点右侧设置名字</div>
+          </div>
+          <button class="p-edit" id="pEdit" type="button">✏️ 修改</button>
+        </div>
+        <div class="p-stats">
+          <div class="pst"><div class="v" id="stPlays">0</div><div class="t">练习局数</div></div>
+          <div class="pst"><div class="v" id="stCorrect">0</div><div class="t">累计答对</div></div>
+          <div class="pst"><div class="v" id="stBest">0</div><div class="t">最高分</div></div>
+        </div>
+        <h3 style="margin-top:20px">选择词库</h3>
+        <div class="bank-row" id="bankRow">
+          <div class="bopt" data-b="p">小学</div>
+          <div class="bopt" data-b="m">中考</div>
+          <div class="bopt" data-b="h">高考</div>
+          <div class="bopt" data-b="c2">中职英语2</div>
+        </div>
+        <div class="unit-row" id="unitRow" style="display:none">
+          <div class="uopt sel" data-u="0">混合</div>
+          <div class="uopt" data-u="1">Unit 1</div>
+          <div class="uopt" data-u="2">Unit 2</div>
+          <div class="uopt" data-u="3">Unit 3</div>
+        </div>
+        <button class="btn primary big start-btn" id="startBtn" type="button">🚀 开始练习</button>
+        <div class="cloud-tip" id="cloudTip"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel2">
+        <div class="rank-head">
+          <h3>🏆 练习排行榜</h3>
+          <button class="rtab sel" data-m="correct" type="button">答题数</button>
+          <button class="rtab" data-m="plays" type="button">局数</button>
+          <button class="rtab" data-m="best" type="button">最高分</button>
+        </div>
+        <div class="rank-mode"><span class="dot off" id="rankDot"></span><span id="rankModeTxt">本机练习记录</span></div>
+        <div class="rank-list" id="rankList" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 游戏 -->
+<div class="pg" id="pGame">
+  <div class="g-hud">
+    <div class="g-left">
+      <div>
+        <div class="g-lives" id="gLives">❤️❤️❤️</div>
+        <div class="g-combo" id="gCombo"></div>
+      </div>
+      <div class="g-score" id="gScore">0</div>
+    </div>
+    <div class="g-mid">
+      <div class="g-qno" id="gQno">第 1 题</div>
+      <div class="timebar"><div class="timefill" id="timeFill"></div></div>
+    </div>
+    <div class="g-right">
+      <button class="g-quit" id="gQuit" type="button">结束本局</button>
+    </div>
+  </div>
+  <div class="g-stage"><div class="qcard" id="qCard"></div></div>
+  <canvas class="qfx" id="qfx"></canvas>
+</div>
+
+<!-- 结算 -->
+<div class="gm-mask" id="overMask">
+  <div class="gm-card panel2">
+    <div class="gm-grade" id="gmGrade">A</div>
+    <h2 id="gmTitle">练习完成！</h2>
+    <div class="gm-stats">
+      <div class="pst"><div class="v" id="gmScore">0</div><div class="t">得分</div></div>
+      <div class="pst"><div class="v" id="gmCorrect">0</div><div class="t">答对题数</div></div>
+      <div class="pst"><div class="v" id="gmAcc">0%</div><div class="t">正确率</div></div>
+    </div>
+    <div class="sync-line" id="syncLine">成绩上报中…</div>
+    <div class="fx-toolbar" style="justify-content:center">
+      <button class="btn primary" id="againBtn" type="button">🔁 再来一局</button>
+      <button class="btn" id="homeBtn" type="button">回首页看榜</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登录 + 老师设置 -->
+<div class="lm-mask" id="loginMask">
+  <div class="lm-card panel2">
+    <h3 style="margin-top:0;text-align:center" id="loginTitle">先告诉老师你是谁</h3>
+    <label>选一个头像</label>
+    <div class="avatars" id="avaRow"></div>
+    <label>你的姓名（请用真名，老师要统计）</label>
+    <input id="nameInput" maxlength="10" placeholder="例如：张伟">
+    <label>学号 / 座号（选填，方便区分同名）</label>
+    <input id="noInput" maxlength="8" placeholder="例如：23">
+    <div class="fx-toolbar" style="justify-content:center;margin-top:20px">
+      <button class="btn primary" id="savePlayer" type="button">保存并开始</button>
+    </div>
+    <details class="setup" id="teacherSetup">
+      <summary>⚙️ 老师设置：开启全班云排行榜（点我看步骤）</summary>
+      <ol>
+        <li>新建一个 Google 表格，菜单 <b>扩展程序 → Apps Script</b></li>
+        <li>把右边代码全部粘贴进去，把第一行 <code>CLASS_TOKEN</code> 改成自己的课堂口令</li>
+        <li><b>部署 → 新建部署 → 网页应用</b>：访问权限选「任何人」，复制部署的网址</li>
+        <li>把网址和课堂口令填到下方保存；把本页面链接连同设置一起发到班级群即可</li>
+      </ol>
+      <div class="code" id="gsCode"></div>
+      <label>云排行榜地址（Web App URL）</label>
+      <input id="apiInput" placeholder="https://script.google.com/macros/s/…/exec">
+      <label>课堂口令（要和脚本里的 CLASS_TOKEN 一致）</label>
+      <input id="tokenInput" placeholder="例如 class3-2026">
+      <div class="fx-toolbar" style="justify-content:flex-end;margin-top:10px">
+        <button class="btn sm primary" id="saveCloud" type="button">保存并测试</button>
+      </div>
+      <div class="sync-line" id="cloudTest"></div>
+    </details>
+  </div>
+</div>
+
+<script src="_shared.js"></script>
+<script src="words-data.js"></script>
+<script>
+(function(){
+'use strict';
+var BANKS=window.WORD_DATA;
+
+/* 老师部署用的 Google Apps Script 源码（在“老师设置”里展示，可直接复制） */
+var GS_CODE =
+'// ===== 课后单词练习 · 排行榜后端（粘贴到 Apps Script）=====\n' +
+'// 1) 新建 Google 表格 → 扩展程序 → Apps Script\n' +
+'// 2) 把本代码全部粘贴进去，把 CLASS_TOKEN 改成你的课堂口令\n' +
+'// 3) 部署 → 新建部署 → 网页应用，访问权限选「任何人」，复制 /exec 网址\n' +
+"var CLASS_TOKEN = 'class3-2026';   // ←← 改成你的课堂口令\n" +
+"var SHEET_NAME = 'practice';\n" +
+'function getSheet(){\n' +
+'  var ss=SpreadsheetApp.getActiveSpreadsheet();\n' +
+'  var sh=ss.getSheetByName(SHEET_NAME);\n' +
+'  if(!sh){sh=ss.insertSheet(SHEET_NAME);\n' +
+"    sh.appendRow(['ts','name','no','avatar','bank','unit','score','correct','answered','seconds']);}\n" +
+'  return sh;\n' +
+'}\n' +
+'function json(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}\n' +
+'function doPost(e){\n' +
+'  try{\n' +
+'    var d=JSON.parse(e.postData.contents);\n' +
+"    if(d.token!==CLASS_TOKEN)return json({ok:false,error:'bad token'});\n" +
+'    var sh=getSheet();\n' +
+'    sh.appendRow([+d.ts||Date.now(),String(d.name||"").slice(0,20),String(d.no||"").slice(0,12),\n' +
+'      String(d.avatar||"").slice(0,8),d.bank,+d.unit||0,+d.score||0,+d.correct||0,+d.answered||0,+d.seconds||0]);\n' +
+'    return json({ok:true});\n' +
+'  }catch(err){return json({ok:false,error:String(err)});}\n' +
+'}\n' +
+'function add(map,o){\n' +
+'  var k=o.name+"|"+o.no;\n' +
+'  var m=map[k]=map[k]||{name:o.name,no:o.no,avatar:o.avatar,plays:0,correct:0,answered:0,best:0,seconds:0,lastTs:0};\n' +
+'  m.plays++;m.correct+=o.correct;m.answered+=o.answered;m.seconds+=o.seconds;\n' +
+'  if(o.score>m.best)m.best=o.score;if(o.ts>m.lastTs)m.lastTs=o.ts;\n' +
+'}\n' +
+'function vals(m){return Object.keys(m).map(function(k){return m[k];});}\n' +
+'function doGet(e){\n' +
+'  var p=e.parameter||{};\n' +
+"  if(p.token!==CLASS_TOKEN)return json({error:'bad token'});\n" +
+'  var rows=getSheet().getDataRange().getValues().slice(1);\n' +
+'  var all={},bm={p:{},m:{},h:{},c2:{}},um={0:{},1:{},2:{},3:{}};\n' +
+'  rows.forEach(function(r){\n' +
+'    var o={ts:+r[0]||0,name:r[1],no:r[2]||"",avatar:r[3],bank:r[4],unit:+r[5]||0,score:+r[6]||0,correct:+r[7]||0,answered:+r[8]||0,seconds:+r[9]||0};\n' +
+'    add(all,o);\n' +
+'    if(bm[o.bank])add(bm[o.bank],o);\n' +
+'    if(o.bank==="c2"&&um[o.unit])add(um[o.unit],o);\n' +
+'  });\n' +
+'  return json({updated:Date.now(),rows:vals(all),\n' +
+'    banks:{p:vals(bm.p),m:vals(bm.m),h:vals(bm.h),c2:vals(bm.c2)},\n' +
+'    c2u:{0:vals(um[0]),1:vals(um[1]),2:vals(um[2]),3:vals(um[3])}});\n' +
+'}\n';
+
+/* ================= 玩家 ================= */
+var AVATARS=['🦊','🐼','🐯','🐰','🐨','🦁','🐸','🐧','🦉','🐱'];
+var player=FX.store.get('practice-player',null);
+var selCfg={bank:'c2',unit:0};
+try{Object.assign(selCfg,FX.store.get('practice-cfg',{bank:'c2',unit:0}));}catch(e){}
+
+/* ================= 云榜适配 ================= */
+var cloud=FX.store.get('practice-cloud',null); // {url,token}
+var queue=FX.store.get('practice-queue',[]);
+function cloudOn(){return !!(cloud&&cloud.url);}
+function submitRecord(rec){
+  return new Promise(function(res){
+    if(!cloudOn()){FX.store.set('practice-queue',queue);return res({local:true});}
+    var body=JSON.stringify(Object.assign({},rec,{token:cloud.token}));
+    fetch(cloud.url,{method:'POST',body:body}).then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.ok)res({ok:true});
+        else{enqueue(rec);res({err:j&&j.error||'fail'});}
+      }).catch(function(){enqueue(rec);res({err:'network'});});
+  });
+}
+function enqueue(rec){queue.push(rec);FX.store.set('practice-queue',queue);}
+function flushQueue(){
+  if(!cloudOn()||!queue.length)return Promise.resolve();
+  var list=queue.slice();queue=[];FX.store.set('practice-queue',queue);
+  return list.reduce(function(p,rec){
+    return p.then(function(){return submitRecord(rec);});
+  },Promise.resolve());
+}
+function fetchRank(){
+  if(!cloudOn())return Promise.resolve(null);
+  var u=cloud.url+(cloud.url.indexOf('?')>0?'&':'?')+'a=rank&token='+encodeURIComponent(cloud.token);
+  return fetch(u).then(function(r){return r.json();}).catch(function(){return null;});
+}
+
+/* ================= 首页渲染 ================= */
+var rankMetric='correct',rankData=null;
+function renderHome(){
+  if(player){
+    document.getElementById('pAva').textContent=player.avatar;
+    document.getElementById('pName').textContent=player.name;
+    document.getElementById('pNo').textContent=player.no?('学号 '+player.no):'本机玩家';
+  }
+  document.querySelectorAll('#bankRow .bopt').forEach(function(b){b.classList.toggle('sel',b.dataset.b===selCfg.bank);});
+  document.getElementById('unitRow').style.display=selCfg.bank==='c2'?'flex':'none';
+  document.querySelectorAll('#unitRow .uopt').forEach(function(u){u.classList.toggle('sel',+u.dataset.u===selCfg.unit);});
+  var me=aggregate(localRows())['__me__'];
+  document.getElementById('stPlays').textContent=me?me.plays:0;
+  document.getElementById('stCorrect').textContent=me?me.correct:0;
+  document.getElementById('stBest').textContent=me?me.best:0;
+  document.getElementById('cloudTip').innerHTML=cloudOn()
+    ? '☁️ 已开启<b>全班云排行榜</b>，成绩自动上报老师表格'
+    : '当前仅记录本机成绩；老师配置云地址后自动进入全班排行榜';
+  loadRank();
+}
+document.getElementById('bankRow').addEventListener('click',function(e){
+  var b=e.target.closest('.bopt');if(!b)return;
+  selCfg.bank=b.dataset.b;FX.store.set('practice-cfg',selCfg);renderHome();
+});
+document.getElementById('unitRow').addEventListener('click',function(e){
+  var u=e.target.closest('.uopt');if(!u)return;
+  selCfg.unit=+u.dataset.u;FX.store.set('practice-cfg',selCfg);renderHome();
+});
+
+/* ================= 本地成绩存储 ================= */
+function localRows(){return FX.store.get('practice-local',[]);}
+function saveLocal(rec){var a=localRows();a.push(rec);FX.store.set('practice-local',a.slice(-500));}
+/* 聚合：{rows:[按指标排序], __me__:{当前玩家合计}} */
+function aggregate(rows,scopeBank,scopeUnit){
+  var map={};
+  rows.forEach(function(r){
+    var key=r.name+'|'+(r.no||'');
+    var inScope=!scopeBank||(r.bank===scopeBank&&(scopeBank!=='c2'||+r.unit===scopeUnit));
+    if(!inScope)return;
+    var m=map[key]=map[key]||{name:r.name,no:r.no||'',avatar:r.avatar,plays:0,correct:0,answered:0,best:0,seconds:0,lastTs:0};
+    m.plays++;m.correct+=r.correct;m.answered+=r.answered;
+    m.seconds+=r.seconds;if(r.score>m.best)m.best=r.score;
+    if(r.ts>m.lastTs)m.lastTs=r.ts;
+  });
+  var arr=Object.keys(map).map(function(k){return map[k];});
+  var me=player?map[player.name+'|'+(player.no||'')]:null;
+  return {rows:arr,__me__:me};
+}
+
+/* ================= 排行榜 ================= */
+function metricLabel(m){return m==='correct'?'答对题数':m==='plays'?'练习局数':'最高分';}
+function loadRank(){
+  if(cloudOn()){
+    fetchRank().then(function(data){
+      if(data&&data.rows){rankData=data;drawRank(true);}
+      else drawRank(false);
+    });
+  }else drawRank(false);
+}
+function drawRank(isCloud){
+  document.getElementById('rankDot').className='dot '+(isCloud?'on':'off');
+  document.getElementById('rankModeTxt').textContent=isCloud?'全班云排行榜（实时）':'本机练习记录';
+  var box=document.getElementById('rankList');box.innerHTML='';
+  var agg;
+  if(isCloud&&rankData){
+    // 服务端按全部聚合；这里按当前词库筛（rows 含 bank 明细时）
+    agg=filterCloud(rankData);
+  }else{
+    agg=aggregate(localRows(),selCfg.bank,selCfg.unit).rows;
+  }
+  agg.sort(function(a,b){return (b[rankMetric]||0)-(a[rankMetric]||0);});
+  if(!agg.length){
+    box.innerHTML='<div class="rank-empty">还没有练习记录<br>快来拿下第一名吧 🚀</div>';return;
+  }
+  var medals=['🥇','🥈','🥉'];
+  agg.slice(0,50).forEach(function(r,i){
+    var me=player&&r.name===player.name&&String(r.no)===String(player.no||'');
+    var el=document.createElement('div');
+    el.className='rank-row'+(me?' me':'')+(i<3?' top'+(i+1):'');
+    var sub=r.plays+' 局 · '+r.correct+' 题'+(r.lastTs?(' · '+fmtDate(r.lastTs)):'');
+    el.innerHTML='<div class="rank-no">'+(i<3?medals[i]:i+1)+'</div>'+
+      '<div class="rank-who"><span class="ra">'+(r.avatar||'⭐')+'</span>'+
+      '<div><div class="rn">'+esc(r.name)+'</div>'+(r.no?'<div class="rno">学号 '+esc(r.no)+'</div>':'')+'</div></div>'+
+      '<div class="rank-val">'+(r[rankMetric]||0)+'</div>'+
+      '<div class="rank-sub">'+sub+'</div>';
+    box.appendChild(el);
+  });
+}
+function filterCloud(data){
+  // data.rows 为跨词库总榜；若服务端返回 banks 明细则按词库筛选
+  if(selCfg.bank&&data.banks&&data.banks[selCfg.bank]){
+    if(selCfg.bank==='c2')return selCfg.unit===0?data.banks.c2:(data.banks.c2u&&data.banks.c2u[selCfg.unit]||[]);
+    return data.banks[selCfg.bank];
+  }
+  return data.rows||[];
+}
+function fmtDate(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate();}
+function esc(s){return String(s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
+document.querySelectorAll('.rtab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.rtab').forEach(function(x){x.classList.remove('sel');});
+    t.classList.add('sel');rankMetric=t.dataset.m;drawRank(!!(cloudOn()&&rankData));
+  });
+});
+
+/* ================= 登录 ================= */
+var selAva=player?player.avatar:AVATARS[0];
+function buildAva(){
+  var box=document.getElementById('avaRow');box.innerHTML='';
+  AVATARS.forEach(function(a){
+    var d=document.createElement('div');d.className='av'+(a===selAva?' sel':'');d.textContent=a;
+    d.onclick=function(){selAva=a;buildAva();};box.appendChild(d);
+  });
+}
+function openLogin(first){
+  buildAva();
+  document.getElementById('loginTitle').textContent=first?'先告诉老师你是谁':'修改我的信息';
+  document.getElementById('nameInput').value=player?player.name:'';
+  document.getElementById('noInput').value=player?player.no:'';
+  document.getElementById('apiInput').value=cloud?cloud.url:'';
+  document.getElementById('tokenInput').value=cloud?cloud.token:'';
+  document.getElementById('loginMask').classList.add('show');
+}
+document.getElementById('pEdit').onclick=function(){openLogin(false);};
+document.getElementById('savePlayer').onclick=function(){
+  var name=document.getElementById('nameInput').value.trim();
+  if(name.length<1){FX.toast('请输入姓名');return;}
+  player={name:name,no:document.getElementById('noInput').value.trim(),avatar:selAva};
+  FX.store.set('practice-player',player);
+  document.getElementById('loginMask').classList.remove('show');renderHome();FX.toast('开始练习吧，'+name+'！');
+};
+document.getElementById('saveCloud').onclick=function(){
+  var url=document.getElementById('apiInput').value.trim(),token=document.getElementById('tokenInput').value.trim();
+  var el=document.getElementById('cloudTest');
+  if(!url){cloud=null;FX.store.set('practice-cloud',null);el.textContent='已切回本机模式';el.className='sync-line';return;}
+  cloud={url:url,token:token};FX.store.set('practice-cloud',cloud);
+  el.textContent='连接中…';
+  fetchRank().then(function(d){
+    if(d&&d.rows){el.textContent='✅ 连接成功，当前云榜 '+d.rows.length+' 人';el.className='sync-line ok';
+      setTimeout(function(){document.getElementById('loginMask').classList.remove('show');renderHome();},900);}
+    else{el.textContent='⚠️ 连接失败：检查网址/口令或网络（不影响本机练习）';el.className='sync-line err';}
+  });
+};
+
+/* ================= 游戏 ================= */
+var G=null,qTimer=null,qEndAt=null,rafId=0;
+var cv=document.getElementById('qfx'),cx=cv.getContext('2d'),QW=0,QH=0;
+function sizeQ(){QW=cv.clientWidth;QH=cv.clientHeight;cv.width=QW*(Math.min(devicePixelRatio||1,2));cv.height=QH*(Math.min(devicePixelRatio||1,2));
+  cx.setTransform(Math.min(devicePixelRatio||1,2),0,0,Math.min(devicePixelRatio||1,2),0,0);}
+function curBank(){return selCfg.bank==='c2'?BANKS.c2[selCfg.unit]:BANKS[selCfg.bank];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pickN(arr,n,ex){var o=[];shuffle(arr).forEach(function(x){if(o.length<n&&x!==ex)o.push(x);});return o;}
+function speak(w){try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var ROUND_GOAL=15; // 每局题量，打完自动结算
+function startGame(){
+  var pool=curBank();
+  G={pool:pool,score:0,combo:0,lives:3,answered:0,correct:0,start:Date.now(),over:false,cur:null,qIndex:0,goal:ROUND_GOAL};
+  show('pGame');
+  document.getElementById('overMask').classList.remove('show');
+  sizeQ();
+  updateHud();nextQ();
+  cancelAnimationFrame(rafId);qLoop();
+}
+function show(id){document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('show',p.id===id);});}
+function updateHud(){
+  document.getElementById('gLives').textContent=G.lives>0?'❤️'.repeat(G.lives)+'🤍'.repeat(3-G.lives):'💀';
+  document.getElementById('gScore').textContent=G.score;
+  document.getElementById('gCombo').textContent=G.combo>=2?('🔥 '+G.combo+' 连击'):'';
+  document.getElementById('gQno').textContent='第 '+(G.qIndex+1)+' / '+G.goal+' 题';
+}
+function nextQ(){
+  if(G.over)return;
+  clearTimeout(qTimer);
+  // 题型权重：choice/reverse/listen 各约 30%，spell 约 10%（只用短单词）
+  var types=['choice','reverse','listen','choice','reverse','listen'];
+  var canSpell=G.pool.some(function(w){return w[0].indexOf(' ')<0&&w[0].length>=3&&w[0].length<=6;});
+  types.push(canSpell?'spell':'choice',canSpell?'spell':'reverse');
+  var type=types[Math.floor(Math.random()*types.length)];
+  var item=G.pool[Math.floor(Math.random()*G.pool.length)];
+  var options=shuffle([item].concat(pickN(G.pool,3,item)));
+  var qid=(G.qidNo=(G.qidNo||0)+1);
+  G.cur={type:type,item:item,options:options,answered:false,letters:null,qid:qid};
+  G.qIndex++;
+  renderQ();updateHud();
+  var limit=selCfg.bank==='p'?13:10;
+  qEndAt=Date.now()+limit*1000;
+  qTimer=setTimeout(function(){
+    if(G&&G.cur&&G.cur.qid===qid&&!G.cur.answered)answer(null,false);
+  },limit*1000);
+}
+function renderQ(){
+  var c=G.cur,card=document.getElementById('qCard');
+  var typeName={choice:'看英文 · 选中文',reverse:'看中文 · 选英文',listen:'听发音 · 选中文',spell:'拼出单词'}[c.type];
+  var html='<div class="qtype">'+typeName+'</div>';
+  if(c.type==='spell'){
+    var letters=shuffle(c.item[0].split(''));
+    if(letters.join('')===c.item[0]&&letters.length>1){var t=letters[0];letters[0]=letters[1];letters[1]=t;}
+    G.cur.letters=letters;
+    html+='<div class="qcn">'+c.item[1]+'</div><div class="g-ans" id="gAns"></div>'+
+      '<div class="g-tiles">'+letters.map(function(ch,i){
+        return '<div class="gtile" data-i="'+i+'"><span class="tk">'+(i+1)+'</span>'+ch+'</div>';
+      }).join('')+'</div>';
+    card.innerHTML=html;
+    card.querySelectorAll('.gtile').forEach(function(t){t.onclick=function(){spellPress(+t.dataset.i);};});
+  }else{
+    var word=c.type==='reverse'?c.item[1]:c.item[0];
+    var cn=c.type==='reverse'?'选出对应的英文':c.item[1];
+    html+='<div class="qword">'+(c.type==='listen'?'🔊 ???':word)+'</div><div class="qcn">'+cn+'</div>';
+    if(c.type==='listen')html+='<div><button class="speak-btn" type="button" id="speakBtn">🔊 再听一次</button></div>';
+    html+='<div class="g-opts">'+c.options.map(function(op,i){
+      var text=c.type==='reverse'?op[0]:op[1];
+      return '<button class="g-opt" data-i="'+i+'" type="button"><span class="kb">'+(i+1)+'</span>'+text+'</button>';
+    }).join('')+'</div>';
+    card.innerHTML=html;
+    card.querySelectorAll('.g-opt').forEach(function(b){b.onclick=function(){answer(+b.dataset.i,true);};});
+    var sb=document.getElementById('speakBtn');if(sb)sb.onclick=function(){speak(c.item[0]);};
+    if(c.type==='listen')setTimeout(function(){if(G.cur===c)speak(c.item[0]);},300);
+  }
+}
+function spellPress(i){
+  if(G.cur.type!=='spell'||G.cur.answered)return;
+  var tiles=document.querySelectorAll('.gtile');
+  if(!tiles[i]||tiles[i].classList.contains('used'))return;
+  var word=G.cur.item[0], letters=G.cur.letters, ans=document.getElementById('gAns');
+  var picked=(ans.textContent||'').length;
+  if(letters[i]!==word[picked]){answer(null,false);return;}
+  tiles[i].classList.add('used');
+  ans.textContent=(ans.textContent||'')+word[picked];
+  if(ans.textContent.length===word.length)answer(-1,true);
+}
+window.addEventListener('keydown',function(e){
+  if(!G||G.over)return;
+  if(G.cur.type==='spell'){
+    var n=parseInt(e.key!==undefined?e.key:e.code.replace(/\D/g,''));
+    if(n>=1&&n<=6){var t=document.querySelectorAll('.gtile')[n-1];if(t)t.click();}
+    return;
+  }
+  var map={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3,
+    Digit0:null};
+  if(map[e.code]!==undefined&&map[e.code]!==null){answer(map[e.code],true);}
+});
+function answer(idx,clicked){
+  if(!G.cur||G.cur.answered)return;
+  G.cur.answered=true;clearTimeout(qTimer);
+  G.answered++;
+  var correct;
+  if(idx===null){correct=false;} // 超时
+  else if(G.cur.type==='spell'){correct=clicked===true;}
+  else correct=G.cur.options[idx]===G.cur.item;
+  var card=document.getElementById('qCard');
+  if(correct){
+    G.correct++;G.combo++;
+    var gain=10+Math.min(G.combo-1,20)*2;
+    G.score+=gain;
+    popText('+'+gain+(G.combo>=5?'  '+G.combo+' 连击！':''),'#ffe066');
+    burstAt(window.innerWidth/2,window.innerHeight*.42,12);
+    if(G.cur.type!=='spell'){
+      var btns=card.querySelectorAll('.g-opt');
+      var ci=G.cur.options.indexOf(G.cur.item);
+      if(btns[ci])btns[ci].classList.add('hit');
+    }
+  }else{
+    G.combo=0;G.lives--;
+    popText('−1 ❤️','#ff8a8a');
+    if(G.cur.type!=='spell'){
+      if(idx!==null&&idx>=0){var b2=card.querySelectorAll('.g-opt');if(b2[idx])b2[idx].classList.add('miss');}
+      var ci2=G.cur.options.indexOf(G.cur.item);
+      card.querySelectorAll('.g-opt').forEach(function(b,i){if(i!==idx)b.classList.add('dim');if(i===ci2)b.classList.add('hit');});
+    }
+  }
+  updateHud();
+  if(navigator.vibrate&&!correct)navigator.vibrate(80);
+  var thisQid=G.cur.qid;
+  setTimeout(function(){
+    if(G.over||!G.cur||G.cur.qid!==thisQid)return;
+    if(G.lives<=0||G.answered>=G.goal){gameOver();}else nextQ();
+  },correct?550:1100);
+}
+function popText(text,color){
+  var el=document.createElement('div');el.className='float-pop';el.style.color=color;
+  el.style.left=(window.innerWidth/2)+'px';el.style.top=(window.innerHeight*.36)+'px';
+  el.textContent=text;document.body.appendChild(el);setTimeout(function(){el.remove();},900);
+}
+function burstAt(x,y,n){
+  var parts=[];
+  for(var k=0;k<n;k++){var a=Math.random()*7-1,sp=1.5+Math.random()*4;
+    parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,ttl:.5+Math.random()*.5,c:['#5ef2c6','#ffe066','#7aa2ff'][k%3]});}
+  G.parts=(G.parts||[]).concat(parts);
+}
+function qLoop(){
+  rafId=requestAnimationFrame(qLoop);
+  cx.clearRect(0,0,QW,QH);
+  // 倒计时条
+  if(G&&!G.over){
+    var remain=Math.max(0,qEndAt-Date.now())/1000;
+    var limit=selCfg.bank==='p'?13:10;
+    document.getElementById('timeFill').style.width=Math.max(0,remain/limit*100)+'%';
+  }
+  if(!G)return;
+  G.parts=G.parts||[];
+  for(var i=G.parts.length-1;i>=0;i--){
+    var p=G.parts[i];p.life+=1/60;p.x+=p.vx;p.y+=p.vy;p.vy+=.12;
+    if(p.life>=p.ttl){G.parts.splice(i,1);continue;}
+    cx.globalAlpha=1-p.life/p.ttl;cx.fillStyle=p.c;
+    cx.beginPath();cx.arc(p.x,p.y,3,0,7);cx.fill();
+  }
+  cx.globalAlpha=1;
+}
+function gameOver(){
+  G.over=true;clearTimeout(qTimer);
+  var seconds=Math.round((Date.now()-G.start)/1000);
+  var acc=G.answered?Math.round(G.correct/G.answered*100):0;
+  var grade=G.score>=600?'S':G.score>=380?'A':G.score>=200?'B':'C';
+  var rec={name:player.name,no:player.no,avatar:player.avatar,bank:selCfg.bank,unit:selCfg.unit,
+    score:G.score,correct:G.correct,answered:G.answered,seconds:seconds,ts:Date.now()};
+  saveLocal(rec);
+  document.getElementById('gmGrade').textContent=grade;
+  document.getElementById('gmGrade').style.color=grade==='S'?'#ffd27a':grade==='A'?'#5ef2c6':'#8ab4ff';
+  document.getElementById('gmScore').textContent=G.score;
+  document.getElementById('gmCorrect').textContent=G.correct;
+  document.getElementById('gmAcc').textContent=acc+'%';
+  var line=document.getElementById('syncLine');line.className='sync-line';line.textContent='成绩上报中…';
+  document.getElementById('overMask').classList.add('show');
+  submitRecord(rec).then(function(r){
+    if(r.local)line.textContent='📱 已保存到本机（老师配置云榜后会自动上报）';
+    else if(r.ok)line.textContent='☁️ 已计入全班排行榜！';
+    else line.textContent='⚠️ 网络不佳，已离线保存，联网后自动补报';
+    line.className='sync-line '+(r.ok?'ok':'');
+    if(r.ok)flushQueue();
+  });
+  FX.confetti&&FX.confetti({count:160,duration:2000});
+  renderHome();
+}
+document.getElementById('againBtn').onclick=function(){document.getElementById('overMask').classList.remove('show');startGame();};
+document.getElementById('homeBtn').onclick=function(){document.getElementById('overMask').classList.remove('show');G=null;show('pHome');renderHome();};
+document.getElementById('gQuit').onclick=function(){
+  if(G&&!G.over){G.lives=0;gameOver();}
+};
+document.getElementById('startBtn').onclick=function(){
+  if(!player){openLogin(true);return;}
+  if(curBank().length<4){FX.toast('该词库词太少');return;}
+  flushQueue();startGame();
+};
+
+/* ================= 启动 ================= */
+if(!player){openLogin(true);}else{renderHome();}
+if(cloudOn())flushQueue();
+document.getElementById('gsCode').textContent=GS_CODE;
+if(/#debug/.test(location.hash))window.__P={
+  correctIndex:function(){return G&&G.cur?G.cur.options.indexOf(G.cur.item):-1;},
+  spellIndex:function(){
+    if(!G||!G.cur||G.cur.type!=='spell')return -1;
+    var word=G.cur.item[0],picked=((document.getElementById('gAns')||{}).textContent||'').length;
+    return G.cur.letters.findIndex(function(ch){return ch===word[picked];});
+  },
+  type:function(){return G&&G.cur?G.cur.type:null;},
+  pressSpell:function(){
+    if(!G||G.cur.type!=='spell')return false;
+    var word=G.cur.item[0],tiles=document.querySelectorAll('.gtile');
+    var picked=((document.getElementById('gAns')||{}).textContent||'').length;
+    var i=G.cur.letters.findIndex(function(ch,idx){return ch===word[picked]&&!tiles[idx].classList.contains('used');});
+    if(i<0)return false;spellPress(i);return true;
+  },
+  answerCorrect:function(){var i=this.correctIndex();if(i>=0)answer(i,true);return i;},
+  state:function(){return G?{type:G.cur&&G.cur.type,answered:G.cur&&G.cur.answered,
+    score:G.score,combo:G.combo,lives:G.lives,answeredN:G.answered,correct:G.correct,over:G.over}:null;}
+};
+})();
+</script>
+</body>
+</html>
