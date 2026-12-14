@@ -150,7 +150,9 @@
 
 <!-- 首页 -->
 <div class="pg show" id="pHome">
-  <div style="max-width:1180px;margin:0 auto;width:100%">
+  <div style="max-width:1180px;margin:0 auto;width:100%;position:relative">
+    <button class="g-quit sfx-btn" id="homeSfx" type="button" title="音乐/音效"
+      style="position:absolute;right:0;top:0;padding:9px 15px;border-radius:999px">🔊</button>
     <div class="kick">AFTER-CLASS PRACTICE · 课后练习</div>
     <h1><b>单词闯关</b> · 练习榜</h1>
     <div class="sub">课后自己练，答对越多连击越高；成绩自动计入排行榜，老师能看到谁练得最多。</div>
@@ -218,6 +220,7 @@
       <div class="timebar"><div class="timefill" id="timeFill"></div></div>
     </div>
     <div class="g-right">
+      <button class="g-quit sfx-btn" id="gSfx" type="button" title="音乐/音效">🔊</button>
       <button class="g-quit" id="gQuit" type="button">结束本局</button>
     </div>
   </div>
@@ -332,6 +335,54 @@ var GS_CODE =
 '    banks:{p:vals(bm.p),m:vals(bm.m),h:vals(bm.h),c2:vals(bm.c2)},\n' +
 '    c2u:{0:vals(um[0]),1:vals(um[1]),2:vals(um[2]),3:vals(um[3])}});\n' +
 '}\n';
+
+/* ================= 音效 + 背景音乐（WebAudio 合成） ================= */
+var AC=null, sfxMuted=false, bgmTimer=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+  if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,t0,dur,type,vol,slide){
+  if(sfxMuted)return;var ac=audio();if(!ac)return;
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+dur);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.07,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.03);
+}
+var psfx={
+  good:function(combo){if(sfxMuted)return;var ac=audio();if(!ac)return;
+    tone(620,ac.currentTime,.09,'triangle',.07);
+    tone(880+Math.min(combo,12)*22,ac.currentTime+.07,.16,'triangle',.08);},
+  wrong:function(){if(sfxMuted)return;var ac=audio();if(!ac)return;tone(200,ac.currentTime,.18,'sawtooth',.06,90);},
+  tick:function(){if(sfxMuted)return;var ac=audio();if(!ac)return;tone(880,ac.currentTime,.05,'sine',.025);},
+  finish:function(grade){if(sfxMuted)return;var ac=audio();if(!ac)return;
+    [523,659,784,grade==='S'?1318:1046].forEach(function(f,i){tone(f,ac.currentTime+.15+i*.11,.4,'triangle',.09);});}
+};
+/* 轻柔音乐盒 BGM（C 大调五声音阶随机漫步，很小声） */
+var BGM_NOTES=[523,587,659,784,880,1046,1175];
+function bgmOnce(){
+  if(sfxMuted||!AC)return;
+  var n=2+Math.floor(Math.random()*4),t=AC.currentTime+.04;
+  for(var i=0;i<n;i++){
+    var f=BGM_NOTES[Math.floor(Math.random()*BGM_NOTES.length)];
+    tone(f,t+i*.55,1.4,'sine',.028);
+    if(Math.random()<.4)tone(f/2,t+i*.55,1.6,'triangle',.015);
+  }
+}
+function bgmStart(){
+  var ac=audio();if(!ac||bgmTimer)return;
+  bgmTimer=setInterval(bgmOnce,2600);bgmOnce();
+}
+function bgmStop(){clearInterval(bgmTimer);bgmTimer=null;}
+window.addEventListener('pointerdown',function once(){
+  if(!sfxMuted)bgmStart();
+  window.removeEventListener('pointerdown',once);
+});
+function toggleSfx(){
+  sfxMuted=!sfxMuted;
+  if(sfxMuted)bgmStop();else{audio();bgmStart();psfx.tick();}
+  document.querySelectorAll('.sfx-btn').forEach(function(b){b.textContent=sfxMuted?'🔇':'🔊';b.title=sfxMuted?'开启声音':'关闭声音';});
+}
 
 /* ================= 玩家 ================= */
 var AVATARS=['🦊','🐼','🐯','🐰','🐨','🦁','🐸','🐧','🦉','🐱'];
@@ -625,6 +676,7 @@ function answer(idx,clicked){
     G.score+=gain;
     popText('+'+gain+(G.combo>=5?'  '+G.combo+' 连击！':''),'#ffe066');
     burstAt(window.innerWidth/2,window.innerHeight*.42,12);
+    psfx.good(G.combo);
     if(G.cur.type!=='spell'){
       var btns=card.querySelectorAll('.g-opt');
       var ci=G.cur.options.indexOf(G.cur.item);
@@ -632,7 +684,7 @@ function answer(idx,clicked){
     }
   }else{
     G.combo=0;G.lives--;
-    popText('−1 ❤️','#ff8a8a');
+    popText('−1 ❤️','#ff8a8a');psfx.wrong();
     if(G.cur.type!=='spell'){
       if(idx!==null&&idx>=0){var b2=card.querySelectorAll('.g-opt');if(b2[idx])b2[idx].classList.add('miss');}
       var ci2=G.cur.options.indexOf(G.cur.item);
@@ -692,6 +744,7 @@ function gameOver(){
   document.getElementById('gmAcc').textContent=acc+'%';
   var line=document.getElementById('syncLine');line.className='sync-line';line.textContent='成绩上报中…';
   document.getElementById('overMask').classList.add('show');
+  psfx.finish(grade);
   submitRecord(rec).then(function(r){
     if(r.local)line.textContent='📱 已保存到本机（老师配置云榜后会自动上报）';
     else if(r.ok)line.textContent='☁️ 已计入全班排行榜！';
@@ -707,6 +760,7 @@ document.getElementById('homeBtn').onclick=function(){document.getElementById('o
 document.getElementById('gQuit').onclick=function(){
   if(G&&!G.over){G.lives=0;gameOver();}
 };
+document.querySelectorAll('.sfx-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();toggleSfx();});});
 document.getElementById('startBtn').onclick=function(){
   if(!player){openLogin(true);return;}
   if(curBank().length<4){FX.toast('该词库词太少');return;}
@@ -718,6 +772,7 @@ if(!player){openLogin(true);}else{renderHome();}
 if(cloudOn())flushQueue();
 document.getElementById('gsCode').textContent=GS_CODE;
 if(/#debug/.test(location.hash))window.__P={
+  audio:function(){return{muted:sfxMuted,bgm:!!bgmTimer,ctx:AC?AC.state:null};},
   correctIndex:function(){return G&&G.cur?G.cur.options.indexOf(G.cur.item):-1;},
   spellIndex:function(){
     if(!G||!G.cur||G.cur.type!=='spell')return -1;

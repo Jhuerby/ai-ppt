@@ -360,6 +360,7 @@
     </div>
   </div>
   <div class="b-actions">
+    <button class="icon-btn" id="sfxBtn" type="button" title="音效开/关">🔊</button>
     <button class="icon-btn" id="pauseBtn" type="button" title="暂停">⏸</button>
     <button class="icon-btn" id="quitBtn" type="button" title="退出">✕</button>
   </div>
@@ -501,11 +502,11 @@ document.getElementById('toPick').addEventListener('click',function(){
 document.getElementById('backSetup2').addEventListener('click',function(){show('scrSetup');});
 
 /* ================= 音效 ================= */
-var AC=null;
+var AC=null, sfxMuted=false;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
   if(AC.state==='suspended')AC.resume();return AC;}
 window.addEventListener('pointerdown',function once(){audio();window.removeEventListener('pointerdown',once);});
-function beep(f,d,t,v,s){var ac=audio();if(!ac)return;
+function beep(f,d,t,v,s){var ac=audio();if(!ac||sfxMuted)return;
   var o=ac.createOscillator(),g=ac.createGain(),tt=ac.currentTime;
   o.type=t||'sine';o.frequency.setValueAtTime(f,tt);
   if(s)o.frequency.exponentialRampToValueAtTime(s,tt+d);
@@ -1338,6 +1339,10 @@ function setPause(p){
   if(!M||M.over)return;
   M.paused=p;document.getElementById('pauseMask').classList.toggle('show',p);
 }
+document.getElementById('sfxBtn').addEventListener('click',function(){
+  sfxMuted=!sfxMuted;this.textContent=sfxMuted?'🔇':'🔊';
+  this.title=sfxMuted?'音效已关':'音效开/关';
+});
 document.getElementById('pauseBtn').addEventListener('click',function(){setPause(true);});
 document.getElementById('resumeBtn').addEventListener('click',function(){setPause(false);});
 function quit(){
