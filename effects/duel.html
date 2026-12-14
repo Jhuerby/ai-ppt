@@ -153,24 +153,23 @@
     font:800 13px var(--font-mono);color:var(--text-3);z-index:2}
   .side-score b{font-size:22px;color:var(--text-1)}
   .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(440px,96%);margin:4px auto 0}
-  /* 兼容教学一体机：不用 backface-visibility 双面翻转（部分国产 WebView 会镜像/双面叠加），
-     改为正反两面各自半转 + 透明度/层级切换，翻开后文字永远正向 */
+  /* 教学一体机彻底防镜像：带文字的卡面【绝不做 Y 轴翻转】（任何浏览器都不会左右颠倒），
+     只用放大+轻微上浮弹入；只有背面「?」做 X 轴翻走（问号对称，镜像无碍） */
   .mem-card{aspect-ratio:1.35;border-radius:12px;perspective:700px;cursor:pointer}
   .mem-in{position:relative;width:100%;height:100%}
   .mem-face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;
-    text-align:center;padding:6px;font-weight:800;line-height:1.2;
-    -webkit-transition:opacity .2s ease,-webkit-transform .34s cubic-bezier(.4,0,.2,1);
-    transition:opacity .2s ease,transform .34s cubic-bezier(.4,0,.2,1);transform-origin:center}
+    text-align:center;padding:6px;font-weight:800;line-height:1.2}
   .mem-back{background:linear-gradient(150deg,#1d2a5e,#0d1336);border:1px solid var(--border-strong);
     font:900 22px var(--font-mono);color:rgba(255,255,255,.35);z-index:2;opacity:1;
-    -webkit-transform:rotateY(0);transform:rotateY(0)}
+    -webkit-transition:opacity .16s ease,-webkit-transform .2s ease-in;
+    transition:opacity .16s ease,transform .2s ease-in;transform-origin:center}
   .mem-front{background:rgba(14,22,54,.98);border:1px solid var(--border-strong);
     font-size:clamp(12px,1.3vw,16px);z-index:1;opacity:0;pointer-events:none;
-    -webkit-transform:rotateY(86deg);transform:rotateY(86deg)}
-  .mem-card.up .mem-back{z-index:1;opacity:0;pointer-events:none;
-    -webkit-transform:rotateY(-86deg);transform:rotateY(-86deg)}
-  .mem-card.up .mem-front{z-index:2;opacity:1;pointer-events:auto;
-    -webkit-transform:rotateY(0);transform:rotateY(0)}
+    transform:scale(.7) translateY(10px);
+    -webkit-transition:opacity .18s ease .12s,-webkit-transform .34s cubic-bezier(.2,1.5,.4,1) .12s;
+    transition:opacity .18s ease .12s,transform .34s cubic-bezier(.2,1.5,.4,1) .12s}
+  .mem-card.up .mem-back{z-index:1;opacity:0;pointer-events:none;transform:rotateX(-92deg)}
+  .mem-card.up .mem-front{z-index:2;opacity:1;pointer-events:auto;transform:none}
   .mem-card.done .mem-face{opacity:.16}
   .mem-card.sel .mem-back{box-shadow:0 0 0 2px var(--warn)}
   .mem-hint{margin-top:12px;font-size:12px;color:var(--text-3);text-align:center}
@@ -518,6 +517,22 @@ var sfx={hit:function(){beep(700,.08,'triangle',.07);},
   wrong:function(){beep(170,.14,'sawtooth',.05,100);},
   win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.22,'triangle',.09);},i*90);});},
   boom:function(){beep(120,.5,'sawtooth',.12,50);setTimeout(function(){beep(80,.7,'sawtooth',.1,35);},120);}};
+/* 轻柔音乐盒背景音乐（C 大调五声，很小声；与音效共用 🔊 开关） */
+var bgmTimer=null;
+var BGM_NOTES=[523,587,659,784,880,1046,1175];
+function bgmOnce(){
+  if(sfxMuted||!AC)return;
+  /* 本页 beep 参数顺序为 beep(频率,时长,波形,音量) */
+  var n=2+Math.floor(Math.random()*4);
+  for(var i=0;i<n;i++){
+    var f=BGM_NOTES[Math.floor(Math.random()*BGM_NOTES.length)];
+    beep(f,1.4,'sine',.026);
+    if(Math.random()<.4)beep(f/2,1.6,'triangle',.014);
+  }
+}
+function bgmStart(){if(!AC||bgmTimer)return;bgmTimer=setInterval(bgmOnce,2600);bgmOnce();}
+function bgmStop(){clearInterval(bgmTimer);bgmTimer=null;}
+window.addEventListener('pointerdown',function once2(){if(!sfxMuted)bgmStart();window.removeEventListener('pointerdown',once2);});
 
 /* ================= 匹配选英雄 ================= */
 var picked=[null,null], pickSide=0, hovered=[null,null], pickLane='all', pickTimer=null, pickLeft=20;
@@ -1340,8 +1355,10 @@ function setPause(p){
   M.paused=p;document.getElementById('pauseMask').classList.toggle('show',p);
 }
 document.getElementById('sfxBtn').addEventListener('click',function(){
-  sfxMuted=!sfxMuted;this.textContent=sfxMuted?'🔇':'🔊';
-  this.title=sfxMuted?'音效已关':'音效开/关';
+  sfxMuted=!sfxMuted;
+  if(sfxMuted)bgmStop();else{audio();bgmStart();}
+  this.textContent=sfxMuted?'🔇':'🔊';
+  this.title=sfxMuted?'音乐/音效已关':'音乐/音效开';
 });
 document.getElementById('pauseBtn').addEventListener('click',function(){setPause(true);});
 document.getElementById('resumeBtn').addEventListener('click',function(){setPause(false);});
