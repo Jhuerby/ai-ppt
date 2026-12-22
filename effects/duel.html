@@ -25,8 +25,15 @@
     background:var(--surface);text-align:center;transition:.15s;min-width:126px}
   .opt:hover{transform:translateY(-2px);border-color:var(--border-strong)}
   .opt.sel{border-color:var(--warn);background:rgba(255,210,122,.1);box-shadow:0 0 24px rgba(255,180,90,.18)}
-  .opt .big{font-size:23px;font-weight:900}
+  .opt .big{font-size:20px;font-weight:900}
   .opt .small{font-size:12px;color:var(--text-3);margin-top:4px}
+  /* 四个选项块双列排布：投影仪/一体机上首屏就能看到「进入匹配选英雄」 */
+  .opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px;margin-top:18px}
+  .opt-grid .opt-block{margin:0 0 16px}
+  .opt{padding:12px 16px;min-width:100px}
+  .cta{position:sticky;bottom:-1px;z-index:4;display:flex;align-items:center;padding:12px 0 4px;margin-top:16px;
+    background:linear-gradient(180deg,rgba(7,11,30,0),rgba(7,11,30,.97) 40%)}
+  @media (max-width:900px){.opt-grid{grid-template-columns:1fr;gap:0}}
 
   /* ===== 匹配选英雄 ===== */
   #scrPick{padding:0;overflow:hidden}
@@ -242,6 +249,7 @@
   <div class="kick">WORD DUEL · 双人同屏对决</div>
   <h1><b>单词荣耀</b> · 水晶攻防 PK 赛</h1>
   <p class="sub">答对题目就会释放英雄技能轰向对方水晶，答错自己掉血；先击破水晶者赢下一局，多数局数夺冠。</p>
+  <div class="opt-grid">
   <div class="opt-block">
     <h3>赛制</h3>
     <div class="opt-row" id="optFormat">
@@ -274,7 +282,19 @@
       <div class="opt" data-u="3"><div class="big" style="font-size:18px">Unit 3</div><div class="small">健康与急救 · 50 词</div></div>
     </div>
   </div>
-  <div style="margin-top:24px;display:flex">
+
+  <div class="opt-block">
+    <h3>玩法题型（每局都用所选玩法）</h3>
+    <div class="opt-row" id="typeRow">
+      <div class="opt sel" data-t="mix"><div class="big">🎲 随机混合</div><div class="small">四种轮换</div></div>
+      <div class="opt" data-t="choice"><div class="big">⚡ 极速抢答</div><div class="small">看释义四选一</div></div>
+      <div class="opt" data-t="match"><div class="big">🃏 翻牌消消乐</div><div class="small">中英配对</div></div>
+      <div class="opt" data-t="spell"><div class="big">🔤 拼写冲刺</div><div class="small">字母重组</div></div>
+      <div class="opt" data-t="listen"><div class="big">🔊 听力风暴</div><div class="small">听音选义</div></div>
+    </div>
+  </div>
+  </div>
+  <div class="cta">
     <span style="flex:1"></span>
     <button class="btn primary big" id="toPick" type="button">进入匹配选英雄 →</button>
   </div>
@@ -469,7 +489,7 @@ var TYPES={
 };
 
 /* ================= 设置 ================= */
-var cfg={format:3,mode:'2p',bank:'p',unit:0};
+var cfg={format:3,mode:'2p',bank:'p',unit:0,type:'mix'};
 function bindOpts(id,key){
   document.getElementById(id).addEventListener('click',function(e){
     var o=e.target.closest('.opt');if(!o)return;
@@ -489,6 +509,11 @@ document.getElementById('optBank').addEventListener('click',function(e){
 document.getElementById('unitRow').addEventListener('click',function(e){
   var o=e.target.closest('.opt');if(!o)return;
   cfg.unit=+o.dataset.u;
+  this.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===o);});
+});
+document.getElementById('typeRow').addEventListener('click',function(e){
+  var o=e.target.closest('.opt');if(!o)return;
+  cfg.type=o.dataset.t;
   this.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===o);});
 });
 function bank(){return cfg.bank==='c2'?BANKS.c2[cfg.unit]:BANKS[cfg.bank];}
@@ -673,10 +698,13 @@ var CRYSTAL_MAX=100;
 function matchStart(){
   clearInterval(pickTimer);
   audio();
-  var order=shuffle(Object.keys(TYPES));
-  if(cfg.format===1)order=[order[0]];
-  else if(cfg.format===3)order=order.slice(0,3);
-  else order=order.concat(order[0]); // BO5
+  var order;
+  if(cfg.type&&cfg.type!=='mix')order=new Array(cfg.format).fill(cfg.type); // 只玩所选题型
+  else{order=shuffle(Object.keys(TYPES));
+    if(cfg.format===1)order=[order[0]];
+    else if(cfg.format===3)order=order.slice(0,3);
+    else order=order.concat(order[0]); // BO5
+  }
   if(window.__forceOrder){order=window.__forceOrder.slice();window.__forceOrder=null;}
   M={order:order,idx:0,wins:[0,0],aiTimers:[],running:false,paused:false,over:false,engine:null,
      hp:[CRYSTAL_MAX,CRYSTAL_MAX],skillSeq:[0,0],shards:[],projectiles:[],particles:[],rings:[],

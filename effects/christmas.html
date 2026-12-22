@@ -34,12 +34,22 @@
   .addrow{margin-top:13px}.addrow button,.primary{width:100%;min-height:40px;border:1px solid rgba(244,212,134,.34);border-radius:11px;background:rgba(244,212,134,.12);color:#f3dda4;font-weight:700;font-size:12px;cursor:pointer}
   .xtoast{position:fixed;z-index:30;left:50%;top:24px;transform:translate(-50%,-12px);max-width:min(560px,calc(100vw - 32px));padding:11px 17px;border:1px solid rgba(244,212,134,.26);border-radius:12px;background:rgba(7,26,31,.94);color:#edf7f1;font-size:12px;line-height:1.6;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 35px rgba(0,0,0,.25)}
   .xtoast.show{opacity:1;transform:translate(-50%,0)}
+  /* 手势指尖光标 */
+  #handDot{position:fixed;left:0;top:0;width:26px;height:26px;border-radius:50%;z-index:60;pointer-events:none;
+    transform:translate(-50%,-50%);border:2px solid #ffe08a;box-shadow:0 0 14px rgba(255,214,120,.9),inset 0 0 8px rgba(255,240,180,.7);
+    transition:width .15s,height .15s,border-color .15s}
+  #handDot.hit{width:46px;height:46px;border-color:#7affc8;box-shadow:0 0 22px rgba(122,255,200,.95)}
+  #handDot::after{content:"";position:absolute;inset:9px;border-radius:50%;background:rgba(255,235,160,.85)}
+  .pgest-hint{font-size:13px;color:#9fe8c8;margin:-4px 0 8px;letter-spacing:.05em;position:relative;z-index:3}
+  .pframe{position:relative;z-index:1;display:flex;max-width:100%;overflow:hidden;border-radius:15px;box-shadow:0 16px 50px #0006}
+  #pImg{transition:transform .12s ease-out;transform-origin:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;max-width:min(620px,80vw);max-height:58dvh;object-fit:contain;border-radius:15px}
+  #pImg:active{cursor:grabbing}
   .pmask{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:28px;background:rgba(2,9,15,.78);backdrop-filter:blur(12px)}
   .pcard{position:relative;width:min(820px,92vw);max-height:90dvh;display:flex;flex-direction:column;align-items:center;padding:22px;border:1px solid rgba(244,212,134,.28);border-radius:24px;background:linear-gradient(150deg,#102c31,#081923);box-shadow:0 30px 100px #0008}
-  #pImg{max-width:min(620px,80vw);max-height:58dvh;object-fit:contain;border-radius:15px;box-shadow:0 16px 50px #0006}
-  .pname{margin:16px 0;color:#f4dda0;font-weight:800;font-size:17px}.pactions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  #pImg{max-width:min(620px,80vw);max-height:58dvh;object-fit:contain;border-radius:15px}
+  .pname{margin:16px 0;color:#f4dda0;font-weight:800;font-size:17px;position:relative;z-index:3}.pactions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
   .pactions button{min-height:40px;padding:9px 15px;border:1px solid var(--line);border-radius:11px;background:#ffffff0d;color:#e5f0ec;cursor:pointer}.pactions #pDel{color:#ffc0b3}
-  .pclose{position:absolute;right:14px;top:14px;z-index:2}.pnav{position:absolute;top:46%;width:46px;height:54px;border:1px solid var(--line);border-radius:13px;background:#06171cbb;color:#f4dda0;font-size:30px;cursor:pointer}.pnav.prev{left:-12px}.pnav.next{right:-12px}
+  .pclose{position:absolute;right:14px;top:14px;z-index:2}.pnav{position:absolute;top:46%;width:46px;height:54px;border:1px solid var(--line);border-radius:13px;background:#06171cbb;color:#f4dda0;font-size:30px;cursor:pointer;z-index:3}.pnav.prev{left:-12px}.pnav.next{right:-12px}
   #camPip{position:fixed;z-index:9;left:24px;bottom:142px;width:248px;padding:10px;border:1px solid var(--line);border-radius:16px;background:rgba(5,19,27,.9);backdrop-filter:blur(14px)}
   #camPip .cam-view{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:11px;background:#02080c}#camVideo,#camSkeleton{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .cam-head{display:flex;align-items:center;justify-content:space-between;margin:7px 2px;color:#e6d69f;font-size:9px;letter-spacing:.08em}.cam-head button{border:0;background:transparent;color:#d9e8e3;font-size:18px;cursor:pointer}
@@ -66,7 +76,7 @@
   <button class="xbtn" id="btnMusic" type="button" aria-label="开关音乐" aria-pressed="false" title="音乐">🔔<span class="tip">音乐 / 音效</span></button>
   <button class="xbtn" id="btnFs" type="button" aria-label="切换全屏" title="全屏">⛶<span class="tip">全屏</span></button>
 </nav>
-<aside class="help"><b>拖动旋转 · 滚轮 / 双指缩放</b>张开手掌左右移动旋转；拇指与食指捏合缩放。<br><button type="button" id="helpCam" class="help-cam">开启摄像头手势</button><span class="mouse">无摄像头也能用鼠标或触控；点击金色照片球查看照片。</span></aside>
+<aside class="help"><b>拖动旋转 · 滚轮 / 双指缩放</b>张开手掌左右移动旋转；拇指与食指捏合缩放。<br><button type="button" id="helpCam" class="help-cam">开启摄像头手势</button><span class="mouse">无摄像头也能用鼠标或触控；点击金色照片球查看照片，查看时滚轮 / 双指可放大。</span></aside>
 <h1 class="merry">Merry Christmas<small id="modeSubtitle">Warm photography · Interactive 3D photos</small></h1>
 <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false">进入 3D 照片树 · 上传 / 手势</button>
 <section class="plist" id="pList" hidden aria-label="树上照片管理">
@@ -79,12 +89,15 @@
   <div class="pcard">
     <button class="icon-btn pclose" id="pCloseModal" type="button" aria-label="关闭照片">×</button>
     <button class="pnav prev" id="pPrev" type="button" aria-label="上一张照片">‹</button>
-    <img id="pImg" alt="教师上传的圣诞树照片">
+    <div class="pframe"><img id="pImg" alt="教师上传的圣诞树照片"></div>
     <button class="pnav next" id="pNext" type="button" aria-label="下一张照片">›</button>
     <div class="pname" id="pName"></div>
+    <div class="pgest-hint" id="pgestHint" hidden>🤏 张开手指放大 · 收拢缩小 · ✊ 握拳关闭</div>
     <div class="pactions"><button id="pDel" type="button">🗑️ 从树上取下</button><button id="pAdd2" type="button">＋ 再挂一张</button></div>
   </div>
 </div>
+<!-- 手势指尖光标 -->
+<div id="handDot" hidden></div>
 <section id="camPip" hidden aria-live="polite" aria-label="摄像头手势状态">
   <div class="cam-view"><video id="camVideo" autoplay muted playsinline></video><canvas id="camSkeleton" width="320" height="240"></canvas></div>
   <div class="cam-head"><span>HAND TRACKING · LOCAL</span><button id="camClose" type="button" aria-label="关闭摄像头">×</button></div>
@@ -506,20 +519,25 @@ function removePhoto(id){
     var h=bundledHidden();if(h.indexOf(id)<0){h.push(id);FX.store.set('xmas-bundled-hidden',h)}
   }else dbDel(id);
   sl.id=null;sl.name='';sl.img=null;sl.bundled=false;clearSlotVisual(sl);
-  if(curSlot===sl){$('pMask').hidden=true;curSlot=null}
+  if(curSlot===sl){closeViewer()}
   renderPhotoList();notify('照片已从树上取下');S.dirty=true;
 }
 function openPhoto(sl){
-  if(!sl||!sl.id||!sl.img)return;curSlot=sl;$('pImg').src=sl.img.src;$('pName').textContent=sl.name;$('pMask').hidden=false;
+  if(!sl||!sl.id||!sl.img)return;curSlot=sl;
+  resetViewer();resetViewerGesture();
+  $('pImg').src=sl.img.src;$('pName').textContent=sl.name;$('pMask').hidden=false;
+  var hint=$('pgestHint');
+  hint.textContent=cam.active?'🤏 张开手指放大 · 收拢缩小 · ✊ 握拳关闭':'🖱️ 滚轮 / 双指捏合放大 · 拖动看局部';
+  hint.hidden=false;
 }
 function stepPhoto(dir){var list=photoOrder();if(!list.length)return;var i=list.indexOf(curSlot);curSlot=list[(i+dir+list.length)%list.length];openPhoto(curSlot);audio.bell()}
 $('btnPhoto').onclick=function(){$('pList').hidden=!$('pList').hidden;if(!$('pList').hidden)renderPhotoList()};
 $('pClose').onclick=function(){$('pList').hidden=true};$('pAdd').onclick=$('pAdd2').onclick=function(){$('fileInput').click()};
 $('fileInput').addEventListener('change',function(e){handleFiles(e.target.files)});
 $('pItems').addEventListener('click',function(e){var id=e.target.dataset.view||e.target.dataset.del;if(!id)return;if(e.target.dataset.del)removePhoto(id);else openPhoto(slotById(id))});
-$('pMask').addEventListener('click',function(e){if(e.target===$('pMask'))$('pMask').hidden=true});$('pCloseModal').onclick=function(){$('pMask').hidden=true};
+$('pMask').addEventListener('click',function(e){if(e.target===$('pMask'))closeViewer()});$('pCloseModal').onclick=closeViewer;
 $('pPrev').onclick=function(){stepPhoto(-1)};$('pNext').onclick=function(){stepPhoto(1)};$('pDel').onclick=function(){if(curSlot)removePhoto(curSlot.id)};
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('pMask').hidden=true;$('pList').hidden=true;stopCamera()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeViewer();$('pList').hidden=true;stopCamera()}});
 
 /* ---------- 程序生成铃声，无外部音频 ---------- */
 function ensureAudio(){if(!audio.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)audio.ctx=new AC()}if(audio.ctx&&audio.ctx.state==='suspended')audio.ctx.resume()}
@@ -647,21 +665,138 @@ async function cameraLoop(session){
   }
   if(session===cam.session&&cam.active)setTimeout(function(){cameraLoop(session)},90);
 }
-/* 关键点手势：左右移动=旋转，拇指食指捏合=缩放 */
+/* 关键点手势：
+   · 食指指向照片球 + 捏合 → 打开照片；查看器里手指开合=放大/缩小、握拳=关闭
+   · 未指向照片时：挥手=旋转树，捏合=缩放整棵树 */
+var hoverSlot=null,pinchWasOpen=true;
+var viewerScale=1,viewerTx=0,viewerTy=0;
+var tipLast=null,fistFrames=0;
+var VZOOM={min:1,max:3.4,near:.32,far:.9,soft:.4,pinch:.45};
+function applyViewer(){
+  var img=$('pImg');if(!img)return;
+  img.style.transform='translate('+viewerTx.toFixed(1)+'px,'+viewerTy.toFixed(1)+'px) scale('+viewerScale.toFixed(3)+')';
+}
+function clampViewerPan(){
+  var img=$('pImg');if(!img)return;
+  var bw=(img.clientWidth||0)*(viewerScale-1)/2, bh=(img.clientHeight||0)*(viewerScale-1)/2;
+  viewerTx=clamp(viewerTx,-bw,bw);viewerTy=clamp(viewerTy,-bh,bh);
+}
+function viewerZoomTo(ns,cx,cy){
+  ns=clamp(ns,VZOOM.min,VZOOM.max);
+  var k=ns/viewerScale,ox=cx||0,oy=cy||0;
+  viewerTx=ox+(viewerTx-ox)*k;viewerTy=oy+(viewerTy-oy)*k;viewerScale=ns;
+  clampViewerPan();applyViewer();
+}
+function resetViewer(){viewerScale=1;viewerTx=0;viewerTy=0;var img=$('pImg');if(img)img.style.transform=''}
+function resetViewerGesture(){tipLast=null;fistFrames=0}
+function closeViewer(){
+  $('pMask').hidden=true;$('pgestHint').hidden=true;curSlot=null;
+  resetViewer();resetViewerGesture();
+}
+function closePhotoGesture(){closeViewer();camMessage('已关闭照片')}
+/* 手势缩放：只在「指尖靠近」的区间里响应（捏合=原图，张开放大到 3.4 倍）；
+   手放松/张开时冻结当前倍数，方便继续移动查看；不会把照片缩得比原图更小 */
+function viewerZoomByPinch(d){
+  if(d>VZOOM.far)return;
+  var target=clamp(1+(d-VZOOM.near)/(VZOOM.far-VZOOM.near)*(VZOOM.max-1),VZOOM.min,VZOOM.max);
+  var ns=viewerScale+(target-viewerScale)*VZOOM.soft;
+  if(Math.abs(ns-viewerScale)>.002){viewerScale=ns;clampViewerPan();applyViewer();}
+}
+function findPhotoAt(sx,sy){
+  var best=null,bd=1e9;
+  S.slots.forEach(function(sl){
+    if(!sl.id)return;
+    var d=Math.hypot(sx-sl._px,sy-sl._py);
+    var rr=(sl._rr&&!isNaN(sl._rr))?sl._rr:18;
+    if(d<Math.max(50,rr+30)&&d<bd){bd=d;best=sl;}
+  });
+  return best;
+}
+function setHover(sl){
+  if(sl===hoverSlot)return;
+  hoverSlot=sl;
+  var dot=$('handDot');
+  if(dot)dot.classList.toggle('hit',!!sl);
+}
 function onLandmarks(lm){
-  if(!lm||lm.length<21){cam.lastX=null;camMessage('未检测到手，请将手掌放入画面');return;}
-  var x=(lm[0].x+lm[5].x+lm[9].x+lm[13].x+lm[17].x)/5;
+  var dot=$('handDot');
+  if(!lm||lm.length<21){cam.lastX=null;camMessage('未检测到手，请将手掌放入画面');if(dot)dot.hidden=true;setHover(null);fistFrames=0;tipLast=null;return;}
+  // 食指指尖的屏幕坐标（视频镜像，所以 x 取反）
+  var sx=(1-lm[8].x)*innerWidth, sy=lm[8].y*innerHeight;
+  if(dot){dot.hidden=false;dot.style.left=sx+'px';dot.style.top=sy+'px';}
   var palm=Math.hypot(lm[0].x-lm[9].x,lm[0].y-lm[9].y)||.1;
-  var pinch=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)/palm;
+  var pinchD=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)/palm;
+  var isPinch=pinchD<VZOOM.pinch;
+  // 握拳：四指尖都贴近手腕
+  var fist=[8,12,16,20].every(function(i){return Math.hypot(lm[i].x-lm[0].x,lm[i].y-lm[0].y)/palm<1.3;});
+  var wasPinch=pinchWasOpen;pinchWasOpen=isPinch;
   S.auto=false;$('btnSpin').classList.remove('on');
-  if(pinch<.55){
-    var target=clamp(.95/Math.max(.2,pinch),.8,2.0);S.zoom+=(target-S.zoom)*.3;setZoom(S.zoom);
-    camMessage('已识别 · 🤏 捏合缩放');
-  }else{
+
+  /* —— 照片查看器已打开：开合手指缩放照片，握拳（持续数帧）关闭 —— */
+  if(!$('pMask').hidden){
+    $('pgestHint').hidden=false;
+    fistFrames=fist?fistFrames+1:0;
+    if(fistFrames>=5){closePhotoGesture();return;}
+    viewerZoomByPinch(pinchD);
+    if(viewerScale>1.02&&!isPinch&&tipLast){ // 放大后移动手指平移查看局部
+      viewerTx+=sx-tipLast.x;viewerTy+=sy-tipLast.y;clampViewerPan();applyViewer();
+    }
+    tipLast={x:sx,y:sy};
+    camMessage(viewerScale>1.02?('🔍 ×'+viewerScale.toFixed(1)+' · 移动手指看局部 · ✊ 握拳关闭'):'🤏 张开手指放大照片 · ✊ 握拳关闭');
+    return;
+  }
+  tipLast={x:sx,y:sy};fistFrames=0;
+
+  /* —— 正常浏览树 —— */
+  $('pgestHint').hidden=true;
+  var hit=findPhotoAt(sx,sy);setHover(hit);
+  if(isPinch&&!wasPinch){
+    if(hit){ // 捏合打开照片
+      openPhoto(hit);
+      camMessage('📷 打开照片');
+    }else{ // 捏合缩放整棵树
+      var target=clamp(.95/Math.max(.2,pinchD),.8,2.0);S.zoom+=(target-S.zoom)*.3;setZoom(S.zoom);
+      camMessage('🤏 捏合缩放圣诞树');
+    }
+  }else if(!isPinch&&!hit){
+    var x=(lm[0].x+lm[5].x+lm[9].x+lm[13].x+lm[17].x)/5;
     if(cam.lastX!==null){var dx=x-cam.lastX;if(Math.abs(dx)>.004)S.angle-=dx*3.4;}
-    cam.lastX=x;camMessage('已识别 · 🖐️ 左右移动旋转');
+    cam.lastX=x;
+    camMessage('🖐️ 挥手旋转 · 指向金色照片球捏合可查看');
+  }else if(hit&&!isPinch){
+    cam.lastX=null;camMessage('🎯 已选中「'+(hit.name||'照片')+'」，🤏 捏合打开');
   }
 }
+/* 查看器的鼠标/触控缩放：没摄像头或用一体机触屏时也能放大照片 */
+(function(){
+  var img=$('pImg'),mask=$('pMask'),pts={};
+  function center(e){var r=img.getBoundingClientRect();return {x:e.clientX-(r.left+r.width/2),y:e.clientY-(r.top+r.height/2)}}
+  function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+  mask.addEventListener('wheel',function(e){
+    if(mask.hidden)return;e.preventDefault();
+    var c=center(e);viewerZoomTo(viewerScale*(e.deltaY<0?1.14:1/1.14),c.x,c.y);
+  },{passive:false});
+  img.addEventListener('dblclick',function(){resetViewer()});
+  img.addEventListener('pointerdown',function(e){
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    try{img.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  img.addEventListener('pointermove',function(e){
+    var p=pts[e.pointerId];if(!p)return;
+    var ids=Object.keys(pts);
+    if(ids.length<2){
+      if(viewerScale>1.02){viewerTx+=e.clientX-p.x;viewerTy+=e.clientY-p.y;clampViewerPan();applyViewer();}
+      p.x=e.clientX;p.y=e.clientY;return;
+    }
+    var other=pts[ids[0]===String(e.pointerId)?ids[1]:ids[0]];
+    if(!other)return;
+    var d0=dist(p,other);p.x=e.clientX;p.y=e.clientY;
+    var d1=dist(p,other);
+    if(d0>6&&d1>6){var c=center(e);viewerZoomTo(viewerScale*(d1/d0),c.x,c.y);}
+  });
+  function up(e){delete pts[e.pointerId]}
+  img.addEventListener('pointerup',up);img.addEventListener('pointercancel',up);
+})();
 /* 降级：无模型，用画面像素估计手的左右位置与远近（挥手旋转/前后缩放） */
 var pc=document.createElement('canvas');pc.width=80;pc.height=60;var pctx=pc.getContext('2d',{willReadFrequently:true});
 var pixelState={frames:0,lastX:null,lastSize:0};
@@ -694,6 +829,7 @@ function stopCamera(){
   if(GEST.landmarker&&GEST.landmarker.close){try{GEST.landmarker.close()}catch(e){}}
   if(GEST.legacy&&GEST.legacy.close){try{GEST.legacy.close()}catch(e){}}
   GEST.landmarker=null;GEST.legacy=null;GEST.mode=null;pixelState.lastX=null;
+  setHover(null);$('handDot').hidden=true;$('pgestHint').hidden=true;pinchWasOpen=true;
   $('camPip').hidden=true;camMessage('等待启动','');
 }
 function toggleCamera(){if(cam.active||cam.starting)stopCamera();else startCamera()}
@@ -708,7 +844,13 @@ function animate(now){
   if(starGroup&&!reduced)starGroup.rotation.z=Math.sin(S.t*.6)*.035;
   if(snowPoints&&!reduced){var p=snowPoints.geometry.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=delta*(.22+(i%7)*.018);p[i]+=Math.sin(S.t+i)*delta*.025;if(p[i+1]<0)p[i+1]=10.5}snowPoints.geometry.attributes.position.needsUpdate=true}
   controls.update();
-  S.slots.forEach(function(sl,i){var v=new THREE.Vector3();sl.group.getWorldPosition(v);v.project(camera);sl._px=(v.x*.5+.5)*W;sl._py=(-v.y*.5+.5)*H;sl._rr=clamp(20*camera.position.distanceTo(controls.target)/v.distanceTo(camera),11,22);sl._visible=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2});
+  S.slots.forEach(function(sl,i){var v=new THREE.Vector3();sl.group.getWorldPosition(v);v.project(camera);sl._px=(v.x*.5+.5)*W;sl._py=(-v.y*.5+.5)*H;sl._rr=clamp(20*camera.position.distanceTo(controls.target)/v.distanceTo(camera),11,22);sl._visible=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;
+    // 手势悬停时照片球放大
+    var targetScale=(cam.active&&sl===hoverSlot)?1.3:1;
+    sl.group.scale.x+=(targetScale-sl.group.scale.x)*.18;
+    sl.group.scale.y+=(targetScale-sl.group.scale.y)*.18;
+    sl.group.scale.z+=(targetScale-sl.group.scale.z)*.18;
+  });
   var start=performance.now();renderer.render(scene,camera);var cost=performance.now()-start;
   frameSamples.push(cost);frameDeltas.push(now-lastFrame);lastFrame=now;
   if(now-lastFpsUpdate>1600){
@@ -732,9 +874,18 @@ async function boot(){
       S:S,addPhoto:function(dataURL,name){var id='t'+Date.now()+Math.random().toString(36).slice(2,6);addPhotoData(dataURL,name,id);return id},
       removePhoto:removePhoto,slots:function(){return S.slots.map(function(sl){return {id:sl.id,x:sl._px,y:sl._py,rr:sl._rr,has:!!sl.id}})},
       photos:photoOrder,setZoom:setZoom,rotate:function(d){S.angle+=d},cam:cam,gestMode:function(){return GEST.mode;},
-      gesture:function(x,y,pinch){onLandmarks([{x:0,y:0},{x,y},{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0},
-        {x:0,y:0},{x:0,y:0},{x:0,y:0},{x:pinch?x+.05:x,y},{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:y?x:x,y},
-        {x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:pinch?x+.12:x+.3,y},{x:0,y:0},{x:0,y:0}]);}
+      hovered:function(){return hoverSlot&&hoverSlot.id},hitAt:function(sx,sy){var s=findPhotoAt(sx,sy);return s?s.id:null},
+      viewerOpen:function(){return !$('pMask').hidden},viewerScale:function(){return viewerScale},
+      viewerTransform:function(){return {scale:viewerScale,tx:viewerTx,ty:viewerTy}},
+      gesture:function(tipX,tipY,opt){opt=opt||{};
+        var lm=[];for(var i=0;i<21;i++)lm.push({x:.5,y:.5});
+        lm[0]={x:.45,y:.5};lm[9]={x:.65,y:.5};                 // 手腕 / 中指根 → 手掌尺度 0.2
+        lm[12]={x:.98,y:.5};lm[16]={x:.96,y:.53};lm[20]={x:.93,y:.56}; // 未握拳时其余指尖伸展
+        lm[8]={x:tipX,y:tipY};                                 // 食指指尖
+        var d=(opt.d!==undefined)?opt.d:(opt.pinch?.1:1.2);      // 拇指尖到食指指尖距离（以手掌为单位）
+        lm[4]={x:tipX+d*.2,y:tipY};
+        if(opt.fist){[8,12,16,20].forEach(function(i){lm[i]={x:.52,y:.52}});}
+        onLandmarks(lm);}
     };
     dbAll().then(async function(records){
       // 用户自己上传的优先占前位
