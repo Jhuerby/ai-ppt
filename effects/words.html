@@ -190,6 +190,7 @@
     <div class="hud-chip"><span class="l">金币</span><span class="v" id="goldTxt">0</span></div>
     <div class="hud-chip"><span class="l">得分</span><span class="v" id="scoreTxt">0</span></div>
     <div class="hud-spacer"></div>
+    <button class="icon-btn sfx-btn" id="sfxBtn" type="button" title="音乐/音效">🔊</button>
     <button class="icon-btn" id="pauseBtn" type="button" title="暂停 (P)">⏸</button>
     <button class="icon-btn" id="quitBtn" type="button" title="退出">✕</button>
   </div>
@@ -1296,6 +1297,7 @@ function resumeGame(){
   document.getElementById('pauseMask').classList.remove('show');
   G.playing=true;
 }
+document.getElementById('sfxBtn').addEventListener('click', toggleSfx);
 document.getElementById('pauseBtn').addEventListener('click', pauseGame);
 document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 function quitToHome(){
