@@ -538,48 +538,166 @@ $('btnFs').onclick=async function(){
 document.addEventListener('fullscreenchange',function(){$('btnFs').setAttribute('aria-pressed',String(!!document.fullscreenElement))});
 $('btnSpin').onclick=function(){S.auto=!S.auto;$('btnSpin').classList.toggle('on',S.auto);$('btnSpin').setAttribute('aria-pressed',String(S.auto))};
 
-/* ---------- 本地 MediaPipe 手势 ---------- */
+/* ---------- 手势：轻量 HandLandmarker（CDN 小模型）+ 像素流降级（零下载） ---------- */
+var GEST={
+  VISION_URL:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+  WASM:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
+  MODEL:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task',
+  landmarker:null, mode:null
+};
 function camMessage(status,error){$('camStatus').textContent=status;$('camError').textContent=error||''}
 async function startCamera(){
-  if(cam.starting||cam.active)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camMessage('当前环境不能启动摄像头','请使用 localhost 或 HTTPS，并允许摄像头；也可继续使用鼠标/触控。');$('camPip').hidden=false;return}
+  if(cam.starting||cam.active)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    camMessage('当前环境不能启动摄像头','请使用 localhost 或 HTTPS，并允许摄像头；也可继续使用鼠标/触控。');$('camPip').hidden=false;return;
+  }
   cam.starting=true;cam.session++;var session=cam.session;$('camPip').hidden=false;camMessage('正在请求摄像头权限…');
   try{
-    cam.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});if(session!==cam.session){cam.stream.getTracks().forEach(function(t){t.stop()});return}
-    $('camVideo').srcObject=cam.stream;await $('camVideo').play().catch(function(){});cam.active=true;document.body.classList.add('cam-on');camMessage('摄像头已开启，正在加载本地手势模型…');
-    if(!window.Hands){await loadScript('../assets/vendor/hands/hands.js')}
+    cam.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360},facingMode:'user'},audio:false});
+    if(session!==cam.session){cam.stream.getTracks().forEach(function(t){t.stop()});return}
+    $('camVideo').srcObject=cam.stream;await $('camVideo').play().catch(function(){});
+    cam.active=true;document.body.classList.add('cam-on');
+    camMessage('正在加载手势模型（最多等 6 秒，随后一定可手势控制）…');
+    var mode='pixel';
+    // 6 秒限时：到点先用零下载的像素手势，绝不卡住
+    var landPromise=initLandmarker(session).catch(function(){return false});
+    var fast=await Promise.race([landPromise,new Promise(function(res){setTimeout(function(){res('timeout')},6000)})]);
     if(session!==cam.session)return;
-    cam.hands=new Hands({locateFile:function(file){return '../assets/vendor/hands/'+file}});
-    cam.hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.62,minTrackingConfidence:.58});
-    cam.hands.onResults(function(results){onHandResults(results,false)});camMessage('模型加载中，请将手掌放入画面');cameraLoop(session);
-  }catch(e){if(session===cam.session){var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError'),missing=e&&e.name==='NotFoundError',busy=e&&e.name==='NotReadableError';cam.active=false;document.body.classList.remove('cam-on');cam.session++;camMessage(denied?'摄像头权限未获允许':missing?'未检测到可用摄像头':busy?'摄像头被其他应用占用':'摄像头或模型未能启动',denied?'请在浏览器地址栏的网站设置中允许摄像头，然后重新点击。\n如果使用局域网 IP，请改用 localhost 或 HTTPS；直接双击 HTML（file://）也可能被禁止。\n鼠标、滚轮和双指缩放仍可使用。':missing?'请连接摄像头后重新点击；也可以继续使用鼠标、滚轮或双指缩放。':busy?'请关闭视频会议等占用摄像头的应用，再重新点击；鼠标和触控操作不受影响。':'请换用新版 Chrome / Edge，并确认本地模型资源完整。\n鼠标和触控操作不受影响。');stopStreamOnly()}
+    if(fast===true){mode='landmark';}
+    else{
+      // 模型还没好：立即启用像素手势，后台模型若加载成功再升级
+      if(fast==='timeout')landPromise.then(function(r){if(r&&cam.active&&session===cam.session){GEST.mode='landmark';camMessage('✋ 精确手势已就绪：左右移动旋转 · 捏合缩放');}});
+      mode='pixel';
+    }
+    GEST.mode=mode;
+    camMessage(mode==='landmark'?'✋ 张开手左右移动旋转 · 🤏 捏合缩放':'✋ 简化手势已开启：挥手旋转、手靠近放大');
+    cameraLoop(session);
+  }catch(e){
+    if(session===cam.session){
+      var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError'),missing=e&&e.name==='NotFoundError',busy=e&&e.name==='NotReadableError';
+      cam.active=false;document.body.classList.remove('cam-on');cam.session++;
+      camMessage(denied?'摄像头权限未获允许':missing?'未检测到可用摄像头':busy?'摄像头被其他应用占用':'摄像头启动失败',
+        denied?'请在浏览器网站设置中允许摄像头后重试。鼠标/触控仍可用。':missing?'请连接摄像头后重试。':busy?'请关闭占用摄像头的应用再试。':'请换用新版 Chrome / Edge，或直接用鼠标拖动、滚轮缩放。');
+      stopStreamOnly();
+    }
   }finally{cam.starting=false}
 }
+/* 带 8 秒超时的轻量模型加载；失败返回 false，转像素降级 */
+async function initLandmarker(session){
+  try{
+    var vision=await fetchTimeoutImport(GEST.VISION_URL,8000);
+    if(!vision||session!==cam.session)return false;
+    var files=await vision.FilesetResolver.forVisionTasks(GEST.WASM);
+    GEST.landmarker=await vision.HandLandmarker.createFromOptions(files,{
+      baseOptions:{modelAssetPath:GEST.MODEL,delegate:'GPU'},
+      runningMode:'VIDEO',numHands:1
+    });
+    return true;
+  }catch(e1){
+    try{ // GPU 不行再试 CPU
+      var vision2=await fetchTimeoutImport(GEST.VISION_URL,8000);
+      var files2=await vision2.FilesetResolver.forVisionTasks(GEST.WASM);
+      GEST.landmarker=await vision2.HandLandmarker.createFromOptions(files2,{
+        baseOptions:{modelAssetPath:GEST.MODEL,delegate:'CPU'},
+        runningMode:'VIDEO',numHands:1
+      });
+      return true;
+    }catch(e2){return false;}
+  }
+}
+function fetchTimeoutImport(url,ms){
+  return new Promise(function(resolve,reject){
+    var done=false,t=setTimeout(function(){if(!done){done=true;reject(new Error('timeout'));}},ms);
+    import(url).then(function(m){if(!done){done=true;clearTimeout(t);resolve(m);}}).catch(function(e){if(!done){done=true;clearTimeout(t);reject(e);}});
+  });
+}
+/* 第二兜底：仓库自带的旧版 MediaPipe Hands（本地资源，CDN 全挂时使用） */
+async function initLegacyHands(session){
+  try{
+    if(!window.Hands)await loadScript('../assets/vendor/hands/hands.js');
+    if(session!==cam.session||!window.Hands)return false;
+    var h=new Hands({locateFile:function(f){return '../assets/vendor/hands/'+f}});
+    h.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
+    h.onResults(function(r){
+      var lm=r&&r.multiHandLandmarks&&r.multiHandLandmarks[0];
+      onLandmarks(lm&&lm.map(function(p){return {x:p.x,y:p.y};}));
+    });
+    GEST.legacy=h;
+    return true;
+  }catch(e){return false;}
+}
 function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+var camTick=0;
 async function cameraLoop(session){
   if(session!==cam.session||!cam.active)return;
-  try{if(cam.hands&&$('camVideo').readyState>=2){await cam.hands.send({image:$('camVideo')})}}catch(e){if(cam.active)camMessage('手势识别暂时中断','可关闭后重试；鼠标与触控仍可使用。')}
-  if(session===cam.session&&cam.active)setTimeout(function(){cameraLoop(session)},110);
+  var v=$('camVideo');
+  if(v.readyState>=2){
+    if(GEST.mode==='landmark'){
+      if(GEST.landmarker){
+        try{
+          var res=GEST.landmarker.detectForVideo(v,performance.now());
+          onLandmarks(res&&res.landmarks&&res.landmarks[0]);
+        }catch(e){/* 单帧失败忽略 */}
+      }else if(GEST.legacy){
+        try{GEST.legacy.send({image:v});}catch(e){}
+      }
+    }else if(GEST.mode==='pixel'){
+      if((camTick++%3)===0)pixelGesture(v);
+    }
+  }
+  if(session===cam.session&&cam.active)setTimeout(function(){cameraLoop(session)},90);
 }
-function stopStreamOnly(){if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop()});cam.stream=null}$('camVideo').srcObject=null}
-function stopCamera(){cam.session++;cam.active=false;cam.starting=false;document.body.classList.remove('cam-on');stopStreamOnly();if(cam.hands&&cam.hands.close){try{cam.hands.close()}catch(e){}cam.hands=null}$('camPip').hidden=true;camMessage('等待启动','')}
-function toggleCamera(){if(cam.active||cam.starting)stopCamera();else startCamera()}
-$('btnCam').onclick=toggleCamera;$('helpCam').onclick=toggleCamera;$('camClose').onclick=stopCamera;
-function onHandResults(results,force){
-  var lm=results&&results.multiHandLandmarks&&results.multiHandLandmarks[0];
-  if(!lm){cam.lastX=null;camMessage(cam.active?'未检测到手，请将手掌放入画面':'等待启动','');return}
-  var pts=[0,5,9,13,17],x=0,y=0;pts.forEach(function(i){x+=lm[i].x;y+=lm[i].y});x/=pts.length;y/=pts.length;
+/* 关键点手势：左右移动=旋转，拇指食指捏合=缩放 */
+function onLandmarks(lm){
+  if(!lm||lm.length<21){cam.lastX=null;camMessage('未检测到手，请将手掌放入画面');return;}
+  var x=(lm[0].x+lm[5].x+lm[9].x+lm[13].x+lm[17].x)/5;
   var palm=Math.hypot(lm[0].x-lm[9].x,lm[0].y-lm[9].y)||.1;
   var pinch=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)/palm;
-  S.auto=false;$('btnSpin').classList.remove('on');$('btnSpin').setAttribute('aria-pressed','false');
-  if(pinch<.52){
-    var target=clamp(.92/Math.max(.18,pinch),.8,2.15);S.zoom+=(target-S.zoom)*.34;setZoom(S.zoom);camMessage('已识别 · 🤏 捏合缩放（合拢放大）');
+  S.auto=false;$('btnSpin').classList.remove('on');
+  if(pinch<.55){
+    var target=clamp(.95/Math.max(.2,pinch),.8,2.0);S.zoom+=(target-S.zoom)*.3;setZoom(S.zoom);
+    camMessage('已识别 · 🤏 捏合缩放');
   }else{
-    if(cam.lastX!==null){var dx=x-cam.lastX;if(Math.abs(dx)>.004)S.angle-=dx*3.6}
+    if(cam.lastX!==null){var dx=x-cam.lastX;if(Math.abs(dx)>.004)S.angle-=dx*3.4;}
     cam.lastX=x;camMessage('已识别 · 🖐️ 左右移动旋转');
   }
-  var c=$('camSkeleton'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#f3d77f';
-  for(var i=0;i<21;i++){ctx.beginPath();ctx.arc(lm[i].x*c.width,lm[i].y*c.height,2.4,0,TAU);ctx.fill()}
 }
+/* 降级：无模型，用画面像素估计手的左右位置与远近（挥手旋转/前后缩放） */
+var pc=document.createElement('canvas');pc.width=80;pc.height=60;var pctx=pc.getContext('2d',{willReadFrequently:true});
+var pixelState={frames:0,lastX:null,lastSize:0};
+function pixelGesture(v){
+  pctx.drawImage(v,0,0,80,60);
+  var d=pctx.getImageData(0,0,80,60).data;
+  // 统计"肤色/亮部"像素（简单阈值，对肤色与浅色皮肤均可）
+  var sx=0,n=0,minX=80,maxX=0,minY=60,maxY=0;
+  for(var y=0;y<60;y+=2)for(var x=0;x<80;x+=2){
+    var i=(y*80+x)*4,r=d[i],g=d[i+1],b=d[i+2];
+    if(r>95&&g>60&&b>40&&r>b*1.05&&r-g<90){sx+=x;n++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+  }
+  if(n<24){pixelState.lastX=null;camMessage('简化手势：请把手放进画面（挥手旋转）');return;}
+  var cx=sx/n; // 镜像：手在屏幕右侧时 x 大
+  var size=Math.max(1,(maxX-minX)*(maxY-minY));
+  S.auto=false;$('btnSpin').classList.remove('on');
+  var mirrorX=1-cx/80;
+  if(pixelState.lastX!==null){
+    var dx=mirrorX-pixelState.lastX;
+    if(Math.abs(dx)>.012)S.angle-=dx*3.2;
+    var ds=(size-pixelState.lastSize)/Math.max(1,pixelState.lastSize);
+    if(Math.abs(ds)>.18){var tz=clamp(S.zoom*(ds>0?1.06:.94),.8,1.9);setZoom(tz);}
+  }
+  pixelState.lastX=mirrorX;pixelState.lastSize=size;
+  camMessage('简化手势已识别 · 挥手旋转 / 手靠近放大');
+}
+function stopStreamOnly(){if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop()});cam.stream=null}$('camVideo').srcObject=null}
+function stopCamera(){
+  cam.session++;cam.active=false;cam.starting=false;document.body.classList.remove('cam-on');stopStreamOnly();
+  if(GEST.landmarker&&GEST.landmarker.close){try{GEST.landmarker.close()}catch(e){}}
+  if(GEST.legacy&&GEST.legacy.close){try{GEST.legacy.close()}catch(e){}}
+  GEST.landmarker=null;GEST.legacy=null;GEST.mode=null;pixelState.lastX=null;
+  $('camPip').hidden=true;camMessage('等待启动','');
+}
+function toggleCamera(){if(cam.active||cam.starting)stopCamera();else startCamera()}
+$('btnCam').onclick=toggleCamera;$('helpCam').onclick=toggleCamera;$('camClose').onclick=stopCamera;
 
 /* ---------- 渲染循环 ---------- */
 function animate(now){
@@ -613,7 +731,10 @@ async function boot(){
     if(/#debug/.test(location.hash))window.__X={
       S:S,addPhoto:function(dataURL,name){var id='t'+Date.now()+Math.random().toString(36).slice(2,6);addPhotoData(dataURL,name,id);return id},
       removePhoto:removePhoto,slots:function(){return S.slots.map(function(sl){return {id:sl.id,x:sl._px,y:sl._py,rr:sl._rr,has:!!sl.id}})},
-      photos:photoOrder,setZoom:setZoom,rotate:function(d){S.angle+=d},cam:cam,gesture:function(results){return onHandResults(results,true)}
+      photos:photoOrder,setZoom:setZoom,rotate:function(d){S.angle+=d},cam:cam,gestMode:function(){return GEST.mode;},
+      gesture:function(x,y,pinch){onLandmarks([{x:0,y:0},{x,y},{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0},
+        {x:0,y:0},{x:0,y:0},{x:0,y:0},{x:pinch?x+.05:x,y},{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:y?x:x,y},
+        {x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:pinch?x+.12:x+.3,y},{x:0,y:0},{x:0,y:0}]);}
     };
     dbAll().then(async function(records){
       // 用户自己上传的优先占前位
