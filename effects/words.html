@@ -559,19 +559,39 @@ function damageEnemy(e, v, color, stun){
   if(e.hp<=0) killEnemy(e, true);
 }
 
-/* ---------- 音效（WebAudio 合成） ---------- */
-var AC=null;
+/* ---------- 音效 + 背景音乐（WebAudio 合成） ---------- */
+var AC=null, sfxMuted=false;
 function audio(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
   if(AC.state==='suspended')AC.resume(); return AC; }
-window.addEventListener('pointerdown', function once(){ audio(); window.removeEventListener('pointerdown', once); });
+window.addEventListener('pointerdown', function once(){ if(!sfxMuted)bgmStart(); audio(); window.removeEventListener('pointerdown', once); });
 function beep(freq, dur, type, vol, slide){
-  var ac=audio(); if(!ac)return;
+  var ac=audio(); if(!ac||sfxMuted)return;
   var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
   o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
   if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.07,t+.01);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+}
+/* 轻柔音乐盒 BGM（五声音阶随机漫步，很小声；与音效共用开关） */
+var bgmTimer=null, BGM_NOTES=[523,587,659,784,880,1046,1175];
+function bgmOnce(){
+  if(sfxMuted||!AC)return;
+  var n=2+Math.floor(Math.random()*4);
+  for(var i=0;i<n;i++){
+    var f=BGM_NOTES[Math.floor(Math.random()*BGM_NOTES.length)];
+    beep(f,1.4,'sine',.026);
+    if(Math.random()<.4)beep(f/2,1.6,'triangle',.014);
+  }
+}
+function bgmStart(){ if(!AC||bgmTimer)return; bgmTimer=setInterval(bgmOnce,2600); bgmOnce(); }
+function bgmStop(){ clearInterval(bgmTimer); bgmTimer=null; }
+function toggleSfx(){
+  sfxMuted=!sfxMuted;
+  if(sfxMuted)bgmStop(); else{ audio(); bgmStart(); }
+  document.querySelectorAll('.sfx-btn').forEach(function(b){
+    b.textContent=sfxMuted?'🔇':'🔊'; b.title=sfxMuted?'开启声音':'关闭声音';
+  });
 }
 var sfx = {
   hit:function(){ beep(660+G.combo*12, .06, 'square', .04); },

@@ -410,8 +410,8 @@ function createGifts(){
   });
 }
 function createPhotoSlots(){
-  for(var i=0;i<14;i++){
-    var t=.24+i*.05,th=i*1.86+(i%2)*.62,r=2.72*radiusAt(t)+.16;
+  for(var i=0;i<20;i++){
+    var t=.19+i*.0355,th=i*1.72+(i%2)*.86,r=2.72*radiusAt(t)+.16;
     var group=new THREE.Group();group.position.set(Math.sin(th)*r,yAt(t)-.08,Math.cos(th)*r);group.rotation.y=th;group.userData.slotIndex=i;
     var ball=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),new THREE.MeshStandardMaterial({color:0x6e3c32,metalness:.65,roughness:.25,envMapIntensity:1.2}));ball.userData.slotIndex=i;group.add(ball);
     var ring=new THREE.Mesh(new THREE.TorusGeometry(.197,.018,8,28),new THREE.MeshStandardMaterial({color:0xf1cf79,metalness:.82,roughness:.2}));group.add(ring);
@@ -444,6 +444,15 @@ function resize(initial){
 function setZoom(z){S.zoom=clamp(z,.68,1.9);if(!camera||!controls)return;var dir=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target).addScaledVector(dir,baseDistance/S.zoom);controls.update();S.dirty=true}
 window.addEventListener('resize',function(){resize(false)});
 
+/* ---------- 内置班级照片（随网站发布，可在页面取下；取下记录存在本机） ---------- */
+var BUNDLED_PHOTOS=[
+  '校园回忆 01','校园回忆 02','校园回忆 03','校园回忆 04',
+  '校园回忆 05','校园回忆 06','校园回忆 07','校园回忆 08',
+  '校园回忆 09','校园回忆 10','校园回忆 11','校园回忆 12',
+  '校园回忆 13','校园回忆 14','校园回忆 15','校园回忆 16'
+].map(function(name,i){return {id:'b'+i,name:name,src:'assets/xmas/photo'+('0'+i).slice(-2)+'.jpg'};});
+function bundledHidden(){try{return FX.store.get('xmas-bundled-hidden',[])||[]}catch(e){return []}}
+
 /* ---------- 本地照片：IndexedDB + 内存纹理，不上传 ---------- */
 function openDB(){return new Promise(function(resolve){if(DB)return resolve(DB);var req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=function(){var db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'id'})};req.onsuccess=function(){DB=req.result;resolve(DB)};req.onerror=function(){resolve(null)}})}
 function dbAll(){return openDB().then(function(db){return new Promise(function(resolve){if(!db)return resolve([]);var req=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).getAll();req.onsuccess=function(){resolve(req.result||[])};req.onerror=function(){resolve([])}})})}
@@ -461,8 +470,21 @@ function makePhotoTexture(sl,img){
 }
 function clearSlotVisual(sl){if(sl.texture){sl.texture.dispose();sl.texture=null}if(sl.photoMesh){sl.group.remove(sl.photoMesh);sl.photoMesh.geometry.dispose();sl.photoMesh.material.dispose();sl.photoMesh=null}sl.sprite.material.opacity=.25}
 function firstFree(){return S.slots.find(function(sl){return !sl.id})}
+/* 内置照片：先占位再异步加载，避免同抢一个槽 */
+function mountBundled(){
+  var hidden=bundledHidden();
+  BUNDLED_PHOTOS.forEach(function(ph){
+    if(hidden.indexOf(ph.id)>=0)return;
+    var sl=firstFree();if(!sl)return;
+    sl.id=ph.id;sl.name=ph.name;sl.bundled=true;
+    loadImage(ph.src).then(function(img){
+      if(sl.id!==ph.id)return; // 已被其他照片替换
+      sl.img=img;makePhotoTexture(sl,img);renderPhotoList();S.dirty=true;
+    }).catch(function(){sl.id=null;sl.name='';sl.bundled=false;});
+  });
+}
 async function addPhotoData(dataURL,name,id){
-  var sl=firstFree();if(!sl){notify('14 个照片位已满，请先取下一张');return null}
+  var sl=firstFree();if(!sl){notify('20 个照片位已满，请先取下一张');return null}
   try{var img=await loadImage(dataURL);var rec={id:id||('p'+Date.now()+Math.random().toString(36).slice(2,7)),img:dataURL,name:name||'圣诞照片',ts:Date.now()};sl.id=rec.id;sl.name=rec.name;sl.img=img;makePhotoTexture(sl,img);await dbPut(rec);renderPhotoList();audio.bell();S.dirty=true;return rec.id}catch(e){notify('图片未能载入，请换一张')}}
 async function handleFiles(files){
   var list=Array.prototype.slice.call(files||[]).filter(function(f){return /^image\//.test(f.type)});if(!list.length)return;
@@ -473,15 +495,22 @@ async function handleFiles(files){
 function photoOrder(){return S.slots.filter(function(sl){return sl.id})}
 function renderPhotoList(){
   var photos=photoOrder();$('pCount').textContent=photos.length;$('pItems').replaceChildren();
-  if(!photos.length){var empty=document.createElement('div');empty.className='pempty';empty.textContent='还没有照片。可添加 14 张本地图片，仅保存在当前浏览器 IndexedDB。';$('pItems').appendChild(empty);return}
-  photos.forEach(function(sl){var row=document.createElement('div');row.className='prow';var img=document.createElement('img');img.src=sl.img.src;img.alt='';var name=document.createElement('span');name.textContent=sl.name;var view=document.createElement('button');view.type='button';view.textContent='查看';view.dataset.view=sl.id;var del=document.createElement('button');del.type='button';del.textContent='移除';del.dataset.del=sl.id;row.append(img,name,del);row.insertBefore(view,del);$('pItems').appendChild(row)});
+  if(!photos.length){var empty=document.createElement('div');empty.className='pempty';empty.textContent='还没有照片。内置班级照取下后仍可在其它设备看到；自己上传的照片仅保存在当前浏览器。';$('pItems').appendChild(empty);return}
+  photos.forEach(function(sl){if(!sl.img)return;var row=document.createElement('div');row.className='prow';var img=document.createElement('img');img.src=sl.img.src;img.alt='';var name=document.createElement('span');name.textContent=sl.name;var view=document.createElement('button');view.type='button';view.textContent='查看';view.dataset.view=sl.id;var del=document.createElement('button');del.type='button';del.textContent='移除';del.dataset.del=sl.id;row.append(img,name,del);row.insertBefore(view,del);$('pItems').appendChild(row)});
 }
 function slotById(id){return S.slots.find(function(sl){return sl.id===id})}
 function removePhoto(id){
-  if(id==null||!id)return;var sl=slotById(id);if(!sl)return;sl.id=null;sl.name='';sl.img=null;clearSlotVisual(sl);dbDel(id);if(curSlot===sl){$('pMask').hidden=true;curSlot=null}renderPhotoList();notify('照片已从树上取下');S.dirty=true;
+  if(id==null||!id)return;var sl=slotById(id);if(!sl)return;
+  if(String(id).charAt(0)==='b'){
+    // 内置班级照：只在本机隐藏，不上传/删除
+    var h=bundledHidden();if(h.indexOf(id)<0){h.push(id);FX.store.set('xmas-bundled-hidden',h)}
+  }else dbDel(id);
+  sl.id=null;sl.name='';sl.img=null;sl.bundled=false;clearSlotVisual(sl);
+  if(curSlot===sl){$('pMask').hidden=true;curSlot=null}
+  renderPhotoList();notify('照片已从树上取下');S.dirty=true;
 }
 function openPhoto(sl){
-  if(!sl||!sl.id)return;curSlot=sl;$('pImg').src=sl.img.src;$('pName').textContent=sl.name;$('pMask').hidden=false;
+  if(!sl||!sl.id||!sl.img)return;curSlot=sl;$('pImg').src=sl.img.src;$('pName').textContent=sl.name;$('pMask').hidden=false;
 }
 function stepPhoto(dir){var list=photoOrder();if(!list.length)return;var i=list.indexOf(curSlot);curSlot=list[(i+dir+list.length)%list.length];openPhoto(curSlot);audio.bell()}
 $('btnPhoto').onclick=function(){$('pList').hidden=!$('pList').hidden;if(!$('pList').hidden)renderPhotoList()};
@@ -586,9 +615,18 @@ async function boot(){
       removePhoto:removePhoto,slots:function(){return S.slots.map(function(sl){return {id:sl.id,x:sl._px,y:sl._py,rr:sl._rr,has:!!sl.id}})},
       photos:photoOrder,setZoom:setZoom,rotate:function(d){S.angle+=d},cam:cam,gesture:function(results){return onHandResults(results,true)}
     };
-    dbAll().then(function(records){
-      records.slice(0,14).forEach(async function(rec){if(!firstFree())return;try{var img=await loadImage(rec.img);var sl=firstFree();if(!sl)return;sl.id=rec.id;sl.name=rec.name||'圣诞照片';sl.img=img;makePhotoTexture(sl,img);renderPhotoList()}catch(e){dbDel(rec.id)}});
-    }).catch(function(){/* 数据库不可用时仍可交互，照片仅当前页面可用 */});
+    dbAll().then(async function(records){
+      // 用户自己上传的优先占前位
+      for(var i=0;i<records.slice(0,20).length;i++){
+        var rec=records[i];if(!firstFree())break;
+        try{var img=await loadImage(rec.img);var sl=firstFree();if(!sl)break;
+          sl.id=rec.id;sl.name=rec.name||'圣诞照片';sl.img=img;makePhotoTexture(sl,img);
+        }catch(e){dbDel(rec.id)}
+      }
+      // 剩余位置用内置班级照填满
+      mountBundled();
+      renderPhotoList();
+    }).catch(function(){mountBundled();renderPhotoList();});
   }catch(e){console.error(e);$('webglFatal').hidden=false}finally{booting=false}
 }
 function setMode(is3d){
