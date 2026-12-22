@@ -322,9 +322,16 @@
 'use strict';
 
 /* ================= 数据 ================= */
-var DEFAULT_POOL=['免作业券一张','平时分 +5','加5分平时分','奶茶一杯','课堂点歌一首','老师表情包一张',
-  '神秘大奖','小零食一包','老师帮你占座','作业延期一天','免值日一次','同桌换位一周'];
-var pool=FX.store.get('gacha-pool',DEFAULT_POOL).slice();
+var DEFAULT_POOL=['饮料一瓶','纸巾一包','换位置一次','玩手机一次','加一分'];
+/* 奖池版本：老师换奖励后，学生/一体机打开自动更新，不用清缓存 */
+var POOL_VER=2;
+var pool;
+if(FX.store.get('gacha-pool-ver',0)<POOL_VER){
+  pool=DEFAULT_POOL.slice();
+  FX.store.set('gacha-pool',pool);FX.store.set('gacha-pool-ver',POOL_VER);
+}else{
+  pool=FX.store.get('gacha-pool',DEFAULT_POOL).slice();
+}
 var pity=FX.store.get('gacha-pity',0), hist=FX.store.get('gacha-history',[]).slice(0,24);
 var coll=FX.store.get('gacha-coll',{});
 var luckyAll=false, muted=false, busy=false;
@@ -708,9 +715,14 @@ insCard.addEventListener('pointermove',function(e){
 insCard.addEventListener('pointerleave',function(){insCard.style.transform='';});
 
 function emojiFor(name){
-  if(/作业/.test(name))return '📝';if(/分/.test(name))return '⭐';if(/奶茶|零食/.test(name))return '🧋';
+  if(/饮料|奶茶|水/.test(name))return '🧃';
+  if(/纸/.test(name))return '🧻';
+  if(/手机/.test(name))return '📱';
+  if(/位置|换位|座/.test(name))return '🪑';
+  if(/分/.test(name))return '⭐';
+  if(/作业/.test(name))return '📝';if(/零食/.test(name))return '🧋';
   if(/歌/.test(name))return '🎵';if(/表情/.test(name))return '😂';if(/神秘|大奖/.test(name))return '👑';
-  if(/值日/.test(name))return '🧹';if(/座/.test(name))return '🪑';if(/券/.test(name))return '🎫';
+  if(/值日/.test(name))return '🧹';if(/券/.test(name))return '🎫';
   return ['🎁','🏆','💎','🍀','🌟'][name.length%5];
 }
 
